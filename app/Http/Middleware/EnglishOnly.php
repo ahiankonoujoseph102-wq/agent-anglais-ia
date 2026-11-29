@@ -8,12 +8,12 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Parties encore réservées à l'anglais (« Mes cours », bilan de fin de niveau) : un élève qui étudie une autre
+ * Parties encore réservées à l'anglais (« Mes cours ») : un élève qui étudie une autre
  * langue revient à « Mon espace » avec une explication (ou 409 pour un appel du navigateur).
  */
 class EnglishOnly
 {
-    public const MESSAGE = '« Mes cours » et le bilan de fin de niveau sont pour l\'anglais pour le moment : revenez à l\'anglais dans « Mon espace » pour les utiliser.';
+    public const MESSAGE = '« Mes cours » est pour l\'anglais pour le moment : revenez à l\'anglais dans « Mon espace » pour l\'utiliser.';
 
     public function handle(Request $request, Closure $next): Response
     {

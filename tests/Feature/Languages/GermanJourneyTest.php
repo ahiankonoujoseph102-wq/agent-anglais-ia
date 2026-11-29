@@ -6,11 +6,14 @@ use App\Enums\AssessmentStatus;
 use App\Enums\Language;
 use App\Enums\LessonStatus;
 use App\Enums\Level;
+use App\Enums\ProgramLessonStatus;
+use App\Enums\ProgramStatus;
 use App\Enums\SubscriptionStatus;
 use App\Http\Middleware\EnglishOnly;
 use App\Models\Lesson;
 use App\Models\Payment;
 use App\Models\User;
+use App\Support\AttestationPdf;
 use App\Support\PaymentChecks;
 use App\Support\Plan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -134,7 +137,51 @@ class GermanJourneyTest extends TestCase
 
         // « Mes cours » et bilan de niveau : anglais seulement pour le moment.
         $this->actingAs($user->fresh())->get('/mes-cours')->assertRedirect('/espace')->assertSessionHas('status', EnglishOnly::MESSAGE);
-        $this->actingAs($user->fresh())->getJson('/bilan-niveau')->assertStatus(409);
+    }
+
+    public function test_the_german_level_test_moves_to_german_a2_and_issues_a_german_attestation(): void
+    {
+        // Modèle texte indisponible : le programme suivant prend la présentation type.
+        Http::fake(['*/interactions' => Http::response(['error' => ['status' => 'UNAVAILABLE']], 503)]);
+        $user = $this->tester();
+        $this->payment($user, Language::German)->approve($this->admin);
+        $user->forceFill(['study_language' => Language::German])->save();
+        $this->questionnaire($user->fresh());
+        $program = $user->fresh()->activeProgram;
+        $program->programLessons()->update(['status' => ProgramLessonStatus::Completed, 'completed_at' => now()]);
+        $program->update(['status' => ProgramStatus::LevelTestDue]);
+
+        $this->actingAs($user->fresh())->get('/bilan-niveau')->assertOk()->assertSee('Bilan de fin de niveau A1 d\'allemand');
+        $this->actingAs($user->fresh())->postJson('/bilan-niveau/connexion')->assertOk();
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'auth_tokens')
+            && str_contains(json_encode($request->data()), 'Hallo'));
+        $this->travel(8)->minutes();
+        $this->actingAs($user->fresh())->postJson('/bilan-niveau/resultat', ['passed' => true, 'feedback' => 'Sehr gut.', 'units_to_review' => []])
+            ->assertOk()->assertJsonPath('next_level', 'A2');
+
+        $user = $user->fresh();
+        $this->assertSame(Level::B2, $user->level); // niveau d'anglais inchangé
+        $this->assertSame(Language::German, $user->levelTests()->sole()->language);
+        $attestation = $user->attestations()->sole();
+        $this->assertSame(Language::German, $attestation->language);
+        $this->assertSame(Level::A1, $attestation->level);
+        $this->assertStringContainsString('EN ALLEMAND', AttestationPdf::html($attestation));
+        $next = $user->activeProgram;
+        $this->assertSame(Language::German, $next->language);
+        $this->assertSame(Level::A2, $next->level);
+        $this->assertStringStartsWith('DE-A2-', $next->unit(1)->code());
+    }
+
+    public function test_no_german_level_test_while_the_next_level_is_not_written(): void
+    {
+        $user = $this->tester();
+        $this->payment($user, Language::German)->approve($this->admin);
+        $user->forceFill(['study_language' => Language::German])->save();
+        $program = $user->programs()->make(['level' => Level::A2, 'start_level' => Level::A2, 'target_level' => Level::B1, 'status' => ProgramStatus::LevelTestDue, 'goal' => 'work', 'occupation' => 'x', 'study_days' => [1], 'difficulties' => ['speaking'], 'is_active' => true]);
+        $program->forceFill(['language' => Language::German])->save();
+
+        $this->actingAs($user->fresh())->get('/bilan-niveau')->assertRedirect('/espace');
+        $this->actingAs($user->fresh())->postJson('/bilan-niveau/connexion')->assertStatus(409);
     }
 
     public function test_daily_time_is_counted_per_language(): void

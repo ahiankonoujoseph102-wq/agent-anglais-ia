@@ -205,7 +205,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/attestations/{attestation}/telecharger', [AttestationController::class, 'download'])->name('attestation.download');
 
     // Bilan oral de fin de niveau.
-    Route::prefix('bilan-niveau')->name('level-test.')->middleware('english-only')->controller(LevelTestController::class)->group(function () {
+    Route::prefix('bilan-niveau')->name('level-test.')->controller(LevelTestController::class)->group(function () {
         Route::get('/', 'show')->name('show');
         Route::post('/connexion', 'connect')->middleware('throttle:10,1')->name('connect');
         Route::post('/signal', 'signal')->middleware('throttle:30,1')->name('signal');

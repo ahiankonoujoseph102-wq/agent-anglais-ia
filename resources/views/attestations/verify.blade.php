@@ -5,7 +5,8 @@
 @php
     use App\Support\ShareLinks;
 
-    $shareTitle = $attestation ? 'Attestation de niveau '.$attestation->level->value.' en anglais' : 'Vérifier une attestation';
+    $languageLabel = ($attestation?->language ?? App\Enums\Language::English)->label();
+    $shareTitle = $attestation ? 'Attestation de niveau '.$attestation->level->value.' en '.$languageLabel : 'Vérifier une attestation';
     $shareDescription = $attestation
         ? 'Niveau '.$attestation->level->value.' ('.mb_strtolower($attestation->level->label()).') validé avec '.config('platform.name').' le '.$attestation->issued_at->translatedFormat('j F Y').'. Attestation authentique, vérifiée par son code.'
         : null;
@@ -21,7 +22,7 @@
             <div class="card card-soft">
                 <p>
                     {{ $attestation->user->name }} a validé le niveau <strong>{{ $attestation->level->value }} ({{ $attestation->level->label() }})</strong>
-                    en anglais avec {{ config('platform.name') }} le {{ $attestation->issued_at->translatedFormat('j F Y') }}.
+                    en {{ $languageLabel }} avec {{ config('platform.name') }} le {{ $attestation->issued_at->translatedFormat('j F Y') }}.
                 </p>
                 <p class="muted small">Code de vérification : <span class="attestation-code">{{ $attestation->code }}</span></p>
             </div>

@@ -2,6 +2,7 @@
 
 namespace App\Support\Curriculum;
 
+use App\Enums\Language;
 use App\Enums\ProgramLessonStatus;
 use App\Enums\ProgramStatus;
 use App\Models\Attestation;
@@ -37,18 +38,31 @@ class LevelProgression
                 return null;
             }
 
-            $attestation = $user->attestations()->firstOrCreate(
-                ['level' => $test->level],
-                ['level_test_id' => $test->id, 'code' => Attestation::newCode($test->level), 'issued_at' => now()],
-            );
+            // Une attestation par niveau ET par langue (celle du programme).
+            $language = $program->language ?? Language::English;
+            $attestation = $user->attestations()->where('level', $test->level)->where('language', $language->value)->first()
+                ?? tap($user->attestations()->make([
+                    'level' => $test->level,
+                    'level_test_id' => $test->id,
+                    'code' => Attestation::newCode($test->level),
+                    'issued_at' => now(),
+                ]), fn (Attestation $new) => $new->forceFill(['language' => $language])->save());
 
             $program->update(['status' => ProgramStatus::Completed, 'is_active' => false]);
 
             $next = $test->level->next();
 
+            // Niveau suivant : seulement si son programme officiel existe dans cette langue.
+            if ($next !== null && ! Curriculum::available($next, $language)) {
+                $next = null;
+            }
+
             if ($next !== null) {
-                $user->level = $next;
-                $user->save();
+                // users.level est le niveau d'ANGLAIS ; une autre langue suit son programme.
+                if ($language === Language::English) {
+                    $user->level = $next;
+                    $user->save();
+                }
 
                 // Le programme du niveau suivant reprend les réponses au questionnaire.
                 $this->builder->build($user, $next, [
@@ -60,7 +74,7 @@ class LevelProgression
                     'study_days' => $program->study_days,
                     'study_time' => $program->study_time,
                     'difficulties' => $program->difficulties,
-                ]);
+                ], $language);
             }
 
             return $attestation;

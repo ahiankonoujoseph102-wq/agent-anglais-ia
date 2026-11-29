@@ -394,7 +394,7 @@ class LessonController extends Controller
         $program = $user->activeProgram()->first();
 
         if ($program === null) {
-            if ($user->attestations()->where('level', Level::C2)->exists()) {
+            if ($user->attestations()->where('level', Level::C2)->where('language', $user->studyLanguage()->value)->exists()) {
                 return null;
             }
 

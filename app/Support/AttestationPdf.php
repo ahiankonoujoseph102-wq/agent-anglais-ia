@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\Language;
 use App\Models\Attestation;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -57,10 +58,11 @@ class AttestationPdf
             'level' => $level->value,
             'levelLabel' => $level->label(),
             'text' => sprintf(
-                'du Cadre européen commun de référence pour les langues (CECRL), en anglais, après avoir suivi les 12 unités '
+                'du Cadre européen commun de référence pour les langues (CECRL), en %s, après avoir suivi les 12 unités '
                 .'du programme %s de %s et réussi le bilan oral de fin de niveau le %s.',
-                $level->value, $platform, $date,
+                ($attestation->language ?? Language::English)->label(), $level->value, $platform, $date,
             ),
+            'languageUpper' => mb_strtoupper(($attestation->language ?? Language::English)->label()),
             'date' => $date,
             'code' => $attestation->code,
             'verifyUrl' => route('attestation.verify', $attestation->code),

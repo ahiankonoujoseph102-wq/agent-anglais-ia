@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Support\AttestationPdf;
 use App\Support\PrivateStorage;
@@ -23,6 +24,7 @@ class Attestation extends Model
     {
         return [
             'level' => Level::class,
+            'language' => Language::class,
             'issued_at' => 'datetime',
         ];
     }

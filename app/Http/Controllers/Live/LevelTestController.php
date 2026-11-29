@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Live;
 
+use App\Enums\Language;
 use App\Enums\LevelTestStatus;
 use App\Enums\ProgramStatus;
 use App\Http\Controllers\Controller;
@@ -11,6 +12,7 @@ use App\Http\Requests\Live\SignalRequest;
 use App\Models\LevelTest;
 use App\Models\Program;
 use App\Models\User;
+use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\LevelProgression;
 use App\Support\Gemini\GeminiUnavailable;
 use App\Support\Gemini\LiveConnection;
@@ -45,10 +47,16 @@ class LevelTestController extends Controller
 
         $teacher = $test?->teacher() ?? Teachers::forUser($user);
 
+        $language = $program->language ?? Language::English;
+        // Autre langue que l'anglais : seulement si le programme du niveau suivant existe (sinon, il arrive bientôt).
+        if ($language !== Language::English && $program->level->next() !== null && ! Curriculum::available($program->level->next(), $language)) {
+            return to_route('dashboard')->with('status', 'Bravo, vous avez terminé les 12 unités du niveau '.$program->level->value.' d\''.$language->label().'. Le bilan de ce niveau s\'ouvrira avec le programme du niveau suivant, en préparation.');
+        }
+
         return view('live.session', [
             'mode' => 'level_test',
             'teacher' => $teacher,
-            'title' => 'Bilan de fin de niveau '.$program->level->value,
+            'title' => 'Bilan de fin de niveau '.$program->level->value.($language === Language::English ? '' : ' d\''.$language->label()),
             // UNE ligne courte sous « Commencer » ; le détail est replié sous « Avant de commencer ».
             'intro' => "{$minutes} minutes au plus pour vérifier votre niveau {$program->level->value}.",
             'introMore' => ucfirst($teacher->theTeacher())." vérifie que vous maîtrisez le niveau {$program->level->value}. "
@@ -82,7 +90,8 @@ class LevelTestController extends Controller
         $allowedSeconds = $test?->allowed_seconds ?? (int) config('program.level_test_minutes') * 60;
         $deadline = $test?->deadline() ?? now()->addSeconds($allowedSeconds);
         $teacher = $test?->teacher() ?? Teachers::forUser($user);
-        $setup = TeacherSetup::levelTest($user, $program->level, (int) ceil($allowedSeconds / 60), $request->handle(), $teacher);
+        $language = $program->language ?? Language::English;
+        $setup = TeacherSetup::levelTest($user, $program->level, (int) ceil($allowedSeconds / 60), $request->handle(), $teacher, $language);
 
         try {
             $token = $live->request($setup, $deadline, $test, $request->failedProvider(), exhausted: $request->exhaustedProvider());
@@ -94,14 +103,14 @@ class LevelTestController extends Controller
 
         $resumed = $test !== null;
 
-        $test ??= $user->levelTests()->create([
+        $test ??= tap($user->levelTests()->make([
             'program_id' => $program->id,
             'level' => $program->level,
             'status' => LevelTestStatus::InProgress,
             'started_at' => now(),
             'allowed_seconds' => $allowedSeconds,
             'teacher' => $teacher->key,
-        ]);
+        ]), fn (LevelTest $new) => $new->forceFill(['language' => $language])->save());
 
         $warningMinutes = 1;
 
@@ -198,6 +207,12 @@ class LevelTestController extends Controller
 
         if ($user->activeSubscription === null || $program?->status !== ProgramStatus::LevelTestDue) {
             return null;
+        }
+
+        // Autre langue : pas de bilan tant que le programme du niveau suivant n'existe pas (le message est sur la page).
+        $language = $program->language ?? Language::English;
+        if ($language !== Language::English && $program->level->next() !== null && ! Curriculum::available($program->level->next(), $language)) {
+            return request()->isMethod('GET') ? $program : null;
         }
 
         return $program;
