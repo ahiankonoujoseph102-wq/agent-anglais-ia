@@ -2,6 +2,7 @@
 
 namespace App\Support\Curriculum;
 
+use App\Enums\Language;
 use App\Enums\Level;
 
 /**
@@ -16,7 +17,7 @@ final readonly class Unit
 
     /**
      * @param  list<string>  $objectives  suites de « À la fin, vous saurez… »
-     * @param  array<string, string>  $vocabulary  anglais => français
+     * @param  array<string, string>  $vocabulary  langue enseignée => français
      * @param  list<string>  $grammar
      * @param  list<string>  $functions  fonctions orales à pratiquer
      * @param  list<string>  $pronunciation
@@ -36,11 +37,15 @@ final readonly class Unit
         public array $spoken,
         public array $pitfalls,
         public array $situations,
+        public Language $language = Language::English,
     ) {}
 
     public function code(): string
     {
-        return $this->level->value.'-'.str_pad((string) $this->number, 2, '0', STR_PAD_LEFT);
+        // Anglais : code d'origine (clés des tableaux, vidéos) ; autre langue : préfixée.
+        $prefix = $this->language === Language::English ? '' : strtoupper($this->language->value).'-';
+
+        return $prefix.$this->level->value.'-'.str_pad((string) $this->number, 2, '0', STR_PAD_LEFT);
     }
 
     /**

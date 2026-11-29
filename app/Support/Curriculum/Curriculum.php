@@ -2,11 +2,15 @@
 
 namespace App\Support\Curriculum;
 
+use App\Enums\Language;
 use App\Enums\Level;
 use RuntimeException;
 
 /**
- * Le programme officiel de A1 à C2, lu dans resources/curriculum/{niveau}.php.
+ * Le programme officiel de A1 à C2, lu dans resources/curriculum/{niveau}.php
+ * pour l'anglais et resources/curriculum/{langue}/{niveau}.php pour les autres
+ * langues (allemand : resources/curriculum/de/). L'anglais est la langue par
+ * défaut de chaque méthode : rien ne change pour les appels d'avant.
  *
  * Chaque fichier renvoie ['title' => …, 'units' => [12 unités]]. Le contenu est
  * modifiable sans toucher au code ; le test CurriculumTest vérifie sa structure.
@@ -36,48 +40,72 @@ class Curriculum
     /**
      * Titre du niveau, en français.
      */
-    public static function title(Level $level): string
+    public static function title(Level $level, Language $language = Language::English): string
     {
-        return (string) self::raw($level)['title'];
+        return (string) self::raw($level, $language)['title'];
+    }
+
+    /**
+     * Le programme de ce niveau existe-t-il pour cette langue ?
+     */
+    public static function available(Level $level, Language $language = Language::English): bool
+    {
+        return is_file(self::path($level, $language));
     }
 
     /**
      * @return array<int, Unit> indexées de 1 à 12
      */
-    public static function units(Level $level): array
+    public static function units(Level $level, Language $language = Language::English): array
     {
-        return self::$cache[$level->value] ??= self::load($level);
+        return self::$cache[self::key($level, $language)] ??= self::load($level, $language);
     }
 
-    public static function unit(Level $level, int $number): Unit
+    public static function unit(Level $level, int $number, Language $language = Language::English): Unit
     {
-        return self::units($level)[$number] ?? throw new RuntimeException("Unité {$number} introuvable pour {$level->value}.");
+        return self::units($level, $language)[$number]
+            ?? throw new RuntimeException("Unité {$number} introuvable pour {$level->value} ({$language->value}).");
     }
 
     /**
      * Chemin du fichier de données d'un niveau.
      */
-    public static function path(Level $level): string
+    public static function path(Level $level, Language $language = Language::English): string
     {
-        return resource_path('curriculum/'.strtolower($level->value).'.php');
+        $file = strtolower($level->value).'.php';
+
+        return $language === Language::English
+            ? resource_path('curriculum/'.$file)
+            : resource_path('curriculum/'.$language->value.'/'.$file);
+    }
+
+    private static function key(Level $level, Language $language): string
+    {
+        return $language->value.':'.$level->value;
     }
 
     /**
      * @return array<string, mixed>
      */
-    private static function raw(Level $level): array
+    private static function raw(Level $level, Language $language): array
     {
-        return self::$raw[$level->value] ??= require self::path($level);
+        $path = self::path($level, $language);
+
+        if (! is_file($path)) {
+            throw new RuntimeException("Programme introuvable pour {$level->value} ({$language->value}).");
+        }
+
+        return self::$raw[self::key($level, $language)] ??= require $path;
     }
 
     /**
      * @return array<int, Unit>
      */
-    private static function load(Level $level): array
+    private static function load(Level $level, Language $language): array
     {
         $units = [];
 
-        foreach (array_values(self::raw($level)['units']) as $index => $unit) {
+        foreach (array_values(self::raw($level, $language)['units']) as $index => $unit) {
             $units[$index + 1] = new Unit(
                 level: $level,
                 number: $index + 1,
@@ -93,6 +121,7 @@ class Curriculum
                     fn (array $situation) => new Situation($situation['title'], $situation['description'], $situation['tags']),
                     $unit['situations'],
                 ),
+                language: $language,
             );
         }
 

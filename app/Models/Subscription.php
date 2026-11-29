@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\SubscriptionStatus;
 use Database\Factories\SubscriptionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,6 +24,7 @@ class Subscription extends Model
     protected function casts(): array
     {
         return [
+            'language' => Language::class,
             'daily_minutes' => 'integer',
             'price' => 'integer',
             'starts_at' => 'datetime',

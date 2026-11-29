@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AssessmentStatus;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Models\Concerns\IsLiveConversation;
 use App\Support\Gemini\AssessmentEstimator;
@@ -25,6 +26,7 @@ class Assessment extends Model
     protected function casts(): array
     {
         return [
+            'language' => Language::class,
             'status' => AssessmentStatus::class,
             'started_at' => 'datetime',
             'ended_at' => 'datetime',

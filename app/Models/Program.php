@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Difficulty;
 use App\Enums\Goal;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Enums\Profile;
 use App\Enums\ProgramLessonStatus;
@@ -41,6 +42,7 @@ class Program extends Model
     protected function casts(): array
     {
         return [
+            'language' => Language::class,
             'level' => Level::class,
             'status' => ProgramStatus::class,
             'start_level' => Level::class,

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ErrorStatus;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Enums\PaymentStatus;
 use App\Enums\Role;
@@ -118,9 +119,16 @@ class User extends Authenticatable
     /**
      * @return HasOne<Assessment, $this>
      */
+    /** Évaluation gratuite d'anglais (une par compte et par langue). */
     public function assessment(): HasOne
     {
-        return $this->hasOne(Assessment::class);
+        return $this->assessmentIn(Language::English);
+    }
+
+    /** Évaluation gratuite d'une langue. */
+    public function assessmentIn(Language $language): HasOne
+    {
+        return $this->hasOne(Assessment::class)->where('language', $language->value);
     }
 
     /** Avis laissé par l'élève (un par compte). */
@@ -258,9 +266,19 @@ class User extends Authenticatable
      *
      * @return HasOne<Program, $this>
      */
+    /** Programme actif d'anglais. */
     public function activeProgram(): HasOne
     {
-        return $this->hasOne(Program::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('is_active', true));
+        return $this->activeProgramIn(Language::English);
+    }
+
+    /** Programme actif d'une langue (un seul actif par langue). */
+    public function activeProgramIn(Language $language): HasOne
+    {
+        return $this->hasOne(Program::class)->ofMany(
+            ['id' => 'max'],
+            fn ($query) => $query->where('is_active', true)->where('language', $language->value),
+        );
     }
 
     /**

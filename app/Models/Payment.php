@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\LessonStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\SubscriptionStatus;
@@ -46,6 +47,7 @@ class Payment extends Model
     protected function casts(): array
     {
         return [
+            'language' => Language::class,
             'amount' => 'integer',
             'daily_minutes' => 'integer',
             'duration_days' => 'integer',
