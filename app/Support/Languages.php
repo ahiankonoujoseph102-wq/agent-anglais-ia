@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Enums\Language;
+use App\Enums\Level;
+use App\Models\User;
 
 /**
  * Langues enseignées (config/languages.php).
@@ -58,5 +60,19 @@ final class Languages
     public static function variety(Language $language): string
     {
         return (string) config("languages.list.{$language->value}.variety", '');
+    }
+
+    /**
+     * Niveau de l'élève dans une langue : anglais = users.level (comme avant) ; autre langue = programme actif
+     * de cette langue, sinon son évaluation gratuite de cette langue.
+     */
+    public static function levelFor(User $user, Language $language): ?Level
+    {
+        if ($language === Language::English) {
+            return $user->level;
+        }
+
+        return $user->activeProgramIn($language)->first()?->level
+            ?? $user->assessmentIn($language)->first()?->level;
     }
 }

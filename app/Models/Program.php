@@ -120,12 +120,12 @@ class Program extends Model
      */
     public function units(): array
     {
-        return Curriculum::units($this->level);
+        return Curriculum::units($this->level, $this->language ?? Language::English);
     }
 
     public function unit(int $number): Unit
     {
-        return Curriculum::unit($this->level, $number);
+        return Curriculum::unit($this->level, $number, $this->language ?? Language::English);
     }
 
     public function progressPercent(): int

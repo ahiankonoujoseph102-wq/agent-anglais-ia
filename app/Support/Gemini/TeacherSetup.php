@@ -2,12 +2,14 @@
 
 namespace App\Support\Gemini;
 
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Enums\Skill;
 use App\Models\Assessment;
 use App\Models\User;
 use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\Unit;
+use App\Support\Languages;
 use App\Support\LearnerName;
 use App\Support\Live\AssessmentVersion;
 use App\Support\Live\WorkingTogether;
@@ -39,12 +41,12 @@ class TeacherSetup
     /**
      * @return array<string, mixed>
      */
-    public static function assessment(User $user, int $minutes, ?string $resumeHandle = null, ?Teacher $teacher = null): array
+    public static function assessment(User $user, int $minutes, ?string $resumeHandle = null, ?Teacher $teacher = null, Language $language = Language::English): array
     {
         $teacher ??= Teachers::forUser($user);
 
         return self::setup(
-            self::instructions('assessment', $user, $minutes, [], $teacher),
+            self::instructions('assessment', $user, $minutes, [], $teacher, $language),
             [[
                 'name' => self::RECORD_ASSESSMENT_RESULT,
                 'description' => 'Records the learner\'s CEFR level and a short appreciation in French at the end of the assessment.',
@@ -80,6 +82,7 @@ class TeacherSetup
             ]],
             $resumeHandle,
             $teacher,
+            language: $language,
         );
     }
 
@@ -88,7 +91,7 @@ class TeacherSetup
      * @param  int  $session  numéro de la séance parmi celles déjà faites (WorkingTogether::lessonNumber)
      * @return array<string, mixed>
      */
-    public static function lesson(User $user, int $minutes, ?string $resumeHandle = null, ?string $context = null, int $session = 1, ?Teacher $teacher = null): array
+    public static function lesson(User $user, int $minutes, ?string $resumeHandle = null, ?string $context = null, int $session = 1, ?Teacher $teacher = null, Language $language = Language::English): array
     {
         $teacher ??= Teachers::forUser($user);
         $scores = [];
@@ -101,7 +104,7 @@ class TeacherSetup
             self::instructions('lesson', $user, $minutes, [
                 'working_together' => WorkingTogether::lesson($session),
                 'context' => $context ?? 'No programme context and no board today (the learner has finished the programme): skip STEP 1 and STEP 2, practise free conversation adapted to the learner\'s level (STEP 3), then STEP 4.',
-            ], $teacher),
+            ], $teacher, $language),
             [[
                 'name' => self::END_LESSON,
                 'description' => 'Records the structured report of the lesson before saying goodbye.',
@@ -158,8 +161,9 @@ class TeacherSetup
             ]],
             $resumeHandle,
             $teacher,
-            self::paceLevel('lesson', $user),
+            self::paceLevel('lesson', $user, $language),
             'lesson',
+            $language,
         );
     }
 
@@ -171,7 +175,7 @@ class TeacherSetup
      * @param  int  $session  numéro de la séance « Mes cours » parmi celles déjà faites (WorkingTogether::courseNumber)
      * @return array<string, mixed>
      */
-    public static function course(User $user, int $minutes, string $lesson, ?string $resumeHandle = null, int $session = 1, ?Teacher $teacher = null): array
+    public static function course(User $user, int $minutes, string $lesson, ?string $resumeHandle = null, int $session = 1, ?Teacher $teacher = null, Language $language = Language::English): array
     {
         $teacher ??= Teachers::forUser($user);
 
@@ -179,12 +183,13 @@ class TeacherSetup
             self::instructions('course', $user, $minutes, [
                 'working_together' => WorkingTogether::course($session),
                 'lesson' => $lesson,
-            ], $teacher),
+            ], $teacher, $language),
             [],
             $resumeHandle,
             $teacher,
-            self::paceLevel('course', $user),
+            self::paceLevel('course', $user, $language),
             'course',
+            $language,
         );
     }
 
@@ -205,16 +210,16 @@ class TeacherSetup
      *
      * @return array<string, mixed>
      */
-    public static function levelTest(User $user, Level $level, int $minutes, ?string $resumeHandle = null, ?Teacher $teacher = null): array
+    public static function levelTest(User $user, Level $level, int $minutes, ?string $resumeHandle = null, ?Teacher $teacher = null, Language $language = Language::English): array
     {
         $teacher ??= Teachers::forUser($user);
         $units = array_map(
             fn (Unit $unit) => sprintf('%d. %s — grammar: %s', $unit->number, $unit->title, implode(' / ', $unit->grammar)),
-            Curriculum::units($level),
+            Curriculum::units($level, $language),
         );
 
         return self::setup(
-            self::instructions('level_test', $user, $minutes, ['level' => $level->value, 'units' => implode("\n", $units)], $teacher),
+            self::instructions('level_test', $user, $minutes, ['level' => $level->value, 'units' => implode("\n", $units)], $teacher, $language),
             [[
                 'name' => self::RECORD_LEVEL_TEST_RESULT,
                 'description' => 'Records the result of the end-of-level oral test.',
@@ -234,7 +239,9 @@ class TeacherSetup
             ]],
             $resumeHandle,
             $teacher,
-            self::paceLevel('level_test', $user),
+            self::paceLevel('level_test', $user, $language),
+            null,
+            $language,
         );
     }
 
@@ -283,9 +290,9 @@ class TeacherSetup
      * Règle de débit (config teacher.pace) avec la ligne du niveau de l'élève ; évaluation gratuite : niveau inconnu
      * (commencer lentement, puis s'adapter aux réponses).
      */
-    public static function pace(string $kind, User $user): string
+    public static function pace(string $kind, User $user, Language $language = Language::English): string
     {
-        $level = self::paceLevel($kind, $user);
+        $level = self::paceLevel($kind, $user, $language);
 
         return str_replace(':level_pace', (string) config("teacher.pace.levels.{$level}", config('teacher.pace.levels.unknown')), trim((string) config('teacher.pace.rules')));
     }
@@ -293,9 +300,13 @@ class TeacherSetup
     /**
      * Niveau qui règle le débit (consignes et vitesse de la voix chez OpenAI) : « unknown » pendant l'évaluation.
      */
-    public static function paceLevel(string $kind, User $user): string
+    public static function paceLevel(string $kind, User $user, Language $language = Language::English): string
     {
-        return $kind === 'assessment' ? 'unknown' : ($user->level?->value ?? 'unknown');
+        if ($kind === 'assessment') {
+            return 'unknown';
+        }
+
+        return ($language === Language::English ? $user->level : Languages::levelFor($user, $language))?->value ?? 'unknown';
     }
 
     /**
@@ -304,17 +315,21 @@ class TeacherSetup
     /**
      * @param  array<string, int|string>  $extra  marqueurs supplémentaires (:context, :units…)
      */
-    public static function instructions(string $kind, User $user, int $minutes, array $extra = [], ?Teacher $teacher = null): string
+    public static function instructions(string $kind, User $user, int $minutes, array $extra = [], ?Teacher $teacher = null, Language $language = Language::English): string
     {
         $teacher ??= Teachers::forUser($user);
-        $level = $user->level?->value ?? 'unknown';
+        // Anglais : users.level, exactement comme avant ; autre langue : niveau de l'élève dans cette langue.
+        $level = ($language === Language::English ? $user->level : Languages::levelFor($user, $language))?->value ?? 'unknown';
+        $other = $language === Language::English ? null : (array) config("teacher.languages.{$language->value}", []);
 
         $text = implode("\n\n", array_filter([
             trim((string) config('teacher.persona')),
+            // Autre langue que l'anglais (allemand) : langue enseignée, juste après le personnage.
+            $other === null ? '' : trim((string) ($other['override'] ?? '')),
             // Personnalité propre au professeur (Teacher Rose : féminin en français) ; Teacher Joe : rien.
             $teacher->personality(),
             // Débit selon le niveau (seule règle de débit), toutes les conversations, chez les deux fournisseurs.
-            self::pace($kind, $user),
+            self::pace($kind, $user, $language),
             // L'évaluation gratuite et « Mes cours » ont leurs propres règles de langue ; la séance du jour a les siennes
             // (anglais d'abord, teacher.lesson_language, insérées par le marqueur :language de teacher.lesson).
             in_array($kind, ['assessment', 'course', 'lesson'], true) ? '' : (string) config("teacher.level_guidance.{$level}", ''),
@@ -326,7 +341,7 @@ class TeacherSetup
             // quotidienne, « Mes cours » et bilan de niveau ; l'évaluation gratuite a sa propre règle, plus courte.
             in_array($kind, ['lesson', 'course', 'level_test'], true) ? trim((string) config('teacher.listening')) : '',
             // Anglais américain, toutes les conversations (aucun réglage d'accent chez les fournisseurs : voir config/teacher.php).
-            trim((string) config('teacher.american_english')),
+            $other === null ? trim((string) config('teacher.american_english')) : trim((string) ($other['variety'] ?? '')),
             // Évaluation : nouvelle version pour les apprenants désignés par l'interrupteur des Réglages.
             trim((string) config('teacher.'.($kind === 'assessment' && AssessmentVersion::isNewFor($user) ? 'assessment_new' : $kind))),
             // Fin de la séance du jour et de « Mes cours » : annonce d'une minute, puis UNE conclusion (session-closing.js).
@@ -378,7 +393,7 @@ class TeacherSetup
      * @param  array<int, array<string, mixed>>  $functions
      * @return array<string, mixed>
      */
-    private static function setup(string $instructions, array $functions, ?string $resumeHandle, Teacher $teacher, string $paceLevel = 'unknown', ?string $kind = null): array
+    private static function setup(string $instructions, array $functions, ?string $resumeHandle, Teacher $teacher, string $paceLevel = 'unknown', ?string $kind = null, Language $language = Language::English): array
     {
         // Pas de fonction d'expression (set_expression) : les appels de fonction de l'API Live sont
         // synchrones, le modèle s'arrête puis reprend la parole et répète sa dernière phrase. Les
@@ -403,7 +418,7 @@ class TeacherSetup
             // Sous-titres : transcription de ce que dit l'apprenant et le professeur.
             // Reconnaissance limitée aux langues de l'élève (anglais, français) : sans cela, des phrases d'élèves
             // étaient reconnues en espagnol, en portugais, en hindi ou en coréen, et le professeur y répondait.
-            'inputAudioTranscription' => self::transcriptionLanguages() === [] ? (object) [] : ['languageCodes' => self::transcriptionLanguages()],
+            'inputAudioTranscription' => self::transcriptionLanguages($language) === [] ? (object) [] : ['languageCodes' => self::transcriptionLanguages($language)],
             'outputAudioTranscription' => (object) [],
             // Au-delà d'environ 15 min d'audio, la fenêtre de contexte doit glisser ; pour la séance du jour et
             // « Mes cours », elle glisse plus tôt (contextWindow), car tout le contexte est refacturé à chaque réponse.
@@ -445,8 +460,12 @@ class TeacherSetup
      *
      * @return list<string>
      */
-    public static function transcriptionLanguages(): array
+    public static function transcriptionLanguages(Language $language = Language::English): array
     {
+        if ($language !== Language::English) {
+            return array_values((array) config("teacher.languages.{$language->value}.transcription", []));
+        }
+
         return array_values(array_filter((array) config('services.gemini.transcription_languages', []), fn ($code) => is_string($code) && preg_match('/^[a-z]{2,3}(-[A-Z]{2})?$/', $code)));
     }
 

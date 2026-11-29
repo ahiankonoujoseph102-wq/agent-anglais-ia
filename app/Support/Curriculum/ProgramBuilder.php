@@ -150,7 +150,7 @@ class ProgramBuilder
             $byUnit = $program->programLessons()->orderBy('lesson_number')->get()->groupBy('unit_number');
 
             foreach ($byUnit as $unitNumber => $lessons) {
-                $unit = Curriculum::unit($program->level, (int) $unitNumber);
+                $unit = $program->unit((int) $unitNumber);
                 $fixed = $lessons->filter(fn (ProgramLesson $lesson) => $lesson->status !== ProgramLessonStatus::Pending
                     || $lesson->attempts > 0 || in_array($lesson->id, $started, true));
                 $free = $lessons->diff($fixed)->values();
