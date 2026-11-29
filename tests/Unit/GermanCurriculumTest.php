@@ -64,6 +64,15 @@ class GermanCurriculumTest extends TestCase
         $this->assertStringContainsString('subjonctif II passé', $grammar);
     }
 
+    public function test_the_german_c1_and_c2_exist(): void
+    {
+        foreach ([Level::C1, Level::C2] as $level) {
+            $this->assertTrue(Curriculum::available($level, Language::German), $level->value);
+            $this->assertStringContainsString('allemand', Curriculum::title($level, Language::German));
+            $this->assertSame('DE-'.$level->value.'-01', Curriculum::unit($level, 1, Language::German)->code());
+        }
+    }
+
     public function test_each_written_level_has_twelve_complete_units(): void
     {
         foreach (self::levels() as $level) {

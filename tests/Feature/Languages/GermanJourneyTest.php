@@ -14,6 +14,7 @@ use App\Models\Lesson;
 use App\Models\Payment;
 use App\Models\User;
 use App\Support\AttestationPdf;
+use App\Support\Curriculum\Curriculum;
 use App\Support\PaymentChecks;
 use App\Support\Plan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -172,16 +173,20 @@ class GermanJourneyTest extends TestCase
         $this->assertStringStartsWith('DE-A2-', $next->unit(1)->code());
     }
 
-    public function test_no_german_level_test_while_the_next_level_is_not_written(): void
+    public function test_the_german_curriculum_is_complete_up_to_c2(): void
     {
+        // Tous les niveaux d'allemand sont écrits : le bilan est ouvert à chaque niveau, C2 compris.
+        foreach (Level::cases() as $level) {
+            $this->assertTrue(Curriculum::available($level, Language::German), $level->value);
+        }
+
         $user = $this->tester();
         $this->payment($user, Language::German)->approve($this->admin);
         $user->forceFill(['study_language' => Language::German])->save();
-        $program = $user->programs()->make(['level' => Level::B2, 'start_level' => Level::B2, 'target_level' => Level::C1, 'status' => ProgramStatus::LevelTestDue, 'goal' => 'work', 'occupation' => 'x', 'study_days' => [1], 'difficulties' => ['speaking'], 'is_active' => true]);
+        $program = $user->programs()->make(['level' => Level::C2, 'start_level' => Level::C2, 'target_level' => Level::C2, 'status' => ProgramStatus::LevelTestDue, 'goal' => 'work', 'occupation' => 'x', 'study_days' => [1], 'difficulties' => ['speaking'], 'is_active' => true]);
         $program->forceFill(['language' => Language::German])->save();
 
-        $this->actingAs($user->fresh())->get('/bilan-niveau')->assertRedirect('/espace');
-        $this->actingAs($user->fresh())->postJson('/bilan-niveau/connexion')->assertStatus(409);
+        $this->actingAs($user->fresh())->get('/bilan-niveau')->assertOk();
     }
 
     public function test_daily_time_is_counted_per_language(): void
