@@ -58,6 +58,7 @@ use App\Http\Controllers\Program\ProgramController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\StudyLanguageController;
 use App\Http\Controllers\TeacherChoiceController;
 use App\Http\Controllers\TrialController;
 use App\Http\Controllers\WebAppController;
@@ -140,6 +141,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/essai-gratuit', [TrialController::class, 'store'])->middleware('throttle:5,1')->name('trial.claim');
     // Choix du professeur (« Mon espace ») : seulement les professeurs prêts (config/teachers.php).
     Route::post('/espace/professeur', [TeacherChoiceController::class, 'update'])->middleware('throttle:30,1')->name('teacher.choose');
+    // Langue étudiée (anglais ou allemand) : formule, programme et séance du jour la suivent.
+    Route::post('/espace/langue', [StudyLanguageController::class, 'update'])->middleware('throttle:30,1')->name('language.choose');
     // Suivi des élèves : heure des séances, téléphones abonnés aux rappels, e-mail ajouté depuis l'écran de la séance.
     // Donner (ou modifier) son avis : élève gratuit après l'évaluation, abonné après une séance.
     Route::get('/mon-avis', [ReviewController::class, 'edit'])->name('reviews.edit');
@@ -202,7 +205,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/attestations/{attestation}/telecharger', [AttestationController::class, 'download'])->name('attestation.download');
 
     // Bilan oral de fin de niveau.
-    Route::prefix('bilan-niveau')->name('level-test.')->controller(LevelTestController::class)->group(function () {
+    Route::prefix('bilan-niveau')->name('level-test.')->middleware('english-only')->controller(LevelTestController::class)->group(function () {
         Route::get('/', 'show')->name('show');
         Route::post('/connexion', 'connect')->middleware('throttle:10,1')->name('connect');
         Route::post('/signal', 'signal')->middleware('throttle:30,1')->name('signal');
@@ -212,7 +215,7 @@ Route::middleware('auth')->group(function () {
 
     // « Mes cours » : complément facultatif. L'apprenant apporte une leçon d'anglais (photos ou PDF),
     // Teacher Joe la lit puis l'aide à la comprendre et à s'exercer (séance vocale à part).
-    Route::prefix('mes-cours')->name('courses.')->group(function () {
+    Route::prefix('mes-cours')->name('courses.')->middleware('english-only')->group(function () {
         Route::get('/', [CourseController::class, 'index'])->name('index');
         Route::get('/nouvelle', [CourseController::class, 'create'])->name('create');
         Route::post('/', [CourseController::class, 'store'])->middleware('throttle:10,1')->name('store');

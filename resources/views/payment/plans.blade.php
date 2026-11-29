@@ -3,7 +3,10 @@
 
     <div class="step-panel">
         <div class="page-head">
-            <h1>Choisissez votre formule</h1>
+            <h1>Choisissez votre formule{{ $language !== \App\Enums\Language::English ? ' d\''.$language->label() : '' }}</h1>
+            @if ($language !== \App\Enums\Language::English)
+                <p class="muted">Formule d'{{ $language->label() }}, à part de l'anglais : son temps par jour, son programme et ses séances.</p>
+            @endif
             @if ($subscription && auth()->user()->canPayOnline())
                 {{-- Renouvellement : une seule phrase courte (à la place de l'encadré), pour que « Choisir … » reste visible sans défiler. --}}
                 <p class="muted">Votre formule {{ $subscription->plan_name }} est valable jusqu'au {{ $subscription->ends_at->translatedFormat('j F Y') }}. Le renouvellement commencera à cette date.</p>

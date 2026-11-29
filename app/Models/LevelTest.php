@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Enums\LevelTestStatus;
 use App\Models\Concerns\IsLiveConversation;
@@ -24,6 +25,7 @@ class LevelTest extends Model
     protected function casts(): array
     {
         return [
+            'language' => Language::class,
             'level' => Level::class,
             'status' => LevelTestStatus::class,
             'passed' => 'boolean',

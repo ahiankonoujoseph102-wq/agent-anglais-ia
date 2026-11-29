@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Language;
 use App\Enums\LessonStatus;
 use App\Enums\PaymentStatus;
 use App\Support\Trial;
@@ -21,7 +22,9 @@ class DashboardController extends Controller
             return $welcome;
         }
 
-        $assessment = $user->assessment;
+        // Langue étudiée (anglais par défaut) : évaluation, formule et programme de cette langue.
+        $studyLanguage = $user->studyLanguage();
+        $assessment = $studyLanguage === Language::English ? $user->assessment : $user->assessmentIn($studyLanguage)->first();
 
         // Une évaluation encore ouverte peut être reprise tant que son temps n'est pas écoulé.
         $canTakeAssessment = $assessment === null || $assessment->closeIfOver();
@@ -73,6 +76,7 @@ class DashboardController extends Controller
             'attestations' => $user->attestations()->orderBy('level')->get(),
             'lastLevelTest' => $user->levelTests()->latest('id')->first(),
             'assessment' => $assessment,
+            'studyLanguage' => $studyLanguage,
             'canTakeAssessment' => $canTakeAssessment,
             'needsAssessment' => $needsAssessment,
             'subscription' => $subscription,

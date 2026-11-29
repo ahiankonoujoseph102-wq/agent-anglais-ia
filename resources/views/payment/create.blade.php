@@ -3,9 +3,13 @@
 
     <div class="step-panel" data-pay-flow>
         <div class="page-head">
-            <h1>Formule {{ $plan->name }} : {{ $plan->formattedPrice() }}</h1>
+            <h1>Formule {{ $plan->name }}{{ $language !== \App\Enums\Language::English ? ' d\''.$language->label() : '' }} : {{ $plan->formattedPrice() }}</h1>
             <p class="muted">
-                {{ $plan->dailyMinutes }} minutes par jour, à partager entre la séance orale et « Mes cours », pendant {{ $plan->durationDays }} jours.
+                @if ($language !== \App\Enums\Language::English)
+                    {{ $plan->dailyMinutes }} minutes par jour de séance orale d'{{ $language->label() }}, pendant {{ $plan->durationDays }} jours.
+                @else
+                    {{ $plan->dailyMinutes }} minutes par jour, à partager entre la séance orale et « Mes cours », pendant {{ $plan->durationDays }} jours.
+                @endif
                 <a href="{{ route('payment.plans') }}">Changer de formule</a>
             </p>
         </div>

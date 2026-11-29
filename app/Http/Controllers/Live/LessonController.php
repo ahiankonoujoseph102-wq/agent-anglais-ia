@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Live;
 
+use App\Enums\Language;
 use App\Enums\LessonStatus;
 use App\Enums\Level;
 use App\Enums\ProgramStatus;
@@ -79,7 +80,7 @@ class LessonController extends Controller
             'switchBack' => $lesson === null ? '/seance' : null,
             // Phrases utiles dépliées aux premières séances, repliées ensuite.
             'usefulPhrasesOpen' => WorkingTogether::isFirst(WorkingTogether::lessonNumber($user, $lesson)),
-            'title' => 'Ma séance du jour',
+            'title' => $user->studyLanguage() === Language::English ? 'Ma séance du jour' : 'Ma séance du jour d\''.$user->studyLanguage()->label(),
             // UNE ligne courte sous « Commencer » ; le détail est replié sous « Avant de commencer ».
             'intro' => DailyTime::remainingSentence($remaining),
             'introMore' => 'Ce temps du jour est partagé avec « Mes cours ». '.$teacher->name().' vous annoncera la durée au début, puis vous préviendra quand la fin approche.',
@@ -169,8 +170,10 @@ class LessonController extends Controller
         $plan = LessonPlan::for($program?->level ?? $user->level, $minutes);
         // Professeur de la séance reprise (sa voix ne change jamais en cours de séance), sinon celui de l'apprenant.
         $teacher = $lesson?->teacher() ?? Teachers::forUser($user);
+        // Langue de la séance reprise, sinon celle que l'élève étudie (« Mon espace »).
+        $language = $lesson?->language ?? $user->studyLanguage();
         $setup = TeacherSetup::lesson($user, $minutes, $request->handle(), $this->context($user, $programLesson, $plan),
-            WorkingTogether::lessonNumber($user, $lesson), $teacher);
+            WorkingTogether::lessonNumber($user, $lesson), $teacher, $language);
 
         try {
             $token = $live->request($setup, $deadline, $lesson, $request->failedProvider(), exhausted: $request->exhaustedProvider());
@@ -182,7 +185,7 @@ class LessonController extends Controller
 
         $resumed = $lesson !== null;
 
-        $lesson ??= $user->lessons()->create([
+        $lesson ??= tap($user->lessons()->make([
             'subscription_id' => $subscription->id,
             'program_id' => $program?->id,
             'program_lesson_id' => $programLesson?->id,
@@ -191,7 +194,7 @@ class LessonController extends Controller
             'started_at' => now(),
             'status' => LessonStatus::InProgress,
             'teacher' => $teacher->key,
-        ]);
+        ]), fn (Lesson $new) => $new->forceFill(['language' => $language])->save());
 
         $warningMinutes = (int) config('platform.lessons.warning_minutes_before_end');
 

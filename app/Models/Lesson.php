@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\LessonStatus;
 use App\Models\Concerns\IsLiveConversation;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,6 +24,7 @@ class Lesson extends Model
     protected function casts(): array
     {
         return [
+            'language' => Language::class,
             'date' => 'date',
             'allowed_seconds' => 'integer',
             'used_seconds' => 'integer',

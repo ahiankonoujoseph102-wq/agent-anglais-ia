@@ -4,6 +4,7 @@ namespace App\Support\Curriculum;
 
 use App\Enums\Difficulty;
 use App\Enums\Goal;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Enums\Profile;
 use App\Enums\ProgramLessonStatus;
@@ -30,7 +31,7 @@ class ProgramBuilder
     /**
      * @param  array{goal: string, other_goals?: list<string>, profile?: string|null, occupation: string, interests?: string|null, study_days: list<int|string>, study_time?: string|null, difficulties: list<string>}  $answers
      */
-    public function build(User $user, Level $level, array $answers): Program
+    public function build(User $user, Level $level, array $answers, Language $language = Language::English): Program
     {
         $goal = Goal::from($answers['goal']);
         $profile = Profile::tryFrom((string) ($answers['profile'] ?? ''));
@@ -42,9 +43,9 @@ class ProgramBuilder
             ...array_merge([], ...array_map(fn (Goal $other) => $other->tags(), $otherGoals)),
         ]));
 
-        $program = DB::transaction(function () use ($user, $level, $answers, $goal, $otherGoals, $profile, $profileTags) {
-            // Un seul programme actif : l'ancien est archivé (ou reste « validé »).
-            $user->programs()->where('is_active', true)->get()->each(function (Program $old) {
+        $program = DB::transaction(function () use ($user, $level, $answers, $goal, $otherGoals, $profile, $profileTags, $language) {
+            // Un seul programme actif PAR LANGUE : l'ancien de cette langue est archivé (ou reste « validé »).
+            $user->programs()->where('is_active', true)->where('language', $language->value)->get()->each(function (Program $old) {
                 $old->is_active = false;
 
                 if ($old->status !== ProgramStatus::Completed) {
@@ -54,7 +55,7 @@ class ProgramBuilder
                 $old->save();
             });
 
-            $program = $user->programs()->create([
+            $program = $user->programs()->make([
                 'level' => $level,
                 'start_level' => $level,
                 'target_level' => $level->next() ?? $level,
@@ -69,10 +70,11 @@ class ProgramBuilder
                 'difficulties' => array_values($answers['difficulties']),
                 'is_active' => true,
             ]);
+            $program->forceFill(['language' => $language])->save();
 
             $position = 0;
 
-            foreach (Curriculum::units($level) as $unit) {
+            foreach (Curriculum::units($level, $language) as $unit) {
                 foreach (self::orderSituations($unit, $goal, $profileTags) as $lessonNumber => [$index, $highlighted]) {
                     $program->programLessons()->create([
                         'position' => ++$position,
@@ -240,7 +242,7 @@ class ProgramBuilder
         $difficulties = implode(', ', array_map(fn (Difficulty $d) => Str::lcfirst($d->label()), $program->difficultyCases()));
 
         $written = $this->text->write(
-            'Tu es le professeur d\'anglais de '.config('platform.name').'. Tu écris en français simple et chaleureux, '
+            'Tu es le professeur d\''.($program->language ?? Language::English)->label().' de '.config('platform.name').'. Tu écris en français simple et chaleureux, '
             .'au vouvoiement, pour un adulte d\'Afrique francophone. 3 ou 4 phrases, sans titre, sans liste, sans emoji. '
             .'N\'invente aucune information.',
             "Présente son programme personnel à l'apprenant.\n"

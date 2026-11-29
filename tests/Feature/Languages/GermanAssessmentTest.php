@@ -73,7 +73,7 @@ class GermanAssessmentTest extends TestCase
 
         $this->travel(400)->seconds();
         $this->actingAs($user)->get('/evaluation?langue=allemand')->assertOk()
-            ->assertSee('Votre niveau d\'allemand', false)->assertSee('Les formules d\'allemand arrivent bientôt', false);
+            ->assertSee('Votre niveau d\'allemand', false)->assertSee('Apprendre l\'allemand', false)->assertSee(route('language.choose'), false);
         $this->actingAs($user)->get('/espace')->assertSee('Voir mon résultat en allemand');
     }
 

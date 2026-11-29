@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Middleware\ApplyFrenchTypography;
+use App\Http\Middleware\EnglishOnly;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\MarkPrivatePagesNoIndex;
@@ -27,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            // « Mes cours » et bilan de niveau : anglais seulement pour le moment (langue étudiée).
+            'english-only' => EnglishOnly::class,
             // Actions graves : page de confirmation si le formulaire arrive sans confirmed=1.
             'confirm' => RequireConfirmation::class,
             // API des vidéos : jeton secret VIDEO_UPLOAD_TOKEN.

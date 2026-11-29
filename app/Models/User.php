@@ -12,6 +12,7 @@ use App\Enums\SubscriptionStatus;
 use App\Support\Countries;
 use App\Support\DailyTime;
 use App\Support\EmailAddress;
+use App\Support\Languages;
 use App\Support\Trial;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -54,6 +55,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'level' => Level::class,
+            'study_language' => Language::class,
             'role' => Role::class,
             'must_change_password' => 'boolean',
             'welcomed_at' => 'datetime',
@@ -269,7 +271,24 @@ class User extends Authenticatable
     /** Programme actif d'anglais. */
     public function activeProgram(): HasOne
     {
-        return $this->activeProgramIn(Language::English);
+        return $this->activeProgramIn($this->studyLanguage());
+    }
+
+    /**
+     * Langue étudiée en ce moment (« Mon espace ») : formule, programme et séance du jour la suivent. Anglais
+     * par défaut, et aussi quand l'autre langue n'est plus proposée à cet élève. Lue sans jamais exiger la
+     * colonne (chargements groupés, sélections partielles : anglais).
+     */
+    public function studyLanguage(): Language
+    {
+        $value = $this->attributes['study_language'] ?? null;
+        $language = $value instanceof Language ? $value : Language::tryFrom((string) $value);
+
+        if ($language === null || $language === Language::English) {
+            return Language::English;
+        }
+
+        return Languages::offeredTo($this, $language) ? $language : Language::English;
     }
 
     /** Programme actif d'une langue (un seul actif par langue). */
@@ -404,7 +423,8 @@ class User extends Authenticatable
     {
         return $this->hasOne(Subscription::class)->ofMany(
             ['ends_at' => 'max', 'id' => 'max'],
-            fn ($query) => $query->whereIn('status', [SubscriptionStatus::Active, SubscriptionStatus::Expired]),
+            fn ($query) => $query->whereIn('status', [SubscriptionStatus::Active, SubscriptionStatus::Expired])
+                ->where('language', $this->studyLanguage()->value),
         );
     }
 
@@ -417,6 +437,12 @@ class User extends Authenticatable
      */
     public function activeSubscription(): HasOne
     {
+        return $this->activeSubscriptionIn($this->studyLanguage());
+    }
+
+    /** Abonnement en cours d'une langue (une formule = une langue). */
+    public function activeSubscriptionIn(Language $language): HasOne
+    {
         return $this->hasOne(Subscription::class)->ofMany(
             ['ends_at' => 'max', 'id' => 'max'],
             fn ($query) => $query
@@ -426,7 +452,8 @@ class User extends Authenticatable
                         ->where('status', SubscriptionStatus::Provisional)
                         ->where('provisional_until', '>', now())))
                 ->where('starts_at', '<=', now())
-                ->where('ends_at', '>', now()),
+                ->where('ends_at', '>', now())
+                ->where('language', $language->value),
         );
     }
 
@@ -444,7 +471,8 @@ class User extends Authenticatable
         $used = 0;
 
         foreach ([$this->lessons(), $this->courseSessions()] as $query) {
-            foreach ($query->whereDate('date', today())->get() as $conversation) {
+            // Temps du jour PAR LANGUE : chaque formule a le sien.
+            foreach ($query->whereDate('date', today())->where('language', $this->studyLanguage()->value)->get() as $conversation) {
                 if ($conversation->started_at !== null && $conversation->closeIfOver()) {
                     $used += $reserveOpen ? (int) $conversation->allowed_seconds : $conversation->elapsedUntil(now());
                 } else {
@@ -474,7 +502,10 @@ class User extends Authenticatable
             return min(max(0, $subscription->dailySeconds() - $this->secondsUsedToday($reserveOpen)), Trial::secondsLeft($subscription, $reserveOpen));
         }
 
-        return max(0, $subscription->dailySeconds() + $this->bonusSecondsToday() - $this->secondsUsedToday($reserveOpen));
+        // Minutes offertes (avis, minutes rendues) : seulement sur le temps de l'anglais.
+        $bonus = $this->studyLanguage() === Language::English ? $this->bonusSecondsToday() : 0;
+
+        return max(0, $subscription->dailySeconds() + $bonus - $this->secondsUsedToday($reserveOpen));
     }
 
     /**

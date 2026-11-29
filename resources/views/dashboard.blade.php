@@ -19,6 +19,9 @@
          étape reste visible sans défiler à 360 × 640. --}}
     <x-teacher-news :user="$user" />
 
+    {{-- Autre langue que l'anglais étudiée : rappel d'une ligne et retour à l'anglais. --}}
+    <x-study-language :user="$user" />
+
     {{-- Prochaine étape : TOUJOURS la première carte, une seule action principale (bouton orange) ; sur téléphone, le
          bouton passe juste sous le titre (CSS), l'explication dessous. --}}
     <section class="card next-card rise" aria-labelledby="next-step-title" style="--i: 1">
@@ -27,9 +30,9 @@
             <h2 id="next-step-title">Passez votre évaluation gratuite</h2>
             <p>
                 Parlez {{ $assessmentMinutes }} minutes avec {{ \App\Support\Teachers\Teachers::names() }} pour connaître votre niveau
-                d'anglais, puis découvrez une première leçon et posez vos questions. C'est gratuit : une évaluation par compte.
+                d'{{ $studyLanguage->label() }}, puis découvrez une première leçon et posez vos questions. C'est gratuit : une évaluation par compte{{ $studyLanguage === \App\Enums\Language::English ? '' : ' et par langue' }}.
             </p>
-            <a href="{{ route('assessment.show') }}" class="btn btn-accent btn-lg btn-block btn-next"><x-icon name="mic" /> Commencer mon évaluation gratuite</a>
+            <a href="{{ route('assessment.show', $studyLanguage === \App\Enums\Language::English ? [] : ['langue' => $studyLanguage->slug()]) }}" class="btn btn-accent btn-lg btn-block btn-next"><x-icon name="mic" /> Commencer mon évaluation gratuite</a>
             @if (\App\Support\SessionRecording::enabled('assessment'))
                 <x-recording-hint share="partager-ma-video" :teacher="\App\Support\Teachers\Teachers::default()" />
                 @php $recordShare = true; @endphp

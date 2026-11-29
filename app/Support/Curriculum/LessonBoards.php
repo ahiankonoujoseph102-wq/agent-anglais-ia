@@ -3,6 +3,7 @@
 namespace App\Support\Curriculum;
 
 use App\Enums\Goal;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Models\LessonBoard;
 use App\Models\Program;
@@ -50,11 +51,29 @@ class LessonBoards
         .'Keep every item short: it is displayed on a phone screen.';
 
     /**
+     * Consignes de préparation : celles de l'anglais (inchangées), précédées de la langue enseignée sinon.
+     */
+    private static function instructions(Language $language): string
+    {
+        if ($language === Language::English) {
+            return self::INSTRUCTIONS;
+        }
+
+        return 'LANGUAGE TAUGHT: GERMAN. Wherever the text below says English (or American English), read STANDARD GERMAN as spoken '
+            .'in Germany; the fields named "en" hold German sentences, never English. Nouns always with their article (der, die, das). '
+            .self::INSTRUCTIONS;
+    }
+
+    /**
      * Clé du tableau partagé de cette leçon pour ce programme.
      */
     public static function key(ProgramLesson $lesson, Program $program): string
     {
-        return sprintf('%s:%s-%02d-L%d-S%d-%s', self::VERSION, $program->level->value, $lesson->unit_number,
+        // Autre langue que l'anglais : son code après la version (« v1:de:A1-01-… ») ; l'anglais garde ses clés.
+        $language = $program->language ?? Language::English;
+        $prefix = $language === Language::English ? self::VERSION : self::VERSION.':'.$language->value;
+
+        return sprintf('%s:%s-%02d-L%d-S%d-%s', $prefix, $program->level->value, $lesson->unit_number,
             $lesson->lesson_number, $lesson->situation_index, $program->goal->value);
     }
 
@@ -97,6 +116,8 @@ class LessonBoards
     {
         $board = LessonBoard::query()
             ->where('key', 'like', self::VERSION.':%')
+            // Tableaux d'anglais seulement (ceux d'une autre langue ont son code : « v1:de:… »).
+            ->where('key', 'not like', self::VERSION.':__:%')
             ->where('level', $level->value)
             ->where('unit_number', 1)
             ->where('lesson_number', 1)
@@ -188,7 +209,7 @@ class LessonBoards
         try {
             $result = TextProviders::generate(new TextRequest(
                 kind: 'board',
-                instructions: self::INSTRUCTIONS,
+                instructions: self::instructions($program->language ?? Language::English),
                 parts: [TextRequest::text(self::material($lesson, $program))],
                 schema: self::schema(),
                 schemaName: 'lesson_board',

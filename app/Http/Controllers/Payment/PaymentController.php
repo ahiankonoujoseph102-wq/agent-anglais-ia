@@ -55,6 +55,7 @@ class PaymentController extends Controller
             'subscription' => $request->user()->activeSubscription,
             'rejected' => $this->lastRejected($request),
             'whatsappUrl' => $this->whatsappUrl($request->user()),
+            'language' => $request->user()->studyLanguage(),
         ]);
     }
 
@@ -103,6 +104,7 @@ class PaymentController extends Controller
             'countryFromPhone' => $chosen === null && count($countries) > 1 && $country !== null,
             'countryMatchesPhone' => $country !== null && $country->code === $fromPhone?->code,
             'operator' => $operator,
+            'language' => $request->user()->studyLanguage(),
             'maxMegabytes' => (int) (config('payment.proofs.max_kilobytes') / 1024),
             'whatsappUrl' => $this->whatsappUrl($request->user(), 'Bonjour, je voudrais payer la formule '.$plan->name.'. Comment faire ?'),
         ]);
@@ -245,7 +247,7 @@ class PaymentController extends Controller
 
     private function createPayment(User $user, Plan $plan, PaymentCountry $country, PaymentOperator $operator, string $path, PaymentChecks $checks, ?array $analysis, ?string $hash): Payment
     {
-        return $user->payments()->create([
+        $payment = $user->payments()->make([
             'plan' => $plan->key,
             'plan_name' => $plan->name,
             'daily_minutes' => $plan->dailyMinutes,
@@ -263,6 +265,10 @@ class PaymentController extends Controller
             'analysis' => $analysis,
             'checks' => $checks->checks,
         ]);
+        // Une formule = une langue : celle que l'élève étudie (« Mon espace »).
+        $payment->forceFill(['language' => $user->studyLanguage()])->save();
+
+        return $payment;
     }
 
     /**

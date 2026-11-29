@@ -12,6 +12,7 @@ use App\Http\Requests\Program\QuestionnaireRequest;
 use App\Models\User;
 use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\ProgramBuilder;
+use App\Support\Languages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -41,7 +42,7 @@ class ProgramController extends Controller
         return view('program.show', [
             'program' => $program,
             'units' => $program->units(),
-            'levelTitle' => Curriculum::title($program->level),
+            'levelTitle' => Curriculum::title($program->level, $program->language),
             'lessons' => $lessons,
             'byUnit' => $lessons->groupBy('unit_number'),
             'current' => $current,
@@ -88,7 +89,7 @@ class ProgramController extends Controller
             'profiles' => Profile::cases(),
             'difficulties' => Difficulty::cases(),
             'days' => self::DAYS,
-            'level' => $request->user()->level ?? Level::A1,
+            'level' => Languages::levelFor($request->user(), $request->user()->studyLanguage()) ?? Level::A1,
         ]);
     }
 
@@ -116,7 +117,8 @@ class ProgramController extends Controller
             return to_route('program.questionnaire', 1);
         }
 
-        $builder->build($user, $user->level ?? Level::A1, $all);
+        $language = $user->studyLanguage();
+        $builder->build($user, Languages::levelFor($user, $language) ?? Level::A1, $all, $language);
         $request->session()->forget(self::SESSION_KEY);
 
         return redirect()->to(route('program.show').'#suite')->with('status', 'Votre programme personnel est prêt !');

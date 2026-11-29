@@ -29,8 +29,18 @@
                 <h1 id="niveau">Évaluation d'{{ $language->label() }} interrompue</h1>
                 <p class="result-feedback">L'évaluation s'est arrêtée avant que {{ $teacher }} ait assez entendu votre {{ $language->label() }}.</p>
             @endif
-            <p class="muted">Les formules d'{{ $language->label() }} arrivent bientôt. Votre niveau est gardé : vous le retrouverez au moment de vous abonner.</p>
-            <a class="btn btn-accent btn-next" href="{{ route('dashboard') }}"><x-icon name="home" /> Aller à mon espace</a>
+            @if ($found)
+                {{-- Une formule = une langue : l'élève passe à cette langue, puis choisit sa formule d'allemand. --}}
+                <p class="muted">Pour apprendre l'{{ $language->label() }}, choisissez une formule d'{{ $language->label() }} : à part de l'anglais, avec son programme et ses séances.</p>
+                <form method="POST" action="{{ route('language.choose') }}">
+                    @csrf
+                    <input type="hidden" name="langue" value="{{ $language->slug() }}">
+                    <button type="submit" class="btn btn-accent btn-next"><x-icon name="arrow-right" /> Apprendre l'{{ $language->label() }}</button>
+                </form>
+                <a href="{{ route('dashboard') }}">Aller à mon espace</a>
+            @else
+                <a class="btn btn-accent btn-next" href="{{ route('dashboard') }}"><x-icon name="home" /> Aller à mon espace</a>
+            @endif
         </div>
     </section>
 </x-layout>

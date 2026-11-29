@@ -159,15 +159,18 @@ class Payment extends Model
      */
     private function createSubscription(self $payment, SubscriptionStatus $status, ?Carbon $provisionalUntil = null): Subscription
     {
+        $language = $payment->language ?? Language::English;
+        // Une formule = une langue : la nouvelle commence après la formule en cours de la MÊME langue.
         $startsAt = $payment->user->subscriptions()
             ->paid()
+            ->where('language', $language->value)
             ->where('status', SubscriptionStatus::Active)
             ->where('ends_at', '>', now())
             ->max('ends_at');
 
         $startsAt = $startsAt !== null ? Carbon::parse($startsAt) : now();
 
-        return $payment->user->subscriptions()->create([
+        $subscription = $payment->user->subscriptions()->make([
             'plan' => $payment->plan,
             'plan_name' => $payment->plan_name,
             'daily_minutes' => $payment->daily_minutes,
@@ -178,6 +181,9 @@ class Payment extends Model
             'provisional_until' => $provisionalUntil,
             'status' => $status,
         ]);
+        $subscription->forceFill(['language' => $language])->save();
+
+        return $subscription;
     }
 
     public function formattedAmount(): string
@@ -212,7 +218,10 @@ class Payment extends Model
             }
 
             // Le paiement validé met fin à l'accès offert en cours (la formule payée prend le relais).
-            AccessGrant::endForPayment($payment->user);
+            // (Accès offerts : anglais seulement.)
+            if (($payment->language ?? Language::English) === Language::English) {
+                AccessGrant::endForPayment($payment->user);
+            }
 
             $payment->subscription_id = $subscription->id;
             $payment->status = PaymentStatus::Validated;
