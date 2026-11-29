@@ -42,6 +42,17 @@ class GermanCurriculumTest extends TestCase
         $this->assertStringContainsString('Perfekt', implode(' ', Curriculum::unit(Level::A2, 1, Language::German)->grammar));
     }
 
+    public function test_the_german_b1_exists_and_follows_a2(): void
+    {
+        $this->assertTrue(Curriculum::available(Level::B1, Language::German));
+        $this->assertStringContainsString('allemand', Curriculum::title(Level::B1, Language::German));
+        $this->assertSame('DE-B1-01', Curriculum::unit(Level::B1, 1, Language::German)->code());
+        // Le subjonctif II et le passif, piliers du B1, sont enseignés.
+        $grammar = implode(' ', array_merge(...array_map(fn (Unit $unit) => $unit->grammar, Curriculum::units(Level::B1, Language::German))));
+        $this->assertStringContainsString('Konjunktiv II', $grammar);
+        $this->assertStringContainsString('Passiv', $grammar);
+    }
+
     public function test_each_written_level_has_twelve_complete_units(): void
     {
         foreach (self::levels() as $level) {

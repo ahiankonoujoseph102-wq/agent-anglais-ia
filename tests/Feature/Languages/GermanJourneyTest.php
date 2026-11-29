@@ -177,7 +177,7 @@ class GermanJourneyTest extends TestCase
         $user = $this->tester();
         $this->payment($user, Language::German)->approve($this->admin);
         $user->forceFill(['study_language' => Language::German])->save();
-        $program = $user->programs()->make(['level' => Level::A2, 'start_level' => Level::A2, 'target_level' => Level::B1, 'status' => ProgramStatus::LevelTestDue, 'goal' => 'work', 'occupation' => 'x', 'study_days' => [1], 'difficulties' => ['speaking'], 'is_active' => true]);
+        $program = $user->programs()->make(['level' => Level::B1, 'start_level' => Level::B1, 'target_level' => Level::B2, 'status' => ProgramStatus::LevelTestDue, 'goal' => 'work', 'occupation' => 'x', 'study_days' => [1], 'difficulties' => ['speaking'], 'is_active' => true]);
         $program->forceFill(['language' => Language::German])->save();
 
         $this->actingAs($user->fresh())->get('/bilan-niveau')->assertRedirect('/espace');
