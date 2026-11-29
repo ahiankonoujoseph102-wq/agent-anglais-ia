@@ -33,6 +33,15 @@ class GermanCurriculumTest extends TestCase
         $this->assertStringContainsString('allemand', Curriculum::title(Level::A1, Language::German));
     }
 
+    public function test_the_german_a2_exists_and_follows_a1(): void
+    {
+        $this->assertTrue(Curriculum::available(Level::A2, Language::German));
+        $this->assertStringContainsString('allemand', Curriculum::title(Level::A2, Language::German));
+        $this->assertSame('DE-A2-01', Curriculum::unit(Level::A2, 1, Language::German)->code());
+        // Le passé composé, base de l'A2, vient en premier.
+        $this->assertStringContainsString('Perfekt', implode(' ', Curriculum::unit(Level::A2, 1, Language::German)->grammar));
+    }
+
     public function test_each_written_level_has_twelve_complete_units(): void
     {
         foreach (self::levels() as $level) {
