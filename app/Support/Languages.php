@@ -75,4 +75,15 @@ final class Languages
         return $user->activeProgramIn($language)->first()?->level
             ?? $user->assessmentIn($language)->first()?->level;
     }
+
+    /**
+     * Une langue est-elle proposée à cet élève ? Proposée à tous (`ready`), ou, avant, seulement à l'équipe et
+     * aux comptes de test, qui l'essaient avant l'ouverture.
+     */
+    public static function offeredTo(?User $user, Language $language): bool
+    {
+        return $language === Language::English
+            || self::isReady($language)
+            || ($user !== null && ($user->isStaff() || (bool) $user->is_test_account));
+    }
 }

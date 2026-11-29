@@ -161,6 +161,12 @@ class Assessment extends Model
         $this->feedback = $feedback;
         $this->save();
 
+        // Le niveau du compte (users.level) est le niveau d'ANGLAIS : une évaluation d'une autre langue
+        // garde son niveau pour elle (Languages::levelFor).
+        if (($this->language ?? Language::English) !== Language::English) {
+            return;
+        }
+
         $this->loadMissing('user');
         $this->user->level = $level;
         $this->user->save();

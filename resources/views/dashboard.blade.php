@@ -443,6 +443,7 @@
         </section>
     @endif
 
+    <x-language-invite class="next-step reveal" />
     <x-invite-friend class="card next-step reveal" />
 
     <p class="center next-step"><a href="{{ route('account.edit') }}"><x-icon name="user" /> Mon compte et mon adresse e-mail</a></p>

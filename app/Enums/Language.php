@@ -42,4 +42,21 @@ enum Language: string
             self::German => 'de-DE',
         };
     }
+
+    /** Mot de l'adresse (?langue=allemand). */
+    public function slug(): string
+    {
+        return $this->label();
+    }
+
+    public static function fromSlug(mixed $slug): ?self
+    {
+        foreach (self::cases() as $language) {
+            if ($slug === $language->slug() || $slug === $language->value) {
+                return $language;
+            }
+        }
+
+        return null;
+    }
 }

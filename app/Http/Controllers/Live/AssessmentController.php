@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Live;
 
 use App\Enums\AssessmentStatus;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Live\AssessmentResultRequest;
@@ -15,6 +16,7 @@ use App\Support\Gemini\GeminiUnavailable;
 use App\Support\Gemini\LevelMessage;
 use App\Support\Gemini\LiveConnection;
 use App\Support\Gemini\TeacherSetup;
+use App\Support\Languages;
 use App\Support\Live\AssessmentMiniLesson;
 use App\Support\Live\AssessmentVersion;
 use App\Support\Live\LiveEarlyEnd;
@@ -38,7 +40,7 @@ class AssessmentController extends Controller
 
     public function show(Request $request): View|RedirectResponse
     {
-        $assessment = $request->user()->assessment()->first();
+        $assessment = $request->user()->assessmentIn(self::language($request))->first();
 
         // Évaluation déjà passée : la page de résultat (niveau, message de Teacher Joe, formules).
         if ($assessment !== null && ! $assessment->closeIfOver()) {
@@ -46,6 +48,9 @@ class AssessmentController extends Controller
         }
 
         $minutes = (int) config('platform.assessment.max_minutes');
+        $language = self::language($request);
+        // Adresses de l'évaluation : la langue suit (rien pour l'anglais, comme avant).
+        $lang = $language === Language::English ? [] : ['langue' => $language->slug()];
         // Professeur de l'évaluation : celui d'une évaluation déjà commencée, sinon celui choisi sur cette page
         // (?professeur=rose), Teacher Joe par défaut.
         $teacher = $assessment?->teacher() ?? self::chosenTeacher($request);
@@ -56,18 +61,18 @@ class AssessmentController extends Controller
             'assessmentChoice' => $assessment === null && Teachers::hasChoice(),
             // Premier contact avec Teacher Joe : phrases utiles dépliées.
             'usefulPhrasesOpen' => true,
-            'title' => 'Évaluation gratuite',
+            'title' => $language === Language::English ? 'Évaluation gratuite' : 'Évaluation gratuite d\''.$language->label(),
             // UNE ligne courte sous « Commencer » ; le reste (ce qui suit, calme, droit à l'erreur, micro) est replié
             // sous « Avant de commencer » (live/before-start).
-            'intro' => $minutes.' minutes à l\'oral avec '.$teacher->name().', pour trouver votre niveau.',
+            'intro' => $minutes.' minutes à l\'oral avec '.$teacher->name().', pour trouver votre niveau'.($language === Language::English ? '' : ' d\''.$language->label()).'.',
             'remainingSeconds' => $assessment?->remainingSeconds() ?? $minutes * 60,
             'urls' => [
-                'connect' => route('assessment.connect', $teacher->isDefault() ? [] : ['professeur' => $teacher->key]),
-                'signal' => route('assessment.signal'),
-                'finish' => route('assessment.finish'),
-                'result' => route('assessment.result'),
+                'connect' => route('assessment.connect', ($teacher->isDefault() ? [] : ['professeur' => $teacher->key]) + $lang),
+                'signal' => route('assessment.signal', $lang),
+                'finish' => route('assessment.finish', $lang),
+                'result' => route('assessment.result', $lang),
                 // Fin de l'évaluation : la page de résultat complète (message de Teacher Joe, niveau, formules).
-                'done' => route('assessment.show'),
+                'done' => route('assessment.show', $lang),
             ],
         ]);
     }
@@ -78,7 +83,7 @@ class AssessmentController extends Controller
      */
     public function voice(Request $request, LevelMessage $message): Response
     {
-        $assessment = $request->user()->assessment()->first();
+        $assessment = $request->user()->assessmentIn(self::language($request))->first();
         $level = $assessment?->level;
 
         abort_if($level === null, 404);
@@ -101,7 +106,7 @@ class AssessmentController extends Controller
      */
     public function voiceStatus(Request $request): JsonResponse
     {
-        $assessment = $request->user()->assessment()->first();
+        $assessment = $request->user()->assessmentIn(self::language($request))->first();
         $level = $assessment?->level;
 
         abort_if($level === null, 404);
@@ -121,7 +126,7 @@ class AssessmentController extends Controller
     public function chooseLevel(ChooseLevelRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $assessment = $user->assessment()->first();
+        $assessment = $user->assessmentIn(self::language($request))->first();
 
         abort_if($assessment === null || $assessment->isInProgress(), 404);
 
@@ -145,7 +150,7 @@ class AssessmentController extends Controller
     public function connect(ConnectRequest $request, LiveConnection $live): JsonResponse
     {
         $user = $request->user();
-        $assessment = $user->assessment()->first();
+        $assessment = $user->assessmentIn(self::language($request))->first();
         $resumed = $assessment !== null;
 
         if ($assessment !== null) {
@@ -164,7 +169,8 @@ class AssessmentController extends Controller
         // Professeur : celui de l'évaluation déjà commencée (jamais changé en route), sinon celui choisi sur la page
         // (Teacher Joe par défaut).
         $teacher = $assessment?->teacher() ?? self::chosenTeacher($request);
-        $setup = TeacherSetup::assessment($user, (int) config('platform.assessment.max_minutes'), $request->handle(), $teacher);
+        $language = self::language($request);
+        $setup = TeacherSetup::assessment($user, (int) config('platform.assessment.max_minutes'), $request->handle(), $teacher, $language);
 
         try {
             // Avant le verdict, le jeton couvre aussi la mini-leçon et les questions : aucun renouvellement en route.
@@ -179,11 +185,13 @@ class AssessmentController extends Controller
 
         if ($assessment === null) {
             try {
-                $assessment = $user->assessment()->create([
+                // Langue fixée AVANT l'enregistrement : l'index unique est (compte, langue).
+                $assessment = $user->assessmentIn($language)->make([
                     'status' => AssessmentStatus::InProgress,
                     'started_at' => now(),
                     'allowed_seconds' => $allowedSeconds,
                 ]);
+                $assessment->forceFill(['language' => $language])->save();
                 // Professeur choisi (le crochet de création a mis le professeur par défaut).
                 if (! $teacher->isDefault()) {
                     $assessment->forceFill(['teacher' => $teacher->key])->save();
@@ -202,6 +210,21 @@ class AssessmentController extends Controller
             'warning' => TeacherSetup::cue('assessment_warning', ['remaining' => $warningMinutes]),
             'conclusion' => TeacherSetup::cue('assessment_conclusion', ['seconds' => (int) config('platform.assessment.conclusion_cue_seconds')]),
         ], $warningMinutes * 60, $resumed) + self::ending($assessment));
+    }
+
+    /**
+     * Langue de l'évaluation (?langue=allemand) : l'anglais par défaut. Une autre langue seulement quand elle est
+     * proposée (config/languages.php, `ready`), ou pour l'équipe et les comptes de test, qui l'essaient avant.
+     */
+    private static function language(Request $request): Language
+    {
+        $asked = Language::fromSlug($request->query('langue'));
+
+        if ($asked === null || $asked === Language::English) {
+            return Language::English;
+        }
+
+        return Languages::offeredTo($request->user(), $asked) ? $asked : Language::English;
     }
 
     /** Professeur choisi pour l'évaluation (?professeur=…), seulement parmi ceux proposés ; sinon Teacher Joe. */
@@ -263,8 +286,10 @@ class AssessmentController extends Controller
 
         // Moment des questions libres et conclusion (seulement si la conversation est encore ouverte).
         $assessment->startQuestions();
-        // Message vocal du résultat : prêt quand l'apprenant arrive sur la page de résultat.
-        LevelMessage::queue($assessment->level, $assessment->teacher());
+        // Message vocal du résultat (page de résultat d'anglais seulement) : prêt quand l'apprenant arrive.
+        if (($assessment->language ?? Language::English) === Language::English) {
+            LevelMessage::queue($assessment->level, $assessment->teacher());
+        }
 
         return response()->json([
             'level' => $assessment->level->value,
@@ -333,12 +358,21 @@ class AssessmentController extends Controller
             return [];
         }
 
+        // Autre langue sans erreur transmise : jamais le tableau de secours d'anglais.
+        if ($lesson === [] && ($assessment->language ?? Language::English) !== Language::English) {
+            return [];
+        }
+
         return AssessmentMiniLesson::for($assessment->level, $lesson);
     }
 
     private function resultPage(Request $request, Assessment $assessment): View
     {
         $user = $request->user();
+
+        if (($language = $assessment->language ?? Language::English) !== Language::English) {
+            return view('assessment.result-language', ['assessment' => $assessment, 'language' => $language]);
+        }
         $hasSubscription = $user->activeSubscription()->exists();
         // « Voici votre première leçon » (sans abonnement) : tableau de l'unité 1, leçon 1 du niveau de l'apprenant,
         // déjà préparé ou de secours ; s'il manque, préparé après la réponse pour les prochains (jamais pendant l'affichage).
@@ -371,7 +405,7 @@ class AssessmentController extends Controller
 
     private function current(Request $request): Assessment
     {
-        $assessment = $request->user()->assessment()->first();
+        $assessment = $request->user()->assessmentIn(self::language($request))->first();
 
         abort_if($assessment === null, 404);
 
