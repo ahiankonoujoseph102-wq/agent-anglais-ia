@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AmbassadorController as AdminAmbassadorController;
 use App\Http\Controllers\Admin\AssessmentController as AdminAssessmentController;
 use App\Http\Controllers\Admin\AssistantController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\ConversationController;
 use App\Http\Controllers\Admin\FollowUpController;
 use App\Http\Controllers\Admin\GrantedAccessController;
@@ -248,6 +249,8 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::redirect('/', '/admin/paiements')->name('home');
+    // Sauvegarde complète avant le changement d'hébergeur (App\Support\Backup\FullBackup).
+    Route::get('/sauvegarde-complete', [BackupController::class, 'download'])->name('backup.download');
 
     Route::get('/paiements', [AdminPaymentController::class, 'pending'])->name('payments.pending');
     Route::get('/paiements/historique', [AdminPaymentController::class, 'index'])->name('payments.index');

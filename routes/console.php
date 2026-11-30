@@ -71,3 +71,6 @@ Schedule::command('learners:follow-up')->hourly()->between('6:00', '20:00')->wit
 
 // Résumé au fondateur des e-mails partis vers les élèves (relances, rappels, bilans…) : un e-mail par heure au plus.
 Schedule::command('mail:digest')->hourly()->withoutOverlapping(10)->onOneServer();
+
+// Sauvegarde complète UNE fois (base et fichiers privés), avant le passage à Hostinger : rien ensuite.
+Schedule::command('app:export-backup --once')->everyTenMinutes()->withoutOverlapping(60)->onOneServer();
