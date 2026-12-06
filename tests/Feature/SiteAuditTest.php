@@ -19,7 +19,7 @@ class SiteAuditTest extends TestCase
 
         $this->assertStringContainsString('class="phrase-ticker"', $html);
         foreach ((array) config('platform.phrase_ticker') as [$english, $french]) {
-            $this->assertStringContainsString(e($english), $html);
+            $this->assertStringContainsString($english, $html);
         }
         // La copie de la boucle est cachée aux lecteurs d'écran ; le bandeau vient après le bouton orange du haut.
         $this->assertSame(1, preg_match_all('/class="ticker-list"\s+aria-hidden="true"/', $html));

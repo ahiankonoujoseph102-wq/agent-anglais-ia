@@ -55,6 +55,18 @@ return [
         'de' => ['Ich verstehe nicht.', 'Können Sie das bitte wiederholen?', 'Langsamer, bitte.', 'Können Sie das bitte auf :support erklären?', 'Wie sagt man … auf :target?', 'Was bedeutet …?', 'Lassen Sie mich nachdenken.'],
     ],
 
+    // Message de bienvenue des autres paires : salutation (matin, soir) et deux phrases, dans chaque langue.
+    'greetings' => [
+        'fr' => ['morning' => 'Bonjour', 'evening' => 'Bonsoir'],
+        'en' => ['morning' => 'Hello', 'evening' => 'Good evening'],
+        'de' => ['morning' => 'Guten Tag', 'evening' => 'Guten Abend'],
+    ],
+    'welcome_phrases' => [
+        'en' => ['shy' => 'Don\'t be shy!', 'start' => 'Let\'s start!'],
+        'fr' => ['shy' => 'N\'ayez pas peur !', 'start' => 'C\'est parti !'],
+        'de' => ['shy' => 'Keine Angst!', 'start' => 'Los geht\'s!'],
+    ],
+
     // Norme enseignée (consignes du professeur, remplace le bloc de l'anglais américain pour l'allemand et le français).
     'standard' => [
         'de' => <<<'TXT'

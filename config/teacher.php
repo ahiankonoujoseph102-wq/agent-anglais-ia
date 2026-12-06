@@ -247,6 +247,34 @@ return [
         ],
         // Remplace « questionnaire » quand le programme personnel est déjà construit.
         'program_ready' => 'Première étape : votre programme personnel. Il est déjà prêt, construit avec vos réponses, et adapté à votre objectif et à votre rythme. Vous le retrouvez dans « Programme ».',
+        // Autres paires de langues (App\Support\Languages\LanguagePair) : mêmes paragraphes, sans langue ni lieu en dur,
+        // dits dans la langue de l'élève (traductions dans lang/*.json). Marqueurs : :language (langue apprise, écrite
+        // dans la langue de l'élève), :shy et :start (phrases dans la langue apprise, config/languages.php →
+        // welcome_phrases), :my_space, :programme, :courses (libellés traduits des pages). La paire d'origine garde
+        // les textes ci-dessus, inchangés.
+        'generic' => [
+            'paragraphs' => [
+                'congratulations' => 'Félicitations pour votre formule :plan, et bienvenue sur :platform !',
+                'teacher' => 'Je suis :teacher, votre professeur d\':language. Vous avez fait un très bon choix pour parler :language avec confiance, et je suis heureux de vous accompagner, jour après jour.',
+                'listen' => 'Écoutez-moi bien, s\'il vous plaît : bien comprendre comment tout fonctionne vous permettra de profiter pleinement de votre formule.',
+                'questionnaire' => 'Première étape : un court questionnaire, de quelques questions seulement. Grâce à vos réponses, nous construirons ensemble votre programme personnel, adapté à votre objectif et à votre rythme.',
+                'lesson' => 'Deuxième étape : chaque jour, vous parlez :language avec moi. Votre formule vous donne :daily_duration par jour, et ce temps est à vous : partagez-le librement entre notre conversation et l\'explication de vos leçons d\':language de l\'école ou de votre formation. Installez-vous dans un endroit calme, gardez votre téléphone près de la bouche, et parlez à voix haute. N\'ayez pas peur de vous tromper : c\'est en parlant que l\'on progresse. En :language, on dit : « :shy » Cela veut dire : n\'ayez pas peur !',
+                'lesson_rules' => 'Dans « :my_space », vous voyez toujours le temps qu\'il vous reste aujourd\'hui. Quand il est écoulé, la séance s\'arrête toute seule, et votre temps revient chaque jour à minuit. Pendant que je parle, vous pouvez m\'interrompre avec le bouton « :interrupt ». Vous pouvez aussi faire une pause, mais le temps continue de s\'écouler, ou couper votre micro. Si la connexion est coupée, reprenez votre séance dès que possible : le temps de la coupure est mis en pause, vous ne perdez pas de minutes.',
+                'courses' => 'Si vous êtes élève ou étudiant, il y a aussi « :courses », dans le menu. Vous photographiez votre leçon ou votre exercice d\':language de l\'école, de l\'université ou de votre formation, je vous l\'explique, je réponds à vos questions et je vous guide pour faire vous-même l\'exercice. Une explication dure :course_minutes au plus, et elle prend simplement sur votre temps du jour. C\'est uniquement pour l\':language.',
+                'closing' => 'Tout est clair ? Alors, c\'est parti ! En :language : « :start » Cela veut dire : c\'est parti ! Touchez le bouton orange, et nous commençons ensemble.',
+            ],
+            // Professeure (pronom « elle ») : remplace « teacher ».
+            'teacher_she' => 'Je suis :teacher, votre professeure d\':language. Vous avez fait un très bon choix pour parler :language avec confiance, et je suis heureuse de vous accompagner, jour après jour.',
+            'trial_paragraphs' => [
+                'congratulations' => 'Bienvenue sur :platform, et merci de nous faire confiance pour votre séance d\'essai gratuite !',
+                'listen' => 'Écoutez-moi bien, s\'il vous plaît : en quelques minutes, je vous explique comment profiter pleinement de votre essai.',
+                'lesson' => 'Deuxième étape : votre séance d\'essai avec moi. Vous avez :daily_duration de cours offertes, à utiliser dans les :valid_hours. Je vous enseigne d\'abord la leçon au tableau, nous la pratiquons ensemble, puis vous parlez, et nous terminons par un résumé. Installez-vous dans un endroit calme, gardez votre téléphone près de la bouche, et parlez à voix haute. N\'ayez pas peur de vous tromper : c\'est en parlant que l\'on progresse. En :language, on dit : « :shy » Cela veut dire : n\'ayez pas peur !',
+                'lesson_rules' => 'Dans « :my_space », vous voyez toujours le temps qu\'il vous reste. Quand il est écoulé, la séance s\'arrête toute seule. Pendant que je parle, vous pouvez m\'interrompre avec le bouton « :interrupt ». Si la connexion est coupée, reprenez votre séance dès que possible : le temps de la coupure est mis en pause, vous ne perdez pas de minutes.',
+                'courses' => 'Si vous êtes élève ou étudiant, essayez aussi « :courses », dans le menu. Vous photographiez votre leçon ou votre exercice d\':language de l\'école, de l\'université ou de votre formation, je vous l\'explique et je vous guide pour faire vous-même l\'exercice. Cela prend simplement sur votre temps d\'essai. C\'est uniquement pour l\':language.',
+                'closing' => 'Après votre essai, si vous voulez continuer chaque jour avec moi, vous choisirez simplement une formule dans « :my_space ». Tout est clair ? Alors, c\'est parti ! En :language : « :start » Cela veut dire : c\'est parti ! Touchez le bouton orange, et nous commençons ensemble.',
+            ],
+            'program_ready' => 'Première étape : votre programme personnel. Il est déjà prêt, construit avec vos réponses, et adapté à votre objectif et à votre rythme. Vous le retrouvez dans « :programme ».',
+        ],
     ],
 
     // Message vocal du résultat de l'évaluation, en français, un par niveau (App\Support\Gemini\LevelMessage).

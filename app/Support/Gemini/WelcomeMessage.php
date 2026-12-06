@@ -6,6 +6,8 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Support\Duration;
 use App\Support\Greeting;
+use App\Support\Languages\LanguagePair;
+use App\Support\Languages\Languages;
 use App\Support\Plan;
 use App\Support\PrivateStorage;
 use App\Support\Speech\SpeechFiles;
@@ -78,32 +80,27 @@ class WelcomeMessage
         $trial = $subscription->isTrial();
         $planName = $trial ? Trial::NOTE : (Plan::find($subscription->plan)?->name ?? $subscription->plan_name);
 
-        $opening = strtr((string) config('teacher.welcome.opening'), [
-            ':greeting' => $words['fr'], ':english' => $words['en'], ':name' => $firstName,
-        ]);
+        $pair = LanguagePair::forUser($user);
+        $opening = $pair->isOriginal()
+            ? strtr((string) config('teacher.welcome.opening'), [
+                ':greeting' => $words['fr'], ':english' => $words['en'], ':name' => $firstName,
+            ])
+            : self::genericOpening($pair, $period, $firstName);
+        $programReady = $user->activeProgram()->exists();
+        $named = self::namedParagraphs($planName, (int) $subscription->daily_minutes, $programReady, $teacher, $trial, $pair);
 
         return [
             'period' => $period,
             'first_name' => $firstName,
             'opening' => $opening,
-            'paragraphs' => self::paragraphs($planName, (int) $subscription->daily_minutes, $user->activeProgram()->exists(), $teacher, $trial),
+            'paragraphs' => array_values($named),
             'plan' => $planName,
             'trial' => $trial,
             'teacher' => $teacher,
+            'pair' => $pair,
             // Paragraphe où le professeur se présente : extrait de sa voix sur la page de bienvenue.
-            'introduction' => self::namedParagraphs($planName, (int) $subscription->daily_minutes, $user->activeProgram()->exists(), $teacher, $trial)['teacher'] ?? null,
+            'introduction' => $named['teacher'] ?? null,
         ];
-    }
-
-    /**
-     * Paragraphes du message, marqueurs remplis ; « program_ready » remplace le questionnaire quand
-     * le programme existe déjà.
-     *
-     * @return list<string>
-     */
-    private static function paragraphs(string $planName, int $dailyMinutes, bool $programReady, Teacher $teacher, bool $trial = false): array
-    {
-        return array_values(self::namedParagraphs($planName, $dailyMinutes, $programReady, $teacher, $trial));
     }
 
     /**
@@ -111,8 +108,12 @@ class WelcomeMessage
      *
      * @return array<string, string>
      */
-    private static function namedParagraphs(string $planName, int $dailyMinutes, bool $programReady, Teacher $teacher, bool $trial = false): array
+    private static function namedParagraphs(string $planName, int $dailyMinutes, bool $programReady, Teacher $teacher, bool $trial = false, ?LanguagePair $pair = null): array
     {
+        if ($pair !== null && ! $pair->isOriginal()) {
+            return self::genericParagraphs($planName, $dailyMinutes, $programReady, $teacher, $trial, $pair);
+        }
+
         // Paragraphes propres au professeur (accords au féminin) ; jamais un paragraphe en plus.
         $paragraphs = array_replace((array) config('teacher.welcome.paragraphs', []), array_intersect_key($teacher->welcomeParagraphs(), (array) config('teacher.welcome.paragraphs', [])));
 
@@ -145,6 +146,75 @@ class WelcomeMessage
     }
 
     /**
+     * Salutation d'une autre paire : dans la langue de l'élève, puis dans la langue apprise.
+     */
+    private static function genericOpening(LanguagePair $pair, string $period, string $firstName): string
+    {
+        $period = $period === Greeting::MORNING ? 'morning' : 'evening';
+        $support = (string) config("languages.greetings.{$pair->support}.{$period}");
+        $target = (string) config("languages.greetings.{$pair->target}.{$period}");
+        $bang = $pair->support === Languages::FRENCH ? ' !' : '!';
+
+        return "{$support} {$firstName}{$bang} {$target}, {$firstName}".($pair->target === Languages::FRENCH ? ' !' : '!');
+    }
+
+    /**
+     * Paragraphes d'une autre paire de langues : config/teacher.php → welcome.generic, dits dans la langue de l'élève.
+     *
+     * @return array<string, string>
+     */
+    private static function genericParagraphs(string $planName, int $dailyMinutes, bool $programReady, Teacher $teacher, bool $trial, LanguagePair $pair): array
+    {
+        $generic = (array) config('teacher.welcome.generic', []);
+        $paragraphs = (array) ($generic['paragraphs'] ?? []);
+
+        if ($teacher->pronoun() === 'elle' && isset($generic['teacher_she'])) {
+            $paragraphs['teacher'] = (string) $generic['teacher_she'];
+        }
+
+        if ($trial) {
+            $paragraphs = array_replace($paragraphs, array_intersect_key((array) ($generic['trial_paragraphs'] ?? []), $paragraphs));
+        }
+
+        if ($programReady && isset($paragraphs['questionnaire'])) {
+            $paragraphs['questionnaire'] = (string) ($generic['program_ready'] ?? $paragraphs['questionnaire']);
+        }
+
+        $locale = $pair->support;
+        $phrases = (array) config("languages.welcome_phrases.{$pair->target}", []);
+        $replace = [
+            'platform' => (string) config('platform.name'),
+            'teacher' => $teacher->name(),
+            'plan' => __($planName, [], $locale),
+            'daily_duration' => self::inLocale($locale, fn () => Duration::format($dailyMinutes * 60)),
+            'course_minutes' => self::inLocale($locale, fn () => Duration::format((int) config('platform.courses.max_session_minutes') * 60)),
+            'valid_hours' => self::inLocale($locale, fn () => Trial::validity()),
+            'interrupt' => __('Interrompre :the_teacher', ['the_teacher' => __($teacher->theTeacher(), [], $locale)], $locale),
+            'language' => Languages::name($pair->target, $locale),
+            'shy' => (string) ($phrases['shy'] ?? ''),
+            'start' => (string) ($phrases['start'] ?? ''),
+            'my_space' => __('Mon espace', [], $locale),
+            'programme' => __('Programme', [], $locale),
+            'courses' => __('Mes cours', [], $locale),
+        ];
+
+        return array_map(fn (string $text) => __($text, $replace, $locale), $paragraphs);
+    }
+
+    /** Valeur calculée dans la langue de l'élève (durées en toutes lettres). */
+    private static function inLocale(string $locale, \Closure $value): string
+    {
+        $previous = app()->getLocale();
+        app()->setLocale($locale);
+
+        try {
+            return (string) $value();
+        } finally {
+            app()->setLocale($previous);
+        }
+    }
+
+    /**
      * Les messages communs à préparer : un par formule (la formule recommandée d'abord), programme à
      * construire puis déjà prêt. Les paragraphes identiques d'un message à l'autre partagent leur fichier.
      *
@@ -156,6 +226,13 @@ class WelcomeMessage
         // arrive en cours de préparation, chaque professeur a déjà son message principal (avant le 31 octobre 2026,
         // tous ceux de Teacher Joe passaient d'abord et Teacher Rose pouvait rester sans voix).
         $lists = array_values(array_map(fn (Teacher $teacher) => self::messagesFor($teacher), Teachers::choosable()));
+
+        // Autres paires de langues : seulement celles des élèves qui ont eu un accès (aucune demande inutile).
+        foreach (self::pairsInUse() as $pair) {
+            foreach (Teachers::choosable() as $teacher) {
+                $lists[] = self::messagesFor($teacher, $pair);
+            }
+        }
         $messages = [];
 
         for ($index = 0, $count = max(array_map('count', $lists) ?: [0]); $index < $count; $index++) {
@@ -174,8 +251,10 @@ class WelcomeMessage
      *
      * @return list<VoiceMessage>
      */
-    public static function messagesFor(Teacher $teacher): array
+    public static function messagesFor(Teacher $teacher, ?LanguagePair $pair = null): array
     {
+        $pair = $pair !== null && $pair->isOriginal() ? null : $pair;
+        $pairKey = $pair === null ? '' : $pair->support.'-'.$pair->target.':';
         $plans = Plan::all();
         uasort($plans, fn (Plan $a, Plan $b) => (int) $b->recommended <=> (int) $a->recommended);
         $messages = [];
@@ -196,17 +275,18 @@ class WelcomeMessage
                 $pieces = [];
                 $position = 0;
 
-                foreach (self::namedParagraphs($plan->name, $plan->dailyMinutes, $programReady, $teacher, $isTrial) as $name => $text) {
+                foreach (self::namedParagraphs($plan->name, $plan->dailyMinutes, $programReady, $teacher, $isTrial, $pair) as $name => $text) {
                     $position++;
                     $name = $programReady && $name === 'questionnaire' ? 'program_ready' : $name;
                     $pieces[] = ['label' => "Bienvenue, paragraphe {$position} ({$name}, {$plan->name})".self::of($teacher), 'text' => $text];
                 }
 
                 $messages[] = self::voiceMessage(
-                    'welcome:'.($teacher->isDefault() ? '' : $teacher->key.':').$plan->key.($programReady ? ':program' : ''),
-                    'Bienvenue, formule '.$plan->name.($programReady ? ', programme déjà prêt' : '').self::of($teacher),
+                    'welcome:'.$pairKey.($teacher->isDefault() ? '' : $teacher->key.':').$plan->key.($programReady ? ':program' : ''),
+                    'Bienvenue, formule '.$plan->name.($programReady ? ', programme déjà prêt' : '').self::of($teacher).($pair === null ? '' : ' ('.$pair->support.' → '.$pair->target.')'),
                     $pieces,
                     $teacher,
+                    $pair,
                 );
             }
         }
@@ -225,7 +305,7 @@ class WelcomeMessage
             $pieces[] = ['label' => 'Bienvenue, paragraphe '.($position + 1).' ('.$texts['plan'].')'.self::of($texts['teacher']), 'text' => $text];
         }
 
-        return self::voiceMessage('welcome', 'Bienvenue, formule '.$texts['plan'].self::of($texts['teacher']), $pieces, $texts['teacher']);
+        return self::voiceMessage('welcome', 'Bienvenue, formule '.$texts['plan'].self::of($texts['teacher']), $pieces, $texts['teacher'], $texts['pair'] ?? null);
     }
 
     /** « (Teacher Rose) » dans les libellés des journaux ; rien pour le professeur par défaut. */
@@ -235,9 +315,40 @@ class WelcomeMessage
     }
 
     /** Ton du message de bienvenue pour ce professeur (Teacher Joe : celui de la configuration). */
-    public static function style(Teacher $teacher): string
+    public static function style(Teacher $teacher, ?LanguagePair $pair = null): string
     {
-        return $teacher->speechStyle((string) config('teacher.welcome.style'));
+        $style = $teacher->speechStyle((string) config('teacher.welcome.style'));
+
+        return $pair === null ? $style : $pair->adapt($style);
+    }
+
+    /**
+     * Paires de langues autres que celle d'origine, des élèves qui ont eu au moins un accès.
+     *
+     * @return list<LanguagePair>
+     */
+    public static function pairsInUse(): array
+    {
+        try {
+            $rows = User::query()->whereHas('subscriptions')
+                ->select(['locale', 'target_language'])->distinct()->get();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $pairs = [];
+
+        foreach ($rows as $row) {
+            $pair = LanguagePair::forUser($row);
+
+            if (! $pair->isOriginal()) {
+                $pairs[$pair->support.'-'.$pair->target] = $pair;
+            }
+        }
+
+        ksort($pairs);
+
+        return array_values($pairs);
     }
 
     /**
@@ -251,9 +362,11 @@ class WelcomeMessage
     /**
      * @param  list<array{label: string, text: string}>  $pieces
      */
-    private static function voiceMessage(string $key, string $label, array $pieces, Teacher $teacher): VoiceMessage
+    private static function voiceMessage(string $key, string $label, array $pieces, Teacher $teacher, ?LanguagePair $pair = null): VoiceMessage
     {
-        return new VoiceMessage($key, $label, $pieces, self::style($teacher), fn (string $text, SpeechProvider $provider) => self::path($text, $provider), $teacher->isDefault() ? null : $teacher);
+        $pair = $pair !== null && $pair->isOriginal() ? null : $pair;
+
+        return new VoiceMessage($key, $label, $pieces, self::style($teacher, $pair), fn (string $text, SpeechProvider $provider) => self::path($text, $provider), $teacher->isDefault() ? null : $teacher);
     }
 
     /**
@@ -261,11 +374,11 @@ class WelcomeMessage
      *
      * @return list<array{label: string, text: string}>
      */
-    public static function commonParagraphs(?Teacher $teacher = null): array
+    public static function commonParagraphs(?Teacher $teacher = null, ?LanguagePair $pair = null): array
     {
         $pieces = [];
 
-        foreach (self::messagesFor($teacher ?? Teachers::default()) as $message) {
+        foreach (self::messagesFor($teacher ?? Teachers::default(), $pair) as $message) {
             foreach ($message->pieces as $piece) {
                 $pieces[$piece['text']] ??= $piece;
             }
@@ -287,8 +400,10 @@ class WelcomeMessage
         // Tous les professeurs de la liste, même pas encore proposés : leurs fichiers ne sont jamais effacés.
         foreach (Teachers::all() as $teacher) {
             foreach (SpeechProviders::all($teacher) as $provider) {
-                foreach (self::commonParagraphs($teacher) as $piece) {
-                    $paths[] = self::path($piece['text'], $provider);
+                foreach ([null, ...self::pairsInUse()] as $pair) {
+                    foreach (self::commonParagraphs($teacher, $pair) as $piece) {
+                        $paths[] = self::path($piece['text'], $provider);
+                    }
                 }
             }
         }
@@ -403,7 +518,7 @@ class WelcomeMessage
                 $provider = $texts === null ? null : self::providerFor($texts);
 
                 if ($provider !== null) {
-                    app(self::class)->get($texts['opening'], $provider, opening: true);
+                    app(self::class)->get($texts['opening'], $provider, opening: true, pair: $texts['pair'] ?? null);
                 }
             } catch (\Throwable $e) {
                 report($e);
@@ -450,7 +565,7 @@ class WelcomeMessage
      * paragraphes communs sont préparés à l'avance (commande app:prepare-voice, bouton de « Diagnostic de la
      * voix ») : un paragraphe pas encore prêt reste affiché en texte, sans aucune demande.
      */
-    public function get(string $text, SpeechProvider $provider, bool $opening = false, bool $readyOnly = false): ?string
+    public function get(string $text, SpeechProvider $provider, bool $opening = false, bool $readyOnly = false, ?LanguagePair $pair = null): ?string
     {
         $path = self::path($text, $provider, $opening);
         $disk = PrivateStorage::disk();
@@ -474,13 +589,13 @@ class WelcomeMessage
         $wait = (int) config('services.gemini.tts_listen_timeout') + 5;
 
         try {
-            return Cache::lock('welcome-message:'.$path, $wait + 5)->block($wait, function () use ($text, $provider, $path, $failed, $disk) {
+            return Cache::lock('welcome-message:'.$path, $wait + 5)->block($wait, function () use ($text, $provider, $path, $failed, $disk, $pair) {
                 if ($disk->exists($path)) {
                     return $disk->get($path);
                 }
 
                 try {
-                    $wav = $provider->synthesize($text, self::style($provider->teacher()), 'Bienvenue, salutation'.self::of($provider->teacher()), (int) config('services.gemini.tts_listen_timeout'));
+                    $wav = $provider->synthesize($text, self::style($provider->teacher(), $pair !== null && ! $pair->isOriginal() ? $pair : null), 'Bienvenue, salutation'.self::of($provider->teacher()), (int) config('services.gemini.tts_listen_timeout'));
                     $wav = VoiceSampler::store($path, $wav, 'Bienvenue, salutation', $provider);
                 } catch (GeminiUnavailable) {
                     // Cause déjà journalisée ; aucune nouvelle demande pendant quelques minutes.

@@ -30,7 +30,7 @@ class ScreenMatchesTeacherTest extends TestCase
             ->assertSee('vous demande d\'abord votre prénom (« What\'s your name? »)', false);
 
         $session = file_get_contents(public_path('js/live-session.js'));
-        $this->assertStringContainsString("listeningText(state.teacherSaid, { firstAnswer: mode === 'assessment' && !state.learnerAnswered })", $session);
+        $this->assertStringContainsString("listeningText(state.teacherSaid, { firstAnswer: mode === 'assessment' && !state.learnerAnswered, language: root.dataset.targetLanguage || 'en' })", $session);
         $this->assertStringNotContainsString('firstAnswer: \'À vous', $session);
 
         foreach (['assessment_start', 'assessment_start_new'] as $cue) {
@@ -70,7 +70,7 @@ class ScreenMatchesTeacherTest extends TestCase
         $session = file_get_contents(public_path('js/live-session.js'));
 
         $this->assertStringNotContainsString('est très demandé', $session);
-        $this->assertStringContainsString('${teacherName} a un petit problème de connexion. Revenez dans deux minutes au plus', $session);
+        $this->assertStringContainsString(':teacher a un petit problème de connexion. Revenez dans deux minutes au plus', $session);
         // Après le niveau, le professeur fait d'abord la mini-leçon : le minuteur ne dit plus « Vos questions ».
         $this->assertStringContainsString("'Mini-leçon et questions'", $session);
     }

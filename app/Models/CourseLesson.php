@@ -111,7 +111,7 @@ class CourseLesson extends Model
      */
     public function pagesLabel(): string
     {
-        return $this->page_count.' '.($this->page_count > 1 ? 'pages' : 'page');
+        return $this->page_count.' '.__($this->page_count > 1 ? 'pages' : 'page');
     }
 
     /**

@@ -35,7 +35,7 @@ class HomeFirstScreenTest extends TestCase
         $minutes = config('platform.assessment.max_minutes');
         $this->assertStringContainsString('Évaluation orale gratuite de '.$minutes.' minutes : votre niveau d\'anglais, de A1 à C2.', $hero);
         // Teacher Joe : nom et accroche lus dans la configuration.
-        $this->assertStringContainsString('<strong>'.config('avatar.model.name').'</strong> '.e(config('platform.brand.tagline')), $hero);
+        $this->assertStringContainsString('<strong>'.config('avatar.model.name').'</strong> '.config('platform.brand.tagline'), $hero);
     }
 
     public function test_on_phones_teacher_joe_comes_first_as_a_light_banner(): void

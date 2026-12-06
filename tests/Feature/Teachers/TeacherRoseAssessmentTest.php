@@ -100,8 +100,8 @@ class TeacherRoseAssessmentTest extends TestCase
 
         $this->actingAs($user)->get('/evaluation')->assertOk()
             ->assertSee('images/teacher-rose.webp', false)
-            ->assertSee('Teacher Rose, votre professeure d\'anglais', false)
-            ->assertSee('L\'avis de Teacher Rose', false)
+            ->assertSee('Teacher Rose, votre professeure d\'anglais')
+            ->assertSee('L\'avis de Teacher Rose')
             ->assertSee('commencer avec Teacher Rose.')
             ->assertSee('elle vous fait parler');
     }

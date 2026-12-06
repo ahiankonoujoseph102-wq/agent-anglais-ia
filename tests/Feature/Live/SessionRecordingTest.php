@@ -29,7 +29,7 @@ class SessionRecordingTest extends TestCase
     /** @return array<string, mixed> */
     private function recordingConfig(string $html): array
     {
-        $this->assertSame(1, preg_match("/data-recording='([^']*)'/", $html, $match));
+        $this->assertSame(1, preg_match("/data-recording='(\{.*?\})'\s/s", $html, $match));
 
         return json_decode(html_entity_decode($match[1]), true);
     }

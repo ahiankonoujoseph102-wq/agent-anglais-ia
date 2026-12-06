@@ -94,7 +94,7 @@ class CourseReviewPagesTest extends TestCase
         CourseReview::query()->create(['user_id' => $this->user->id, 'course_session_id' => $this->session->id, 'course_lesson_id' => $this->session->course_lesson_id, 'status' => CourseReview::FAILED, 'attempts' => 3]);
 
         $this->actingAs($this->user)->get(route('lessons.history'))->assertOk()
-            ->assertSee('La préparation de votre document de révision n\'a pas abouti. Vous pouvez réessayer.', false)
+            ->assertSee('La préparation de votre document de révision n\'a pas abouti. Vous pouvez réessayer.')
             ->assertSee(route('courses.review.retry', $this->session), false);
 
         $this->actingAs($this->user)->from(route('lessons.history'))->post(route('courses.review.retry', $this->session))

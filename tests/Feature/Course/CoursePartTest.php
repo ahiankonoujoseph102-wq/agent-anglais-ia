@@ -87,7 +87,7 @@ class CoursePartTest extends TestCase
             ->assertSee('Votre PDF a 30 pages. Indiquez les pages (10 au plus à la fois)')
             ->assertSee('Le sommaire de votre PDF')
             ->assertSee('Exercise 2: past simple')
-            ->assertSee('Choisissez d\'abord la partie à travailler', false)
+            ->assertSee('Choisissez d\'abord la partie à travailler')
             ->assertDontSee(route('courses.session', $lesson));
 
         // Aucune séance sans partie choisie.

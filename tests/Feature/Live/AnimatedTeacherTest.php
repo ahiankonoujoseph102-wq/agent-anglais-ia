@@ -40,8 +40,8 @@ class AnimatedTeacherTest extends TestCase
 
         // Textes écrits par le navigateur : lien de réglage et messages de la séance.
         $view = file_get_contents(public_path('js/teacher-view.js'));
-        $this->assertStringContainsString("const LIGHT = 'Affichage plus léger';", $view);
-        $this->assertStringContainsString('const ANIMATED = `Revoir ${name} animé`;', $view);
+        $this->assertStringContainsString("const LIGHT = tr('Affichage plus léger');", $view);
+        $this->assertStringContainsString("const ANIMATED = tr('Revoir :teacher animé', { teacher: name });", $view);
         $this->assertStringNotContainsString("showToggle('Visage simple'", $view);
         $this->assertStringNotContainsString('Afficher le professeur en 3D', $view);
         $session = file_get_contents(public_path('js/live-session.js'));

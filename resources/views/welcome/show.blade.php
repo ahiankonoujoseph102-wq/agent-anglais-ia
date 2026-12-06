@@ -18,7 +18,7 @@
     $anyTeacher3d = collect($teachers)->contains(fn ($data) => $data['teacher3d'] !== null);
     $audio = ['voice_gain' => (float) config('platform.speech.page_gain', 1.0)];
 @endphp
-<x-layout title="Bienvenue" focus>
+<x-layout :title="__('Bienvenue')" focus>
     <div id="welcome" @class(['welcome-page', 'has-choice' => $hasChoice])
          data-teacher="{{ $teacher3d ? 'loading' : 'svg' }}"
          data-teacher-name="{{ $teacherName }}"
@@ -43,11 +43,11 @@
         <div class="welcome-head">
             @if ($trial)
                 {{-- Séance d'essai gratuite : jamais « formule activée » ni « Félicitations » pour un achat. --}}
-                <h1>Bienvenue, {{ $firstName }} ! <span aria-hidden="true">🎉</span></h1>
-                <p class="welcome-lead">Votre séance d'essai gratuite est ouverte : {{ \App\Support\Trial::minutes() }} minutes de cours offertes</p>
+                <h1>{{ __('Bienvenue, :name !', ['name' => $firstName]) }} <span aria-hidden="true">🎉</span></h1>
+                <p class="welcome-lead">{{ __("Votre séance d'essai gratuite est ouverte : :minutes minutes de cours offertes", ['minutes' => \App\Support\Trial::minutes()]) }}</p>
             @else
-                <h1>Félicitations, {{ $firstName }} ! <span aria-hidden="true">🎉</span></h1>
-                <p class="welcome-lead">Votre formule {{ $planName }} est activée</p>
+                <h1>{{ __('Félicitations, :name !', ['name' => $firstName]) }} <span aria-hidden="true">🎉</span></h1>
+                <p class="welcome-lead">{{ __('Votre formule :plan est activée', ['plan' => __($planName)]) }}</p>
             @endif
         </div>
 
@@ -55,7 +55,7 @@
             {{-- Choix du professeur : une carte par professeur, seulement sa photo et son nom. Le professeur choisi est
                  encadré de vert, avec « Votre choix ». Toucher l'autre carte change tout aussitôt (welcome.js). --}}
             <section class="welcome-choice" aria-labelledby="welcome-choice-title">
-                <h2 id="welcome-choice-title">Avec qui voulez-vous apprendre ?</h2>
+                <h2 id="welcome-choice-title">{{ __('Avec qui voulez-vous apprendre ?') }}</h2>
                 <div class="welcome-cards">
                     @foreach ($teachers as $key => $who)
                         @php($chosen = $key === $teacher->key)
@@ -66,13 +66,13 @@
                             <button type="submit" class="welcome-card-main" data-busy-keep aria-pressed="{{ $chosen ? 'true' : 'false' }}">
                                 <span class="welcome-card-face"><img src="{{ $who['portrait'] }}" alt="" width="64" height="64"></span>
                                 <span class="welcome-card-name">{{ $who['name'] }}</span>
-                                <span class="welcome-card-state" data-state-chosen @if (! $chosen) hidden @endif><x-icon name="check-circle" /> Votre choix</span>
-                                <span class="welcome-card-state welcome-card-choose" data-state-choose @if ($chosen) hidden @endif>Choisir</span>
+                                <span class="welcome-card-state" data-state-chosen @if (! $chosen) hidden @endif><x-icon name="check-circle" /> {{ __('Votre choix') }}</span>
+                                <span class="welcome-card-state welcome-card-choose" data-state-choose @if ($chosen) hidden @endif>{{ __('Choisir') }}</span>
                             </button>
                         </form>
                     @endforeach
                 </div>
-                <p id="welcome-switch" class="welcome-choice-note" role="status">Modifiable chaque jour, dans « Mon espace ».</p>
+                <p id="welcome-switch" class="welcome-choice-note" role="status">{{ __('Modifiable chaque jour, dans « Mon espace ».') }}</p>
             </section>
         @endif
 
@@ -103,7 +103,7 @@
                 <div id="teacher3d-loading" class="teacher3d-loading teacher-wait" role="status" hidden>
                     <span class="teacher-wait-dots" aria-hidden="true"><span></span><span></span><span></span></span>
                     <p class="teacher-wait-title" data-arriving>{{ $current['arriving'] }}</p>
-                    <p class="teacher-wait-text">Patientez un instant.</p>
+                    <p class="teacher-wait-text">{{ __('Patientez un instant.') }}</p>
                     <progress max="100" value="0" aria-hidden="true"></progress>
                 </div>
             </div>
@@ -114,23 +114,23 @@
             <div id="welcome-start" class="welcome-start" hidden>
                 <button type="button" id="welcome-play" class="btn btn-accent btn-lg btn-block"><x-icon name="play" /> <span data-play-label>{{ $current['play'] }}</span></button>
                 <p class="welcome-hint" data-hint>{{ $current['hint'] }}</p>
-                <button type="button" id="welcome-skip-start" class="btn btn-link">Passer</button>
+                <button type="button" id="welcome-skip-start" class="btn btn-link">{{ __('Passer') }}</button>
             </div>
 
             <div id="welcome-controls" class="welcome-controls" hidden>
                 <button type="button" id="welcome-pause" class="btn btn-light" aria-pressed="false">
-                    <span data-pause-label><x-icon name="pause" /> Pause</span>
-                    <span data-resume-label hidden><x-icon name="play" /> Reprendre</span>
+                    <span data-pause-label><x-icon name="pause" /> {{ __('Pause') }}</span>
+                    <span data-resume-label hidden><x-icon name="play" /> {{ __('Reprendre') }}</span>
                 </button>
-                <button type="button" id="welcome-skip" class="btn btn-link">Passer</button>
+                <button type="button" id="welcome-skip" class="btn btn-link">{{ __('Passer') }}</button>
             </div>
 
             <p id="welcome-status" class="welcome-status" role="status" hidden></p>
             <div id="welcome-error" class="alert alert-warning" role="alert" hidden>
                 <x-icon name="info" />
-                <div>Le message vocal n'est pas disponible pour le moment. Vous pouvez lire le message juste en dessous.</div>
+                <div>{{ __("Le message vocal n'est pas disponible pour le moment. Vous pouvez lire le message juste en dessous.") }}</div>
             </div>
-            <p id="welcome-partial" class="welcome-status" role="status" hidden>Une partie du message n'est pas encore disponible en voix : elle est écrite juste en dessous.</p>
+            <p id="welcome-partial" class="welcome-status" role="status" hidden>{{ __("Une partie du message n'est pas encore disponible en voix : elle est écrite juste en dessous.") }}</p>
 
             {{-- Sous-titres : le texte complet, la phrase dite est mise en évidence. --}}
             <div id="welcome-subtitles" class="welcome-subtitles" role="region" tabindex="0" aria-label="{{ $current['subtitles'] }}">

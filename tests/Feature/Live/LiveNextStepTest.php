@@ -99,8 +99,8 @@ class LiveNextStepTest extends TestCase
         $this->assertMatchesRegularExpression('/if \(state\.config && state\.everReady\) \{\s+showNext\(state\.next \?\? \{\}\);/', $script);
         $this->assertStringContainsString('window.goTo ? window.goTo(next)', $script);
         // Résultat adapté : niveau trouvé, bilan réussi ou à repasser.
-        $this->assertStringContainsString('title: `Votre niveau : ${level}`', $script);
-        $this->assertStringContainsString('Commencer mon programme ${result.data.next_level}', $script);
+        $this->assertStringContainsString("title: t('Votre niveau : :level', { level })", $script);
+        $this->assertStringContainsString("t('Commencer mon programme :level', { level: result.data.next_level })", $script);
         $this->assertStringContainsString('Revoir les unités à reprendre', $script);
         // Annonce des temps de la séance : seulement quand le tableau change d'étape.
         $this->assertStringContainsString('if (board.view.setPhase(phase, state.config.phases?.merged)) {', $script);

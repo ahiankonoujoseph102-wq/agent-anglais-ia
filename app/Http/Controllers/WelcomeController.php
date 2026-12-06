@@ -114,15 +114,15 @@ class WelcomeController extends Controller
             'name' => $name,
             'face' => $teacher->face(),
             'portrait' => Asset::url(ltrim($teacher->portrait(), '/')),
-            'play' => 'Toucher pour écouter '.$name,
-            'hint' => 'Écoutez bien : '.$teacher->pronoun().' vous explique comment tout fonctionne.',
-            'arriving' => 'Un instant, '.$name.' arrive…',
-            'subtitles' => 'Texte du message de '.$name,
+            'play' => __('Toucher pour écouter :teacher', ['teacher' => $name]),
+            'hint' => $teacher->pronoun() === 'elle' ? __('Écoutez bien : elle vous explique comment tout fonctionne.') : __('Écoutez bien : il vous explique comment tout fonctionne.'),
+            'arriving' => __('Un instant, :teacher arrive…', ['teacher' => $name]),
+            'subtitles' => __('Texte du message de :teacher', ['teacher' => $name]),
             'pieces' => $pieces,
             // Bouton de fin : le questionnaire, ou la séance si le programme est déjà construit.
             'next' => $programReady
-                ? ['label' => 'Parler avec '.$name, 'url' => route('lesson.show'), 'icon' => 'mic']
-                : ['label' => 'Construire mon programme', 'url' => route('program.questionnaire', 1), 'icon' => 'arrow-right'],
+                ? ['label' => __('Parler avec :teacher', ['teacher' => $name]), 'url' => route('lesson.show'), 'icon' => 'mic']
+                : ['label' => __('Construire mon programme'), 'url' => route('program.questionnaire', 1), 'icon' => 'arrow-right'],
             'teacher3d' => Avatar::enabled($teacher) ? Avatar::clientConfig($teacher) + ['scene' => ['mode' => 'brand']] : null,
         ];
     }
@@ -189,7 +189,7 @@ class WelcomeController extends Controller
             : WelcomeMessage::providerFor($texts);
 
         // « pret » : jamais de synthèse pendant l'écoute (la salutation se prépare à part, voir show()).
-        $wav = $provider !== null ? $messages->get($text, $provider, $index === 0, readyOnly: $request->boolean('pret')) : null;
+        $wav = $provider !== null ? $messages->get($text, $provider, $index === 0, readyOnly: $request->boolean('pret'), pair: $texts['pair'] ?? null) : null;
 
         if ($wav === null) {
             return response('Message vocal indisponible.', 503, ['Retry-After' => WelcomeMessage::RETRY_AFTER]);

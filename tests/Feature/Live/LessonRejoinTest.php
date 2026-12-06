@@ -150,6 +150,6 @@ class LessonRejoinTest extends TestCase
         $this->assertMatchesRegularExpression('/function resumeSession\(\) \{[\s\S]*?state\.paused = false;/', $js);
         // Pause trop longue : la séance du jour et « Mes cours » proposent de reprendre, minutes gardées.
         $this->assertStringContainsString('Vos minutes non utilisées restent disponibles aujourd', $js);
-        $this->assertStringContainsString("label: 'Reprendre ma séance'", $js);
+        $this->assertStringContainsString("label: t('Reprendre ma séance')", $js);
     }
 }
