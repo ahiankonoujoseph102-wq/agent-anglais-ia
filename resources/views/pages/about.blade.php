@@ -42,6 +42,8 @@
         </div>
     </section>
 
+    <x-partner-card :heading="__('Votre interlocutrice pour :platform', ['platform' => $platform])" />
+
     @if (Founder::story())
         <section class="section" aria-labelledby="apropos-histoire" id="histoire">
             <div class="section-head reveal">

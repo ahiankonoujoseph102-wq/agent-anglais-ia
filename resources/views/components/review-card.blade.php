@@ -7,12 +7,12 @@
     </div>
     <p class="review-body">{!! nl2br(e($review->body)) !!}</p>
     <p class="review-meta muted small">
-        <strong>{{ $review->authorName() }}</strong>@if ($review->countryName()) · {{ $review->countryName() }}@endif @if ($review->level) · niveau {{ $review->level->value }}@endif
-        · {{ ($review->published_at ?? $review->created_at)->translatedFormat('j F Y') }}
+        <strong>{{ $review->authorName() }}</strong>@if ($review->countryName()) · {{ $review->countryName() }}@endif @if ($review->level) · {{ __('niveau :level', ['level' => $review->level->value]) }}@endif
+        · {{ \App\Support\Dates::day($review->published_at ?? $review->created_at) }}
     </p>
     @if ($review->reply)
         <div class="review-reply">
-            <p class="small"><strong>Réponse de l'équipe {{ config('platform.name') }}</strong></p>
+            <p class="small"><strong>{{ __("Réponse de l'équipe :platform", ['platform' => config('platform.name')]) }}</strong></p>
             <p class="small">{!! nl2br(e($review->reply)) !!}</p>
         </div>
     @endif

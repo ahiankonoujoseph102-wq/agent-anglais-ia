@@ -357,3 +357,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/inactifs', [InactiveLearnerController::class, 'index'])->name('inactive.index');
     Route::get('/inactifs/{user}/whatsapp', [InactiveLearnerController::class, 'whatsapp'])->name('inactive.whatsapp');
 });
+
+// Page absente : passe par le groupe web (session, langue du compte ou « ?lang= »), pour une page 404 dans la
+// langue de l'élève ; jamais retenue comme page d'arrivée (RememberLanding).
+Route::any('{fallbackPlaceholder}', fn () => abort(404))->where('fallbackPlaceholder', '.*')->fallback();

@@ -13,6 +13,11 @@ return new class extends Migration
 
     public function up(): void
     {
+        // Édition partenaire : le groupe du fondateur n'est pas le sien ; elle colle le lien de son groupe dans « Réglages ».
+        if (config('platform.edition') === 'partner') {
+            return;
+        }
+
         DB::table('settings')->insertOrIgnore([
             'key' => self::KEY,
             'value' => 'https://chat.whatsapp.com/LIwa0gAQrc4FwPbJBnhrlm',

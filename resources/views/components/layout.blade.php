@@ -210,7 +210,7 @@
             @if ($crumb !== null)
                 <nav class="breadcrumb page-crumb small" aria-label="{{ __("Fil d'Ariane") }}">
                     <span class="sr-only">{{ __('Vous êtes ici :') }}</span>
-                    <a href="{{ route('home') }}">{{ __('Accueil') }}</a> › <span aria-current="page">{{ $crumb }}</span>
+                    <a href="{{ route('home') }}">{{ __('Accueil') }}</a> › <span aria-current="page">{{ __($crumb) }}</span>
                 </nav>
             @endif
 

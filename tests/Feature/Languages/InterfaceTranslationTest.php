@@ -107,10 +107,18 @@ class InterfaceTranslationTest extends TestCase
     #[DataProvider('locales')]
     public function test_public_pages_are_translated(string $locale): void
     {
-        foreach (['/inscription', '/connexion', '/mot-de-passe-oublie'] as $page) {
+        foreach (['/inscription', '/connexion', '/mot-de-passe-oublie', '/', '/formules', '/confidentialite', '/comment-ca-marche', '/a-propos', '/avis', '/devenir-ambassadeur', '/contact', '/installer-l-application'] as $page) {
             $html = $this->get($page.'?lang='.$locale)->assertOk()->getContent();
+            $this->assertStringContainsString('<html lang="'.$locale.'"', $html, $page);
             $this->assertSame([], self::leftovers($html), $page);
         }
+    }
+
+    #[DataProvider('locales')]
+    public function test_a_missing_page_is_translated(string $locale): void
+    {
+        $html = $this->get('/page-absente?lang='.$locale)->assertNotFound()->getContent();
+        $this->assertSame([], self::leftovers($html));
     }
 
     #[DataProvider('locales')]

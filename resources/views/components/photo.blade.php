@@ -12,5 +12,5 @@
 <picture>
     <source media="(min-width: 900px)" srcset="{{ \App\Support\Asset::url("images/photos/{$name}-960.webp") }}">
     <img src="{{ \App\Support\Asset::url("images/photos/{$name}-480.webp") }}" width="480" height="360"
-         alt="{{ $photo['alt'] }}" loading="lazy" decoding="async" {{ $attributes->class(['photo']) }}>
+         alt="{{ __($photo['alt']) }}" loading="lazy" decoding="async" {{ $attributes->class(['photo']) }}>
 </picture>

@@ -785,6 +785,42 @@ return [
     | « 2 000 FCFA par semaine », lue dans les formules). Aucun chiffre ajouté à ceux qu'il a donnés.
     |
     */
+    /*
+    |--------------------------------------------------------------------------
+    | Édition partenaire (PLATFORM_EDITION=partner)
+    |--------------------------------------------------------------------------
+    |
+    | Site d'un partenaire de Talkami (contrat de partenariat) : même plateforme, mêmes formules et mêmes numéros
+    | de paiement Mobile Money. Seulement avec PLATFORM_EDITION=partner, AppServiceProvider remplace les coordonnées
+    | (contact) et le responsable des données (privacy) par celles du bloc « partner », et les pages montrent la
+    | partenaire (accueil, « À propos », Contact, Club des abonnés). Le fondateur reste Joseph Ahiankonou, qui a
+    | conçu Teacher Joe. Les Réglages de l'administration remplacent toujours ces valeurs, champ par champ.
+    | Sans la variable : Talkami, inchangé.
+    |
+    */
+    'edition' => env('PLATFORM_EDITION', 'talkami'),
+
+    'partner' => [
+        'name' => 'Bossa Ablavi Alipossi',
+        'first_name' => 'Ablavi',
+        // Accordé : « partenaire » ; affiché « Bossa Ablavi Alipossi, partenaire de Talkami ».
+        'role' => 'partenaire',
+        'headline' => 'partenaire de :platform, entre le Togo et l\'Allemagne',
+        'bio' => 'Mon parcours est marqué par la détermination, l\'adaptabilité et la volonté constante d\'évoluer. Originaire du Togo, j\'ai poursuivi mon développement académique et professionnel en Allemagne, où j\'ai su relever de nouveaux défis, acquérir des compétences et m\'intégrer dans un environnement multiculturel. Mon expérience reflète mon engagement, ma capacité d\'apprentissage et mon ambition de construire un avenir solide. Je reste motivée par de nouveaux objectifs, le développement de mes compétences et la recherche constante de nouvelles opportunités.',
+        'photo' => 'images/partenaire-bossa-ablavi-alipossi.webp',
+        'contact' => [
+            'address' => null,
+            'phones' => ['+228 90 69 57 34'],
+            'email' => 'tinebossa@gmail.com',
+            'whatsapp' => '+228 90 69 57 34',
+        ],
+        'privacy' => [
+            'controller' => 'Bossa Ablavi Alipossi',
+            'email' => 'tinebossa@gmail.com',
+            'phone' => '+228 90 69 57 34',
+        ],
+    ],
+
     'founder' => [
         'name' => 'Joseph Ahiankonou',
         'role' => 'Fondateur',

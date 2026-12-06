@@ -14,7 +14,9 @@ class RememberLanding
 {
     public function handle(Request $request, Closure $next): Response
     {
-        Origins::remember($request);
+        if (! $request->route()?->isFallback) {
+            Origins::remember($request);
+        }
 
         return $next($request);
     }

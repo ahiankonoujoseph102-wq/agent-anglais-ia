@@ -343,6 +343,9 @@
         </section>
     @endif
 
+    {{-- Édition partenaire : la partenaire d'abord (App\Support\Partner). --}}
+    <x-partner-card />
+
     {{-- « Qui est derrière … ? » : le fondateur, sobrement (config/platform.php → founder ; photo chargée à la demande). --}}
     @if (\App\Support\Founder::bio())
         <section class="section band founder-section" aria-labelledby="fondateur-accueil">

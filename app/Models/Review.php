@@ -98,12 +98,12 @@ class Review extends Model
 
     public function kindLabel(): string
     {
-        return self::KINDS[$this->kind] ?? self::KINDS['free'];
+        return __(self::KINDS[$this->kind] ?? self::KINDS['free']);
     }
 
     public function countryName(): ?string
     {
-        return $this->country === null || $this->country === 'ZZ' ? null : Countries::name($this->country);
+        return $this->country === null || $this->country === 'ZZ' ? null : Countries::localName($this->country);
     }
 
     /**

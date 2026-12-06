@@ -28,8 +28,27 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
+    /** Adresses privées du fondateur, valeurs par défaut de config/admin.php et config/videos.php. */
+    private const FOUNDER_ADDRESSES = ['amitalk62@gmail.com', 'ahiankonoujoseph102@gmail.com'];
+
     public function boot(): void
     {
+        // Édition partenaire : coordonnées et responsable des données de la partenaire (config/platform.php → partner).
+        if (config('platform.edition') === 'partner') {
+            config([
+                'platform.contact' => array_replace((array) config('platform.contact'), (array) config('platform.partner.contact')),
+                'platform.privacy' => array_replace((array) config('platform.privacy'), (array) config('platform.partner.privacy')),
+            ]);
+
+            // Adresses du fondateur gardées par défaut dans la configuration : jamais pour une édition partenaire
+            // (lien de récupération de l'administratrice, vidéos) ; une variable d'environnement choisie reste.
+            foreach (['admin.recovery.email', 'videos.mail.to'] as $key) {
+                if (in_array(config($key), self::FOUNDER_ADDRESSES, true)) {
+                    config([$key => config('platform.partner.contact.email')]);
+                }
+            }
+        }
+
         // Dates affichées en français (« 2 octobre 2026 »).
         Carbon::setLocale(config('app.locale'));
 

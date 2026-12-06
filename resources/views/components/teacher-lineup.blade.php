@@ -22,7 +22,7 @@
     @if ($compact)
         <p {{ $attributes->merge(['class' => 'teacher-lineup-line']) }}>
             <x-icon name="users" />
-            <span>{{ $count }} professeurs au choix, {{ Teachers::names() }} : même méthode et même programme. {{ $choice }}</span>
+            <span>{{ app()->getLocale() === 'fr' ? $count.' professeurs au choix, '.Teachers::names().' : même méthode et même programme. '.$choice : __(':teachers : même méthode et même programme. Vous choisissez votre professeur dans « Mon espace », et vous pouvez en changer chaque jour.', ['teachers' => Teachers::names()]) }}</span>
         </p>
     @else
         <section {{ $attributes->merge(['class' => 'section band teacher-lineup']) }} aria-labelledby="professeurs">

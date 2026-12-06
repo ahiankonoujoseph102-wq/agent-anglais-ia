@@ -13,18 +13,20 @@
     $platform = config('platform.name');
     $minutes = config('platform.assessment.max_minutes');
     $intros = config('videos.presentations.site.intros', []);
+    $fr = app()->getLocale() === 'fr';
 @endphp
 
-<x-layout title="Apprendre l'anglais sur téléphone, en vidéo"
-          :description="'Voyez en vidéo comment apprendre l\'anglais sur votre téléphone avec '.$teacher.' : l\'évaluation orale gratuite, une séance et les réponses à vos questions.'">
+<x-layout :title="$fr ? 'Apprendre l\'anglais sur téléphone, en vidéo' : __('Comment ça marche ?')"
+          :description="$fr ? 'Voyez en vidéo comment apprendre l\'anglais sur votre téléphone avec '.$teacher.' : l\'évaluation orale gratuite, une séance et les réponses à vos questions.' : __('Comment apprendre avec :teacher sur votre téléphone : l\'évaluation orale gratuite, les formules et les séances du jour.', ['teacher' => $teacher])">
     <div class="auth-head rise">
         <span class="icon-bubble icon-bubble-primary"><x-icon name="video" /></span>
-        <h1>Comment ça marche ?</h1>
-        <p>Regardez {{ $teacher }} en action avant de créer votre compte.</p>
+        <h1>{{ __('Comment ça marche ?') }}</h1>
+        <p>{{ $fr ? __('Regardez :teacher en action avant de créer votre compte.', ['teacher' => $teacher]) : __('Les vidéos de présentation sont en français, pour les francophones qui apprennent l\'anglais. Voici les étapes, pour tous.') }}</p>
     </div>
     <x-top-cta />
 
-    @if ($videos->isNotEmpty())
+    {{-- Vidéos en français (anglais pour francophones) : seulement sur le site en français. --}}
+    @if ($fr && $videos->isNotEmpty())
         @push('head')
             @foreach ($videos as $video)
                 {!! \App\Support\Seo::jsonLd(\App\Support\Seo::video($video, str_replace([':teacher', ':platform'], [$video->teacher()->name(), $platform], (string) ($intros[$video->key] ?? '')))) !!}
@@ -57,20 +59,20 @@
     @endif
 
     <section class="section reveal" aria-labelledby="comment-etapes">
-        <h2 id="comment-etapes">En quatre étapes</h2>
+        <h2 id="comment-etapes">{{ __('En quatre étapes') }}</h2>
         <ol class="how-steps">
-            <li>Créez votre compte avec votre nom et votre numéro de téléphone.</li>
-            <li>Passez votre évaluation orale gratuite : {{ $minutes }} minutes à l'oral avec {{ $teacher }} pour trouver votre niveau, de A1 à C2.</li>
-            <li>Choisissez une formule et payez par Mobile Money.</li>
-            <li>Parlez avec {{ \App\Support\Teachers\Teachers::names() }} chaque jour, à votre rythme.</li>
+            <li>{{ __('Créez votre compte avec votre nom et votre numéro de téléphone.') }}</li>
+            <li>{{ __("Passez votre évaluation orale gratuite : :minutes minutes à l'oral avec :teacher pour trouver votre niveau, de A1 à C2.", ['minutes' => $minutes, 'teacher' => $teacher]) }}</li>
+            <li>{{ __('Choisissez une formule et payez par Mobile Money.') }}</li>
+            <li>{{ __('Parlez avec :teachers chaque jour, à votre rythme.', ['teachers' => \App\Support\Teachers\Teachers::names()]) }}</li>
         </ol>
         <div class="cta-actions">
-            <a class="btn btn-accent btn-lg" href="{{ Navigation::assessmentUrl() }}"><x-icon name="mic" /> Passer mon évaluation gratuite</a>
-            <a class="btn btn-outline" href="{{ route('plans') }}">Voir les formules</a>
+            <a class="btn btn-accent btn-lg" href="{{ Navigation::assessmentUrl() }}"><x-icon name="mic" /> {{ __('Passer mon évaluation gratuite') }}</a>
+            <a class="btn btn-outline" href="{{ route('plans') }}">{{ __('Voir les formules') }}</a>
         </div>
     </section>
 
-    @if ($videos->isNotEmpty())
+    @if ($fr && $videos->isNotEmpty())
         <script type="module" src="{{ Asset::url('js/watch-video.js') }}"></script>
     @endif
 </x-layout>

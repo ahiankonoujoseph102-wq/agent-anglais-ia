@@ -21,7 +21,8 @@ class HomeController extends Controller
         $countries = PaymentCountry::available();
         $whatsapp = SiteSettings::whatsapp();
 
-        return view('home', [
+        // Site en anglais ou en allemand : un accueil propre aux langues apprises depuis cette langue (home-intl).
+        return view(app()->getLocale() === 'fr' ? 'home' : 'home-intl', [
             'plans' => Plan::all(),
             // Pays de paiement (un lien vers la page de chaque pays) et moyens de paiement réellement proposés
             // (numéro par défaut ou saisi dans les Réglages), affichés une seule fois, sous les formules.

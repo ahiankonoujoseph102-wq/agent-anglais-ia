@@ -14,7 +14,15 @@
     <x-social-links class="contact-social rise" />
 
     {{-- Un visage derrière le numéro : le fondateur (photo et nom de la configuration, rien d'inventé). --}}
-    @if ($founderPhoto = \App\Support\Founder::photoUrl())
+    @if (\App\Support\Partner::active())
+        <div class="contact-founder rise">
+            @if (\App\Support\Partner::photoUrl())
+                <img src="{{ \App\Support\Partner::photoUrl() }}" width="56" height="56" alt="">
+            @endif
+            <p><strong>{{ __(':name vous répond', ['name' => \App\Support\Partner::firstName()]) }}</strong>
+                <span>{{ \App\Support\Partner::name() }}, {{ \App\Support\Partner::role() }}</span></p>
+        </div>
+    @elseif ($founderPhoto = \App\Support\Founder::photoUrl())
         <div class="contact-founder rise">
             <img src="{{ $founderPhoto }}" width="56" height="56" alt="">
             <p><strong>{{ __(':name vous répond', ['name' => \Illuminate\Support\Str::before(config('platform.founder.name'), ' ')]) }}</strong>

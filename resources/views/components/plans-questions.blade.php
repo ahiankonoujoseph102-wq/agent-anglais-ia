@@ -8,7 +8,7 @@
     $video = $key ? app(\App\Support\Videos\SiteVideos::class)->find($key) : null;
 @endphp
 
-@if ($video)
+@if ($video && app()->getLocale() === 'fr')
     <p class="plans-questions">
         <a href="{{ route('how') }}#{{ $video->key }}"><x-icon name="video" /> <span>Des questions avant de choisir ? Regardez « {{ $video->title }} ».</span></a>
     </p>

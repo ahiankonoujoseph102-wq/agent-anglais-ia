@@ -3,6 +3,19 @@
     puis une question par formule. Prix, temps par jour, durée et prix par jour lus dans config/platform.php
     (Plan::all(), PlanFacts::perDay) : rien n'est écrit à la main, aucune promesse.
 --}}
+@if (app()->getLocale() !== 'fr')
+    {{-- Site en anglais ou en allemand : la même question, faits lus dans la configuration, sans tournure propre au français. --}}
+    <details>
+        <summary><x-icon name="target" /><span>{{ __('Quelle formule choisir ?') }}</span></summary>
+        <p>{{ __('Les formules donnent toutes la même méthode, le même programme et les mêmes professeurs : seuls le temps par jour et la durée changent.') }}</p>
+        <ul>
+            @foreach (\App\Support\Plan::all() as $faqPlan)
+                <li><strong>{{ __($faqPlan->name) }}</strong> : {{ __(':price pour :days jours, :minutes minutes par jour.', ['price' => $faqPlan->formattedPrice(), 'days' => $faqPlan->durationDays, 'minutes' => $faqPlan->dailyMinutes]) }}@if ($faqPlan->recommended) {{ __('La formule recommandée.') }}@endif</li>
+            @endforeach
+        </ul>
+        <p>{{ __("Ce qui fait le plus progresser, c'est la régularité : mieux vaut un peu chaque jour que beaucoup de temps en temps. Vous pouvez commencer par une formule et en choisir une autre au renouvellement.") }}</p>
+    </details>
+@else
 {{-- Quelle formule choisir : prix, temps par jour et durée lus dans config/platform.php (ordre de Plan::all()). --}}
 @php($faqPlans = \App\Support\Plan::all())
 @php($fewestMinutes = min(array_map(fn ($plan) => $plan->dailyMinutes, $faqPlans)))
@@ -49,3 +62,4 @@
         </details>
     @endif
 @endforeach
+@endif

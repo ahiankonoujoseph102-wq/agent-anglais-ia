@@ -12,7 +12,7 @@
                 {{-- Langue en cours : écrite, pas un lien. --}}
                 <strong class="lang-current" lang="{{ $locale }}" title="{{ \App\Support\Languages\Languages::native($locale) }}">{{ $label }}</strong>
             @else
-                <a href="{{ request()->fullUrlWithQuery(['lang' => $locale]) }}" hreflang="{{ $locale }}" lang="{{ $locale }}" title="{{ \App\Support\Languages\Languages::native($locale) }}">{{ $label }}</a>
+                <a href="{{ request()->route()->isFallback ? route('home', ['lang' => $locale]) : request()->fullUrlWithQuery(['lang' => $locale]) }}" hreflang="{{ $locale }}" lang="{{ $locale }}" title="{{ \App\Support\Languages\Languages::native($locale) }}">{{ $label }}</a>
             @endif
         @endforeach
     </nav>

@@ -30,7 +30,7 @@ class PageController extends Controller
 
     public function about(): View
     {
-        return view('pages.about', ['countryPages' => CountryPage::all()]);
+        return view(app()->getLocale() === 'fr' ? 'pages.about' : 'pages.about-intl', ['countryPages' => CountryPage::all()]);
     }
 
     /** Page d'arrivée « Aide aux cours d'anglais » : élèves, étudiants, parents (« Mes cours »). */
