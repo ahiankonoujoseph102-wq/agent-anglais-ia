@@ -8,6 +8,8 @@ use App\Models\Assessment;
 use App\Models\User;
 use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\Unit;
+use App\Support\Languages\LanguagePair;
+use App\Support\Languages\Languages;
 use App\Support\LearnerName;
 use App\Support\Live\AssessmentVersion;
 use App\Support\Live\WorkingTogether;
@@ -80,6 +82,9 @@ class TeacherSetup
             ]],
             $resumeHandle,
             $teacher,
+            'unknown',
+            null,
+            $user,
         );
     }
 
@@ -160,6 +165,7 @@ class TeacherSetup
             $teacher,
             self::paceLevel('lesson', $user),
             'lesson',
+            $user,
         );
     }
 
@@ -185,6 +191,7 @@ class TeacherSetup
             $teacher,
             self::paceLevel('course', $user),
             'course',
+            $user,
         );
     }
 
@@ -197,7 +204,7 @@ class TeacherSetup
     {
         $teacher ??= Teachers::forUser($user);
 
-        return self::setup(self::instructions('trial', $user, 1, [], $teacher), [], null, $teacher);
+        return self::setup(self::instructions('trial', $user, 1, [], $teacher), [], null, $teacher, 'unknown', null, $user);
     }
 
     /**
@@ -210,7 +217,7 @@ class TeacherSetup
         $teacher ??= Teachers::forUser($user);
         $units = array_map(
             fn (Unit $unit) => sprintf('%d. %s — grammar: %s', $unit->number, $unit->title, implode(' / ', $unit->grammar)),
-            Curriculum::units($level),
+            Curriculum::units($level, Languages::targetOf($user)),
         );
 
         return self::setup(
@@ -235,6 +242,8 @@ class TeacherSetup
             $resumeHandle,
             $teacher,
             self::paceLevel('level_test', $user),
+            null,
+            $user,
         );
     }
 
@@ -308,6 +317,7 @@ class TeacherSetup
     {
         $teacher ??= Teachers::forUser($user);
         $level = $user->level?->value ?? 'unknown';
+        $pair = LanguagePair::forUser($user);
 
         $text = implode("\n\n", array_filter([
             trim((string) config('teacher.persona')),
@@ -326,7 +336,8 @@ class TeacherSetup
             // quotidienne, « Mes cours » et bilan de niveau ; l'évaluation gratuite a sa propre règle, plus courte.
             in_array($kind, ['lesson', 'course', 'level_test'], true) ? trim((string) config('teacher.listening')) : '',
             // Anglais américain, toutes les conversations (aucun réglage d'accent chez les fournisseurs : voir config/teacher.php).
-            trim((string) config('teacher.american_english')),
+            // (autre langue apprise : sa norme, posée APRÈS l'échange des noms de langue, marqueur {{STANDARD}}).
+            $pair->standard() !== null ? '{{STANDARD}}' : trim((string) config('teacher.american_english')),
             // Évaluation : nouvelle version pour les apprenants désignés par l'interrupteur des Réglages.
             trim((string) config('teacher.'.($kind === 'assessment' && AssessmentVersion::isNewFor($user) ? 'assessment_new' : $kind))),
             // Fin de la séance du jour et de « Mes cours » : annonce d'une minute, puis UNE conclusion (session-closing.js).
@@ -341,7 +352,7 @@ class TeacherSetup
             'teacher' => $teacher->name(),
             'virtual_teacher' => $teacher->virtualTeacher(),
             'founder' => (string) config('platform.founder.name'),
-            'speaking_voice' => (string) config('teacher.speaking_voice'),
+            'speaking_voice' => $pair->isOriginal() ? (string) config('teacher.speaking_voice') : '{{VOICE}}',
             // Prénom seulement, jamais un nom de rôle (« Administrateur ») : sinon le professeur salue sans nom.
             'name' => LearnerName::first($user) ?? 'The learner',
             // Évaluation : le nom est TOUJOURS la première question (règle du fondateur), jamais dans la salutation.
@@ -366,6 +377,9 @@ class TeacherSetup
             'language' => trim(config('teacher.lesson_language.common')."\n".config("teacher.lesson_language.{$level}", '')),
         ] + self::phasePhrases() + self::sessionEndPhrases() + PlanFacts::replacements($kind));
 
+        // Autre paire de langues : noms de langue échangés et préambule (rien avec la paire d'origine).
+        $text = $pair->isOriginal() ? $text : $pair->preamble()."\n\n".strtr($pair->adapt($text), ['{{STANDARD}}' => (string) $pair->standard(), '{{VOICE}}' => $pair->speakingVoice()]);
+
         // Ajoutés APRÈS le remplacement des marqueurs : le nom de l'apprenant n'est jamais relu comme un marqueur.
         return implode("\n\n", [
             $text,
@@ -378,8 +392,12 @@ class TeacherSetup
      * @param  array<int, array<string, mixed>>  $functions
      * @return array<string, mixed>
      */
-    private static function setup(string $instructions, array $functions, ?string $resumeHandle, Teacher $teacher, string $paceLevel = 'unknown', ?string $kind = null): array
+    private static function setup(string $instructions, array $functions, ?string $resumeHandle, Teacher $teacher, string $paceLevel = 'unknown', ?string $kind = null, ?User $user = null): array
     {
+        // Autre paire de langues que l'anglais appris en français : descriptions des fonctions adaptées.
+        $functions = LanguagePair::forUser($user)->adaptAll($functions);
+        $transcription = self::transcriptionLanguages($user);
+
         // Pas de fonction d'expression (set_expression) : les appels de fonction de l'API Live sont
         // synchrones, le modèle s'arrête puis reprend la parole et répète sa dernière phrase. Les
         // expressions du professeur 3D sont déduites de ses paroles dans le navigateur (teacher-cues.js).
@@ -403,7 +421,7 @@ class TeacherSetup
             // Sous-titres : transcription de ce que dit l'apprenant et le professeur.
             // Reconnaissance limitée aux langues de l'élève (anglais, français) : sans cela, des phrases d'élèves
             // étaient reconnues en espagnol, en portugais, en hindi ou en coréen, et le professeur y répondait.
-            'inputAudioTranscription' => self::transcriptionLanguages() === [] ? (object) [] : ['languageCodes' => self::transcriptionLanguages()],
+            'inputAudioTranscription' => $transcription === [] ? (object) [] : ['languageCodes' => $transcription],
             'outputAudioTranscription' => (object) [],
             // Au-delà d'environ 15 min d'audio, la fenêtre de contexte doit glisser ; pour la séance du jour et
             // « Mes cours », elle glisse plus tôt (contextWindow), car tout le contexte est refacturé à chaque réponse.
@@ -445,8 +463,13 @@ class TeacherSetup
      *
      * @return list<string>
      */
-    public static function transcriptionLanguages(): array
+    public static function transcriptionLanguages(?User $user = null): array
     {
+        // Paire autre que celle d'origine : la langue apprise et celle de l'élève (anglais et allemand, français et anglais…).
+        if ($user !== null && ! LanguagePair::forUser($user)->isOriginal() && (array) config('services.gemini.transcription_languages', []) !== []) {
+            return Languages::transcription($user);
+        }
+
         return array_values(array_filter((array) config('services.gemini.transcription_languages', []), fn ($code) => is_string($code) && preg_match('/^[a-z]{2,3}(-[A-Z]{2})?$/', $code)));
     }
 

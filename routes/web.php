@@ -167,6 +167,7 @@ Route::middleware('auth')->group(function () {
     // Compte : adresse e-mail facultative.
     Route::get('/compte', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('/compte', [AccountController::class, 'update'])->middleware('throttle:10,1')->name('account.update');
+    Route::put('/compte/langues', [AccountController::class, 'languages'])->middleware('throttle:10,1')->name('account.languages');
 
     // Paiement manuel par Mobile Money : formule → pays → déclaration → validation.
     Route::get('/abonnement', [PaymentController::class, 'plans'])->name('payment.plans');

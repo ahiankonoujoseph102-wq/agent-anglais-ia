@@ -6,6 +6,7 @@ use App\Support\Ambassadors\AmbassadorCode;
 use App\Support\Ambassadors\AmbassadorReferrals;
 use App\Support\Countries;
 use App\Support\EmailAddress;
+use App\Support\Languages\Languages;
 use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,9 @@ class RegisterRequest extends FormRequest
             // Numéro local : indicatif du pays choisi. Si le numéro est invalide, on garde la saisie pour la réafficher.
             'phone' => PhoneNumber::normalize($this->input('phone'), $country) ?? $this->input('phone'),
             'email' => EmailAddress::normalize($this->input('email')),
+            // Langue de l'interface au moment de l'inscription ; langue apprise choisie (sinon celle par défaut).
+            'locale' => app()->getLocale(),
+            'target_language' => filled($this->input('target_language')) ? (string) $this->input('target_language') : Languages::defaultTarget(app()->getLocale()),
             // Code ambassadeur facultatif, lu sans tenir compte des majuscules, espaces ou tirets.
             'ambassador_code' => filled($this->input('ambassador_code')) ? AmbassadorCode::normalize($this->input('ambassador_code')) : null,
         ]);
@@ -35,6 +39,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
+            'locale' => ['required', Rule::in(Languages::locales())],
+            'target_language' => ['required', Rule::in(Languages::targets(app()->getLocale()))],
             'phone' => ['required', 'string', 'regex:/^\+[1-9]\d{7,14}$/', 'unique:users,phone'],
             // Tous les pays du monde, ou « Autre pays » ; absent (ancien formulaire) : déduit de l'indicatif.
             'country' => ['nullable', 'string', Rule::in([...array_keys(Countries::all()), Countries::OTHER])],
@@ -58,7 +64,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'phone.regex' => 'Ce numéro de téléphone n\'est pas valide. Écrivez-le avec l\'indicatif de votre pays, par exemple +228 90 12 34 56 ou +237 6 77 12 34 56.',
-            'country.in' => 'Choisissez votre pays dans la liste.',
+            'country.in' => __('Choisissez votre pays dans la liste.'),
+            'target_language.in' => __('Choisissez la langue que vous voulez apprendre.'),
             'phone.unique' => 'Un compte existe déjà avec ce numéro. Connectez-vous.',
             'ambassador_code.max' => 'Ce code ambassadeur n\'existe pas. Vérifiez-le, ou laissez le champ vide.',
         ] + EmailAddress::messages();

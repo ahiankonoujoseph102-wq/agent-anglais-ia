@@ -9,6 +9,7 @@ use App\Http\Middleware\RedirectToHttps;
 use App\Http\Middleware\RedirectToPrimaryDomain;
 use App\Http\Middleware\RememberLanding;
 use App\Http\Middleware\RequireConfirmation;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\VerifyVideoToken;
 use App\Http\Middleware\ViewAsLearner;
 use Illuminate\Foundation\Application;
@@ -44,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // « Voir son espace » (administrateur principal) : pages de l'apprenant en lecture seule, avant tout le reste.
         $middleware->appendToGroup('web', ViewAsLearner::class);
+        // Langue de l'interface (après ViewAsLearner : la lecture seule montre l'espace dans la langue de l'élève).
+        $middleware->appendToGroup('web', SetLocale::class);
 
         // Mot de passe provisoire : changement obligatoire avant tout le reste.
         $middleware->appendToGroup('web', EnsurePasswordIsChanged::class);

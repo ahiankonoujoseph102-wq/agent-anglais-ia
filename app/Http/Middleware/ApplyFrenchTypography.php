@@ -23,7 +23,8 @@ class ApplyFrenchTypography
             return $response;
         }
 
-        if (! str_starts_with((string) $response->headers->get('Content-Type'), 'text/html')) {
+        // Espaces insécables à la française : seulement pour une page en français.
+        if (! str_starts_with((string) $response->headers->get('Content-Type'), 'text/html') || app()->getLocale() !== 'fr') {
             return $response;
         }
 

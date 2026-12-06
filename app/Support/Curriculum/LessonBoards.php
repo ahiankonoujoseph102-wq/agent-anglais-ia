@@ -7,6 +7,9 @@ use App\Enums\Level;
 use App\Models\LessonBoard;
 use App\Models\Program;
 use App\Models\ProgramLesson;
+use App\Models\User;
+use App\Support\Languages\LanguagePair;
+use App\Support\Languages\Languages;
 use App\Support\Text\TextProviders;
 use App\Support\Text\TextRequest;
 use App\Support\Text\TextResult;
@@ -54,8 +57,12 @@ class LessonBoards
      */
     public static function key(ProgramLesson $lesson, Program $program): string
     {
+        $pair = $program->languagePair();
+
+        // Autre paire que l'anglais appris en français : suffixe « :de-fr » (langue apprise, langue de l'élève).
         return sprintf('%s:%s-%02d-L%d-S%d-%s', self::VERSION, $program->level->value, $lesson->unit_number,
-            $lesson->lesson_number, $lesson->situation_index, $program->goal->value);
+            $lesson->lesson_number, $lesson->situation_index, $program->goal->value)
+            .($pair->isOriginal() ? '' : ':'.$pair->target.'-'.$pair->support);
     }
 
     /**
@@ -93,10 +100,13 @@ class LessonBoards
      *
      * @return array{title: string, phrases: list<array{en: string, fr: ?string, use?: ?string}>, vocabulary: list<array{en: string, fr: ?string}>, verbs: list<array{base: string, forms: string, fr: ?string}>, rule: array{en: ?string, fr: ?string}, pitfall: ?string, source: string}
      */
-    public static function firstLesson(Level $level): array
+    public static function firstLesson(Level $level, ?User $user = null): array
     {
+        $pair = LanguagePair::forUser($user);
         $board = LessonBoard::query()
             ->where('key', 'like', self::VERSION.':%')
+            ->when($pair->isOriginal(), fn ($query) => $query->where('key', 'not like', '%:__-__'))
+            ->when(! $pair->isOriginal(), fn ($query) => $query->where('key', 'like', '%:'.$pair->target.'-'.$pair->support))
             ->where('level', $level->value)
             ->where('unit_number', 1)
             ->where('lesson_number', 1)
@@ -109,17 +119,17 @@ class LessonBoards
             return $content + ['source' => $board->provider];
         }
 
-        return self::fallback(...self::firstLessonOf($level));
+        return self::fallback(...self::firstLessonOf($level, $user));
     }
 
     /**
      * Fait préparer (après la réponse) le tableau de la première leçon d'un niveau s'il n'en existe aucun :
      * au plus une demande par niveau (verrou et pause après un échec dans prepare()).
      */
-    public static function queueFirstLesson(Level $level): void
+    public static function queueFirstLesson(Level $level, ?User $user = null): void
     {
-        if (self::firstLesson($level)['source'] === 'programme') {
-            self::queue(...self::firstLessonOf($level));
+        if (self::firstLesson($level, $user)['source'] === 'programme') {
+            self::queue(...self::firstLessonOf($level, $user));
         }
     }
 
@@ -128,9 +138,10 @@ class LessonBoards
      *
      * @return array{0: ProgramLesson, 1: Program}
      */
-    private static function firstLessonOf(Level $level): array
+    private static function firstLessonOf(Level $level, ?User $user = null): array
     {
-        $program = new Program(['level' => $level, 'goal' => Goal::Conversation]);
+        $program = new Program(['level' => $level, 'goal' => Goal::Conversation, 'language' => Languages::targetOf($user)]);
+        $program->setRelation('user', $user);
         $lesson = new ProgramLesson(['unit_number' => 1, 'lesson_number' => 1, 'situation_index' => 0]);
         $lesson->setRelation('program', $program);
 
@@ -186,11 +197,13 @@ class LessonBoards
         }
 
         try {
+            $pair = $program->languagePair();
             $result = TextProviders::generate(new TextRequest(
                 kind: 'board',
-                instructions: self::INSTRUCTIONS,
+                // Autre paire de langues : « English » devient la langue apprise, « French » celle de l'élève.
+                instructions: $pair->adapt(self::INSTRUCTIONS),
                 parts: [TextRequest::text(self::material($lesson, $program))],
-                schema: self::schema(),
+                schema: $pair->adaptAll(self::schema()),
                 schemaName: 'lesson_board',
                 maxTokens: 1500,
                 timeout: $timeout,
@@ -236,7 +249,8 @@ class LessonBoards
             'SITUATION: '.$situation->title.' — '.$situation->description,
             "LEARNER'S GOAL: ".$program->goal->label(),
             'OBJECTIVES: '.implode(' / ', $unit->objectives),
-            'VOCABULARY (English = French): '.implode('; ', array_map(fn ($en, $fr) => $en.' = '.$fr, array_keys($unit->vocabulary), $unit->vocabulary)),
+            ($program->languagePair()->isOriginal() ? '' : 'NOTE: the notes below are written in '.Languages::promptName(Curriculum::NOTES_LANGUAGE[$program->languageCode()]).'; write every translation and the rule in '.$program->languagePair()->supportName().".\n")
+            .'VOCABULARY (English = French): '.implode('; ', array_map(fn ($en, $fr) => $en.' = '.$fr, array_keys($unit->vocabulary), $unit->vocabulary)),
             'GRAMMAR: '.implode(' / ', $unit->grammar),
             'SPEAKING FUNCTIONS: '.implode(' / ', $unit->functions),
             $unit->spoken !== [] ? 'NATURAL SPOKEN ENGLISH: '.implode(' / ', $unit->spoken) : null,
@@ -345,6 +359,10 @@ class LessonBoards
     {
         $unit = $lesson->unit();
         $phrases = [];
+        // Notes du programme dans une autre langue que celle de l'élève : aucune traduction montrée.
+        $glossed = Curriculum::NOTES_LANGUAGE[$program->languageCode()] === $program->languagePair()->support;
+        // Phrases de la langue apprise entre « » : l'anglais (lettres simples), l'allemand et le français (accents).
+        $target = $program->languageCode() === Languages::ENGLISH ? '/^[A-Za-z0-9 ,.!?\'’()\/-]+$/' : '/^[\p{L}0-9 ,.!?\'’()\/-]+$/u';
 
         foreach ([...$unit->functions, ...$unit->grammar] as $line) {
             $label = trim((string) strstr($line, ':', true)) ?: null;
@@ -353,9 +371,9 @@ class LessonBoards
 
             foreach ($quotes[1] as $index => $quote) {
                 // Seulement les phrases en anglais (les guillemets peuvent aussi citer du français).
-                if (count($phrases) < self::PHRASES[1] && preg_match('/^[A-Za-z0-9 ,.!?\'’()\/-]+$/', $quote) && str_word_count($quote) >= 2) {
+                if (count($phrases) < self::PHRASES[1] && preg_match($target, $quote) && count(preg_split('/\s+/u', trim($quote))) >= 2) {
                     // Pas de traduction dans le programme : seulement l'usage de la phrase (« Présenter sa famille »).
-                    $phrases[] = ['en' => self::text($quote, 140), 'fr' => null, 'use' => $index === 0 && $label !== null ? self::text($label, 80) : null];
+                    $phrases[] = ['en' => self::text($quote, 140), 'fr' => null, 'use' => $glossed && $index === 0 && $label !== null ? self::text($label, 80) : null];
                 }
             }
         }
@@ -363,7 +381,7 @@ class LessonBoards
         $vocabulary = [];
 
         foreach (array_slice($unit->vocabulary, 0, self::VOCABULARY[1], true) as $en => $fr) {
-            $vocabulary[] = ['en' => (string) $en, 'fr' => (string) $fr];
+            $vocabulary[] = ['en' => (string) $en, 'fr' => $glossed ? (string) $fr : null];
         }
 
         return [
@@ -371,7 +389,7 @@ class LessonBoards
             'phrases' => $phrases,
             'vocabulary' => $vocabulary,
             'verbs' => [],
-            'rule' => ['en' => null, 'fr' => $unit->grammar[$lesson->lesson_number - 1] ?? $unit->grammar[0] ?? null],
+            'rule' => ['en' => null, 'fr' => $glossed ? ($unit->grammar[$lesson->lesson_number - 1] ?? $unit->grammar[0] ?? null) : null],
             'pitfall' => self::pitfall($lesson),
             'source' => 'programme',
         ];

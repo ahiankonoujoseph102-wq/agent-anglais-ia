@@ -41,7 +41,7 @@ class ProgramController extends Controller
         return view('program.show', [
             'program' => $program,
             'units' => $program->units(),
-            'levelTitle' => Curriculum::title($program->level),
+            'levelTitle' => Curriculum::title($program->level, $program->languageCode()),
             'lessons' => $lessons,
             'byUnit' => $lessons->groupBy('unit_number'),
             'current' => $current,

@@ -10,6 +10,8 @@ use App\Enums\ProgramLessonStatus;
 use App\Enums\ProgramStatus;
 use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\Unit;
+use App\Support\Languages\LanguagePair;
+use App\Support\Languages\Languages;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,7 +24,7 @@ use Illuminate\Support\Carbon;
  * découpées en leçons et réparties sur ses jours de travail.
  */
 #[Fillable([
-    'level', 'status', 'start_level', 'target_level', 'goal', 'other_goals', 'profile', 'occupation', 'interests',
+    'level', 'language', 'status', 'start_level', 'target_level', 'goal', 'other_goals', 'profile', 'occupation', 'interests',
     'study_days', 'study_time', 'difficulties', 'content', 'is_active',
 ])]
 class Program extends Model
@@ -118,12 +120,28 @@ class Program extends Model
      */
     public function units(): array
     {
-        return Curriculum::units($this->level);
+        return Curriculum::units($this->level, $this->languageCode());
     }
 
     public function unit(int $number): Unit
     {
-        return Curriculum::unit($this->level, $number);
+        return Curriculum::unit($this->level, $number, $this->languageCode());
+    }
+
+    /**
+     * Langue apprise du programme (vide pour les programmes d'avant : anglais).
+     */
+    public function languageCode(): string
+    {
+        return $this->language ?: Languages::ENGLISH;
+    }
+
+    /**
+     * Paire de langues de ce programme : sa langue apprise, la langue de l'interface de l'élève.
+     */
+    public function languagePair(): LanguagePair
+    {
+        return new LanguagePair($this->languageCode(), Languages::localeOf($this->user));
     }
 
     public function progressPercent(): int

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Account\UpdateAccountRequest;
+use App\Http\Requests\Account\UpdateLanguagesRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,7 +25,23 @@ class AccountController extends Controller
         $user->save();
 
         return to_route('account.edit')->with('status', $user->email === null
-            ? 'Votre compte est enregistré, sans adresse e-mail.'
-            : 'Votre adresse e-mail est enregistrée.');
+            ? __('Votre compte est enregistré, sans adresse e-mail.')
+            : __('Votre adresse e-mail est enregistrée.'));
+    }
+
+    /**
+     * Langue du site et, avant l'évaluation, langue apprise.
+     */
+    public function languages(UpdateLanguagesRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $user->forceFill([
+            'locale' => $request->validated('locale'),
+            'target_language' => $request->target(),
+        ])->save();
+        $request->session()->put('locale', $user->locale);
+        app()->setLocale($user->locale);
+
+        return redirect()->to(route('account.edit').'#langues')->with('status', __('Vos langues sont enregistrées.'));
     }
 }

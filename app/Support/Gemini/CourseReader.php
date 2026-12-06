@@ -2,6 +2,8 @@
 
 namespace App\Support\Gemini;
 
+use App\Models\User;
+use App\Support\Languages\LanguagePair;
 use App\Support\Text\TextProviders;
 use App\Support\Text\TextRequest;
 use App\Support\Text\TextResult;
@@ -34,6 +36,24 @@ class CourseReader
     /** Partie d'un PDF : le passage décrit par l'élève n'a pas été trouvé dans le document. */
     public const NOT_FOUND = 'not_found';
 
+    /** Paire de langues de l'élève (langue apprise, langue de l'interface) ; null : anglais appris en français. */
+    private ?LanguagePair $pair = null;
+
+    /**
+     * Lecture pour cet élève : sa langue apprise est celle du cours attendu.
+     */
+    public function for(?User $user): static
+    {
+        $this->pair = LanguagePair::forUser($user);
+
+        return $this;
+    }
+
+    private function localized(TextRequest $request): TextRequest
+    {
+        return $this->pair === null ? $request : $request->forPair($this->pair);
+    }
+
     private const INSTRUCTIONS = 'You read the pages of an English-language COURSE brought by a French-speaking learner (photos of a '
         .'notebook or textbook, or a PDF). Decide a verdict and transcribe what is really written. '
         .'Verdict "lesson": the pages are readable material for learning English (grammar, vocabulary, reading text, dialogues, '
@@ -64,7 +84,7 @@ class CourseReader
                 : TextRequest::image($file['data'], $file['mime']);
         }
 
-        $result = TextProviders::generate(new TextRequest(
+        $result = TextProviders::generate($this->localized(new TextRequest(
             kind: 'course',
             instructions: self::INSTRUCTIONS,
             parts: $parts,
@@ -74,7 +94,7 @@ class CourseReader
             // Deux fournisseurs au plus : chacun a sa part du temps, la page reste sous la minute.
             timeout: 40,
             effort: 'low',
-        ), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalize($data)['status'] !== self::UNAVAILABLE);
+        )), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalize($data)['status'] !== self::UNAVAILABLE);
 
         return $result !== null ? self::normalize($result->json()) + ['provider' => $result->provider] : self::unavailable();
     }
@@ -88,7 +108,7 @@ class CourseReader
      */
     public function outline(string $pdf): array
     {
-        $result = TextProviders::generate(new TextRequest(
+        $result = TextProviders::generate($this->localized(new TextRequest(
             kind: 'course',
             instructions: self::INSTRUCTIONS.' This document is long: do NOT transcribe it. Give the verdict, the title, a short summary in '
                 .'French and, for EACH page, one short line (in the language of the page) saying what is on it (lesson title, grammar point, '
@@ -102,7 +122,7 @@ class CourseReader
             maxTokens: 4000,
             timeout: (int) config('platform.courses.read_timeout_seconds'),
             effort: 'low',
-        ), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalizeOutline($data)['status'] !== self::UNAVAILABLE);
+        )), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalizeOutline($data)['status'] !== self::UNAVAILABLE);
 
         return $result !== null ? self::normalizeOutline($result->json()) + ['provider' => $result->provider] : self::normalizeOutline([]);
     }
@@ -134,7 +154,7 @@ class CourseReader
 
         $parts[] = TextRequest::document($pdf, 'application/pdf', 'lecon.pdf');
 
-        $result = TextProviders::generate(new TextRequest(
+        $result = TextProviders::generate($this->localized(new TextRequest(
             kind: 'course',
             instructions: self::INSTRUCTIONS.' Only the part chosen by the learner is transcribed: never the rest of the document.',
             parts: $parts,
@@ -143,7 +163,7 @@ class CourseReader
             maxTokens: 8000,
             timeout: (int) config('platform.courses.read_timeout_seconds'),
             effort: 'low',
-        ), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalizePart($data, $from, $to)['status'] !== self::UNAVAILABLE);
+        )), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalizePart($data, $from, $to)['status'] !== self::UNAVAILABLE);
 
         return $result !== null ? self::normalizePart($result->json(), $from, $to) + ['provider' => $result->provider] : self::normalizePart([], $from, $to);
     }

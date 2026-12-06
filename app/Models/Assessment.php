@@ -101,7 +101,7 @@ class Assessment extends Model
      */
     private function recordEstimatedLevel(): void
     {
-        $estimate = app(AssessmentEstimator::class)->estimate((string) $this->transcript);
+        $estimate = app(AssessmentEstimator::class)->estimate((string) $this->transcript, $this->user);
 
         $this->recordResult(
             $estimate['level'] ?? Level::A1,

@@ -333,7 +333,7 @@ class AssessmentController extends Controller
             return [];
         }
 
-        return AssessmentMiniLesson::for($assessment->level, $lesson);
+        return AssessmentMiniLesson::for($assessment->level, $lesson, $assessment->user);
     }
 
     private function resultPage(Request $request, Assessment $assessment): View
@@ -343,10 +343,10 @@ class AssessmentController extends Controller
         // « Voici votre première leçon » (sans abonnement) : tableau de l'unité 1, leçon 1 du niveau de l'apprenant,
         // déjà préparé ou de secours ; s'il manque, préparé après la réponse pour les prochains (jamais pendant l'affichage).
         $lessonLevel = $user->level ?? $assessment->level;
-        $firstLesson = ! $hasSubscription && $lessonLevel !== null ? LessonBoards::firstLesson($lessonLevel) : null;
+        $firstLesson = ! $hasSubscription && $lessonLevel !== null ? LessonBoards::firstLesson($lessonLevel, $user) : null;
 
         if ($firstLesson !== null && $firstLesson['source'] === 'programme') {
-            LessonBoards::queueFirstLesson($lessonLevel);
+            LessonBoards::queueFirstLesson($lessonLevel, $user);
         }
 
         return view('assessment.result', [

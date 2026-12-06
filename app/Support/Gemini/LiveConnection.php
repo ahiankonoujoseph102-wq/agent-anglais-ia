@@ -6,6 +6,7 @@ use App\Models\Assessment;
 use App\Models\CourseSession;
 use App\Models\Lesson;
 use App\Models\LevelTest;
+use App\Support\Languages\LanguagePair;
 use App\Support\Live\LiveLog;
 use App\Support\Live\LivePage;
 use App\Support\Live\LiveProviders;
@@ -197,7 +198,8 @@ class LiveConnection
             'remaining_seconds' => $conversation->remainingSeconds(),
             'warning_seconds' => $warningSeconds,
             'heartbeat_seconds' => (int) config('platform.live.heartbeat_seconds'),
-            'cues' => $cues + ['pause_resume' => TeacherSetup::cue('pause_resume'), 'nudge' => TeacherSetup::cue('nudge')],
+            // Indications adaptées à la paire de langues de l'élève (rien ne change pour l'anglais appris en français).
+            'cues' => LanguagePair::forUser($conversation->user)->adaptAll($cues + ['pause_resume' => TeacherSetup::cue('pause_resume'), 'nudge' => TeacherSetup::cue('nudge')]),
             // Micro coupé pendant la voix du professeur, et encore ce délai après (anti-écho).
             'echo_guard_ms' => (int) config('platform.live.echo_guard_ms'),
             // Au-delà de cette durée de pause, la conversation se termine (le temps continue en pause).

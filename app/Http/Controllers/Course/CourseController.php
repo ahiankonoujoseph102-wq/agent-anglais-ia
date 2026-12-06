@@ -100,7 +100,7 @@ class CourseController extends Controller
         $pageCount = $pdf !== null ? PdfPages::count($files[0]['data']) : count($uploads);
         // Long PDF : seulement le sommaire à l'envoi ; la partie à travailler est lue avant la séance.
         $byParts = $pdf !== null && $pageCount > (int) config('platform.courses.part_max_pages');
-        $reading = $byParts ? $reader->outline($files[0]['data']) : $reader->read($files);
+        $reading = $byParts ? $reader->for($request->user())->outline($files[0]['data']) : $reader->for($request->user())->read($files);
 
         if ($reading['status'] === CourseReader::UNAVAILABLE) {
             // Notre panne, pas celle de l'apprenant : la tentative ne compte pas non plus dans la limite par heure.
@@ -162,7 +162,7 @@ class CourseController extends Controller
             }
 
             RateLimiter::hit($limiter, 3600);
-            $reading = $reader->readPart($pdf, $from, $to, $description, (array) ($course->content['outline'] ?? []));
+            $reading = $reader->for($request->user())->readPart($pdf, $from, $to, $description, (array) ($course->content['outline'] ?? []));
 
             if ($reading['status'] === CourseReader::UNAVAILABLE) {
                 RateLimiter::decrement($limiter, 3600);

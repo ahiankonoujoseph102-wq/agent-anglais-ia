@@ -8,6 +8,28 @@
         <form method="POST" action="{{ route('register') }}" class="card form-card register-form rise" style="--i: 1" novalidate>
             @csrf
 
+            {{-- Langue apprise (selon la langue de l'interface) : choisie d'après « ?apprendre= » ou le lien suivi. --}}
+            @php($targets = \App\Support\Languages\Languages::targets(app()->getLocale()))
+            @php($target = old('target_language', in_array(request('apprendre'), $targets, true) ? request('apprendre') : \App\Support\Languages\Languages::defaultTarget(app()->getLocale())))
+            @if (count($targets) > 1)
+                <fieldset class="field target-language">
+                    <legend>{{ __('Quelle langue voulez-vous apprendre ?') }}</legend>
+                    <div class="choice-row">
+                        @foreach ($targets as $code)
+                            <label class="choice-pill">
+                                <input type="radio" name="target_language" value="{{ $code }}" @checked($target === $code)>
+                                <span>{{ ucfirst(\App\Support\Languages\Languages::name($code)) }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('target_language')
+                        <p class="error">{{ $message }}</p>
+                    @enderror
+                </fieldset>
+            @else
+                <input type="hidden" name="target_language" value="{{ $target }}">
+            @endif
+
             <x-input name="name" label="Nom complet" autocomplete="name" required autofocus />
             {{-- Pays : tous les pays du monde (pays de paiement d'abord, puis pays francophones), ou « Autre pays ».
                  Replié sur le Togo (public d'abord togolais) pour que « Créer mon compte » reste visible sans défiler ;

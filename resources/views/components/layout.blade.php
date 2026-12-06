@@ -23,7 +23,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -146,6 +146,7 @@
                 </details>
             @else
                 <nav class="nav" aria-label="Navigation principale">
+                    <x-lang-switch compact />
                     <a href="{{ route('login') }}" @class([$tab('login')]) @if (request()->routeIs('login')) aria-current="page" @endif>Connexion</a>
                     <a class="nav-cta" href="{{ route('register') }}">Inscription</a>
                 </nav>
@@ -291,6 +292,7 @@
                     </ul>
                 @endguest
             </div>
+            <x-lang-switch class="footer-lang" />
             <div class="footer-bottom">
                 <p>&copy; {{ date('Y') }} {{ config('platform.name') }} — Apprenez l'anglais à l'oral, depuis votre téléphone.</p>
                 @if (config('platform.brand.developer'))

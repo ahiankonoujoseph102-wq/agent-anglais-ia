@@ -3,6 +3,8 @@
 namespace App\Support\Gemini;
 
 use App\Enums\Level;
+use App\Models\User;
+use App\Support\Languages\LanguagePair;
 
 /**
  * Niveau estimé à partir de la transcription, quand l'évaluation se termine
@@ -16,15 +18,16 @@ class AssessmentEstimator
     /**
      * @return array{level: Level, feedback: string}|null
      */
-    public function estimate(string $transcript): ?array
+    public function estimate(string $transcript, ?User $user = null): ?array
     {
+        $pair = LanguagePair::forUser($user);
         $answer = $this->client->write(
-            'You are an experienced examiner of spoken English (CEFR). You read the transcript of a short oral '
+            $pair->adapt('You are an experienced examiner of spoken English (CEFR). You read the transcript of a short oral '
             .'placement test between a teacher and a French-speaking learner. Judge ONLY the learner\'s lines: '
             .'comprehension, vocabulary, grammar, fluency. Answers in French or no answer mean a low level. '
             .'Reply with exactly two lines and nothing else:'."\n"
             .'LEVEL: <A1, A2, B1, B2, C1 or C2>'."\n"
-            .'FEEDBACK: <'.TeacherSetup::FEEDBACK_RULE.'>',
+            .'FEEDBACK: <'.TeacherSetup::FEEDBACK_RULE.'>'),
             "TRANSCRIPT\n".$transcript,
             300,
             'estimate',
@@ -38,7 +41,7 @@ class AssessmentEstimator
 
         return [
             'level' => Level::from(strtoupper($level[1])),
-            'feedback' => trim(mb_substr($feedback[1] ?? '', 0, 600)) ?: 'Niveau estimé à partir de votre conversation.',
+            'feedback' => trim(mb_substr($feedback[1] ?? '', 0, 600)) ?: __('Niveau estimé à partir de votre conversation.', [], $pair->support),
         ];
     }
 }

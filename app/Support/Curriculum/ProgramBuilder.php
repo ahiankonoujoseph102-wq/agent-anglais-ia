@@ -12,6 +12,7 @@ use App\Models\Program;
 use App\Models\ProgramLesson;
 use App\Models\User;
 use App\Support\Gemini\TextClient;
+use App\Support\Languages\Languages;
 use App\Support\LearnerName;
 use App\Support\Text\TextProviders;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +57,8 @@ class ProgramBuilder
 
             $program = $user->programs()->create([
                 'level' => $level,
+                // Langue apprise par l'élève au moment de la construction (anglais, allemand, français).
+                'language' => Languages::targetOf($user),
                 'start_level' => $level,
                 'target_level' => $level->next() ?? $level,
                 'status' => ProgramStatus::Active,
@@ -72,7 +75,7 @@ class ProgramBuilder
 
             $position = 0;
 
-            foreach (Curriculum::units($level) as $unit) {
+            foreach (Curriculum::units($level, Languages::targetOf($user)) as $unit) {
                 foreach (self::orderSituations($unit, $goal, $profileTags) as $lessonNumber => [$index, $highlighted]) {
                     $program->programLessons()->create([
                         'position' => ++$position,
@@ -150,7 +153,7 @@ class ProgramBuilder
             $byUnit = $program->programLessons()->orderBy('lesson_number')->get()->groupBy('unit_number');
 
             foreach ($byUnit as $unitNumber => $lessons) {
-                $unit = Curriculum::unit($program->level, (int) $unitNumber);
+                $unit = $program->unit((int) $unitNumber);
                 $fixed = $lessons->filter(fn (ProgramLesson $lesson) => $lesson->status !== ProgramLessonStatus::Pending
                     || $lesson->attempts > 0 || in_array($lesson->id, $started, true));
                 $free = $lessons->diff($fixed)->values();
@@ -239,10 +242,16 @@ class ProgramBuilder
         $units = array_map(fn (Unit $unit) => $unit->title, array_slice($program->units(), 0, 3));
         $difficulties = implode(', ', array_map(fn (Difficulty $d) => Str::lcfirst($d->label()), $program->difficultyCases()));
 
+        $pair = $program->languagePair();
         $written = $this->text->write(
-            'Tu es le professeur d\'anglais de '.config('platform.name').'. Tu écris en français simple et chaleureux, '
-            .'au vouvoiement, pour un adulte d\'Afrique francophone. 3 ou 4 phrases, sans titre, sans liste, sans emoji. '
-            .'N\'invente aucune information.',
+            $pair->isOriginal()
+                ? 'Tu es le professeur d\'anglais de '.config('platform.name').'. Tu écris en français simple et chaleureux, '
+                    .'au vouvoiement, pour un adulte d\'Afrique francophone. 3 ou 4 phrases, sans titre, sans liste, sans emoji. '
+                    .'N\'invente aucune information.'
+                // Autre paire de langues : la présentation est écrite dans la langue de l'élève (les données restent en français).
+                : 'You are the '.$pair->targetName().' teacher of '.config('platform.name').'. Write in simple, warm '.$pair->supportName()
+                    .' (polite form), for an adult learner. 3 or 4 sentences, no title, no list, no emoji. The data below is in French: '
+                    .'never copy French words, translate them. Never invent any information.',
             "Présente son programme personnel à l'apprenant.\n"
             .'Prénom : '.(LearnerName::first($user) ?? 'inconnu (ne cite aucun nom)')."\nNiveau : {$program->level->value} ({$program->level->label()})\n"
             .'Objectif : '.Str::lcfirst($program->goal->label())."\n"
@@ -261,17 +270,16 @@ class ProgramBuilder
 
         // Texte de secours : prénom seulement (jamais le nom de famille ni « Administrateur »), objectif cité tel qu'il a
         // été choisi (« des situations liées à le travail » était une faute).
-        return $written ?? sprintf(
-            'Bienvenue dans votre programme %s%s ! Vos %d unités sont prêtes, avec en priorité des situations choisies pour votre objectif (« %s ») et pour votre activité (%s). '
-            .'Nous travaillerons ensemble %s, en insistant sur ce que vous trouvez difficile : %s. Commencez par l\'unité « %s ».',
-            $program->level->value,
-            ($first = LearnerName::first($user)) !== null ? ', '.$first : '',
-            Curriculum::UNITS_PER_LEVEL,
-            $program->goal->label(),
-            $program->occupation,
-            $program->studyDaysPhrase(),
-            $difficulties,
-            $units[0] ?? '',
-        );
+        return $written ?? __('Bienvenue dans votre programme :level:name ! Vos :units unités sont prêtes, avec en priorité des situations choisies pour votre objectif (« :goal ») et pour votre activité (:occupation). '
+            .'Nous travaillerons ensemble :days, en insistant sur ce que vous trouvez difficile : :difficulties. Commencez par l\'unité « :first ».', [
+                'level' => $program->level->value,
+                'name' => ($first = LearnerName::first($user)) !== null ? ', '.$first : '',
+                'units' => Curriculum::UNITS_PER_LEVEL,
+                'goal' => $program->goal->label(),
+                'occupation' => $program->occupation,
+                'days' => $program->studyDaysPhrase(),
+                'difficulties' => $difficulties,
+                'first' => $units[0] ?? '',
+            ], $pair->support);
     }
 }

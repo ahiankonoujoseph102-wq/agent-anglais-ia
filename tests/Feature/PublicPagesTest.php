@@ -42,7 +42,12 @@ class PublicPagesTest extends TestCase
             $this->assertStringNotContainsString('class="tabbar', $html, $path);
             $this->assertStringNotContainsString('has-tabbar', $html, $path);
             preg_match('/<header class="site-header">(.*?)<\/header>/s', $html, $header);
-            $this->assertSame([route('home'), route('login'), route('register')], self::links($header[1]), $path);
+            // Plus le choix de la langue du site (Français, English, Deutsch : même page, « ?lang= »).
+            $links = array_values(array_filter(self::links($header[1]), fn (string $link) => ! str_contains($link, 'lang=')));
+            $this->assertSame([route('home'), route('login'), route('register')], $links, $path);
+            if ($path !== '/adresse-inconnue') {
+                $this->assertStringContainsString('class="lang-switch', $header[1], $path);
+            }
         }
     }
 

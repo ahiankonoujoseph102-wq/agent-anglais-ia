@@ -2207,3 +2207,20 @@ body.page-public main::after { width: min(240px, 66vw); height: 300px; top: 260p
 .practice-done h2 { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .practice-bar > span { transition: none; } }
 .practice-link { margin-top: var(--space-2); }
+
+/* Langues : choix de la langue apprise (inscription, compte) et sélecteur de la langue de l'interface. */
+.target-language { border: 0; padding: 0; margin: 0 0 var(--space-3); }
+.target-language legend { font-weight: 600; margin-bottom: var(--space-2); color: var(--c-primary); }
+.choice-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choice-pill { position: relative; display: inline-flex; }
+.choice-pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice-pill span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 2px solid var(--c-border); border-radius: 999px; background: var(--c-surface); font-weight: 600; color: var(--c-primary); }
+.choice-pill input:checked + span { border-color: var(--c-accent); background: var(--c-accent-soft); }
+.choice-pill input:focus-visible + span { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.lang-switch { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; }
+.lang-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-1); }
+.lang-current { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+.lang-switch-compact { gap: 0; font-size: var(--fs-sm); }
+.lang-switch-compact a { padding: 0 6px; color: var(--c-primary); }
+.footer-lang { margin: var(--space-4) 0 0; color: #fff; }
+.footer-lang a { color: #fff; }

@@ -28,7 +28,7 @@ use Illuminate\Support\Carbon;
  * volontairement pas « fillable » : ils ne doivent jamais pouvoir être
  * fixés depuis un formulaire.
  */
-#[Fillable(['name', 'phone', 'country', 'email', 'password'])]
+#[Fillable(['name', 'phone', 'country', 'locale', 'target_language', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

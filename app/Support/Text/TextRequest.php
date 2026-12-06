@@ -2,6 +2,8 @@
 
 namespace App\Support\Text;
 
+use App\Support\Languages\LanguagePair;
+
 /**
  * Une demande au modèle texte (rédaction, lecture d'une image ou d'un PDF, réponse JSON imposée), décrite
  * une seule fois pour tous les fournisseurs : chacun la traduit dans son API avec EXACTEMENT les mêmes
@@ -73,6 +75,23 @@ final class TextRequest
     public static function document(string $bytes, string $mime = 'application/pdf', string $filename = 'lecon.pdf'): array
     {
         return ['type' => 'document', 'data' => $bytes, 'mime' => $mime, 'filename' => $filename];
+    }
+
+    /**
+     * La même demande pour une autre paire de langues (consignes et schéma adaptés, rien d'autre).
+     */
+    public function forPair(LanguagePair $pair): self
+    {
+        return $pair->isOriginal() ? $this : new self(
+            $this->kind,
+            $pair->adapt($this->instructions),
+            $this->parts,
+            $this->schema === null ? null : $pair->adaptAll($this->schema),
+            $this->schemaName,
+            $this->maxTokens,
+            $this->timeout,
+            $this->effort,
+        );
     }
 
     public function label(): string

@@ -36,6 +36,8 @@ final readonly class Unit
         public array $spoken,
         public array $pitfalls,
         public array $situations,
+        // Langue apprise (anglais, allemand, français) : App\Support\Curriculum\Curriculum::languages().
+        public string $language = 'en',
     ) {}
 
     public function code(): string

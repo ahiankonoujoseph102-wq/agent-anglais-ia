@@ -3,6 +3,7 @@
 namespace App\Support\Gemini;
 
 use App\Models\CourseSession;
+use App\Support\Languages\LanguagePair;
 use App\Support\Live\Transcripts;
 use App\Support\Text\TextProviders;
 use App\Support\Text\TextRequest;
@@ -52,7 +53,7 @@ class CourseReviewWriter
             return null;
         }
 
-        $result = TextProviders::generate(new TextRequest(
+        $result = TextProviders::generate((new TextRequest(
             kind: 'review',
             instructions: str_replace(':teacher', $session->teacher()->name(), self::INSTRUCTIONS),
             parts: [
@@ -64,7 +65,8 @@ class CourseReviewWriter
             maxTokens: 4000,
             timeout: $timeout,
             effort: 'low',
-        ), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalize($data) !== null);
+            // Autre paire de langues : document rédigé dans la langue de l'élève, sur la langue qu'il apprend.
+        ))->forPair(LanguagePair::forUser($session->user)), accept: fn (TextResult $result) => ($data = $result->json()) !== null && self::normalize($data) !== null);
 
         if ($result === null) {
             return null;
