@@ -5,6 +5,7 @@ namespace App\Support\Reviews;
 use App\Enums\Role;
 use App\Models\LearnerMail;
 use App\Models\User;
+use App\Support\Languages\Languages;
 use App\Support\Reminders\LearnerPush;
 use App\Support\Teachers\Teachers;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,7 +51,7 @@ final class GoogleReviews
 
                 $result['queued']++;
 
-                if (LearnerPush::send($user, self::notification($user)) === 'sent') {
+                if (LearnerPush::send($user, Languages::withLocaleOf($user, fn () => self::notification($user))) === 'sent') {
                     $result['push_sent']++;
                 }
             }
@@ -63,8 +64,8 @@ final class GoogleReviews
     public static function notification(User $user): array
     {
         return [
-            'title' => 'Votre avis sur '.config('platform.name'),
-            'body' => 'Une minute pour laisser votre avis sur Google ? Il aide d\'autres personnes à oser apprendre l\'anglais. Merci ! '.Teachers::forUser($user)->name(),
+            'title' => __('Votre avis sur :platform', ['platform' => config('platform.name')]),
+            'body' => (Languages::isOriginal($user) ? __('Une minute pour laisser votre avis sur Google ? Il aide d\'autres personnes à oser apprendre l\'anglais. Merci !') : __('Une minute pour laisser votre avis sur Google ? Il aide d\'autres personnes à oser apprendre une langue. Merci !')).' '.Teachers::forUser($user)->name(),
             'url' => route('reviews.google', absolute: false),
             'tag' => 'avis-google',
         ];
@@ -79,16 +80,17 @@ final class GoogleReviews
     {
         $platform = (string) config('platform.name');
         $teacher = Teachers::forUser($user)->name();
+        $original = Languages::isOriginal($user);
 
         return [
-            'subject' => 'Une minute pour donner votre avis sur '.$platform.' ?',
-            'title' => 'Votre avis sur Google nous aide beaucoup',
+            'subject' => __('Une minute pour donner votre avis sur :platform ?', ['platform' => $platform]),
+            'title' => __('Votre avis sur Google nous aide beaucoup'),
             'lines' => [
-                "Merci d'avoir créé votre compte sur {$platform} et d'apprendre l'anglais avec {$teacher}.",
-                "Pourriez-vous laisser votre avis sur notre page Google ? Dites simplement, avec vos mots, ce que vous pensez de {$platform}, positif comme négatif.",
-                'Votre avis aide d\'autres personnes à nous trouver et à oser parler anglais. Cela prend une minute.',
+                $original ? __('Merci d\'avoir créé votre compte sur :platform et d\'apprendre l\'anglais avec :teacher.', ['platform' => $platform, 'teacher' => $teacher]) : __('Merci d\'avoir créé votre compte sur :platform et d\'apprendre avec :teacher.', ['platform' => $platform, 'teacher' => $teacher]),
+                __('Pourriez-vous laisser votre avis sur notre page Google ? Dites simplement, avec vos mots, ce que vous pensez de :platform, positif comme négatif.', ['platform' => $platform]),
+                $original ? __('Votre avis aide d\'autres personnes à nous trouver et à oser parler anglais. Cela prend une minute.') : __('Votre avis aide d\'autres personnes à nous trouver et à oser parler une nouvelle langue. Cela prend une minute.'),
             ],
-            'button' => 'Laisser mon avis sur Google',
+            'button' => __('Laisser mon avis sur Google'),
             'url' => self::url(),
             'review' => null,
             'links' => [],

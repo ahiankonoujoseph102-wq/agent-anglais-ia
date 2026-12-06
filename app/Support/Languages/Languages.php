@@ -3,6 +3,7 @@
 namespace App\Support\Languages;
 
 use App\Models\User;
+use Carbon\Carbon;
 
 /**
  * Langues de la plateforme (config/languages.php) : langue de l'interface (langue d'appui, dans laquelle le
@@ -73,6 +74,31 @@ class Languages
         $locale = $user?->getAttributes()['locale'] ?? null;
 
         return self::isLocale($locale) ? $locale : self::defaultLocale();
+    }
+
+    /**
+     * Exécute $callback dans la langue d'interface de l'élève (e-mails et notifications envoyés hors d'une page :
+     * relances, rappels, documents de révision), puis remet la langue d'avant.
+     *
+     * @template T
+     *
+     * @param  \Closure(): T  $callback
+     * @return T
+     */
+    public static function withLocaleOf(?User $user, \Closure $callback): mixed
+    {
+        $previous = app()->getLocale();
+        $previousCarbon = Carbon::getLocale();
+        $locale = self::localeOf($user);
+        app()->setLocale($locale);
+        Carbon::setLocale($locale);
+
+        try {
+            return $callback();
+        } finally {
+            app()->setLocale($previous);
+            Carbon::setLocale($previousCarbon);
+        }
     }
 
     /**

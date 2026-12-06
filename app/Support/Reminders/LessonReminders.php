@@ -19,6 +19,7 @@ use App\Support\Countries;
 use App\Support\DailyTime;
 use App\Support\Duration;
 use App\Support\Gemini\TeacherSetup;
+use App\Support\Languages\Languages;
 use App\Support\Live\WorkingTogether;
 use App\Support\MailQuota;
 use App\Support\PaymentCountry;
@@ -323,7 +324,7 @@ final class LessonReminders
         $names = array_values(array_map(fn ($operator) => $operator->name, $country->operators));
 
         return count($names) > 1
-            ? implode(', ', array_slice($names, 0, -1)).' ou '.end($names)
+            ? implode(', ', array_slice($names, 0, -1)).' '.__('ou').' '.end($names)
             : ($names[0] ?? null);
     }
 
@@ -461,7 +462,7 @@ final class LessonReminders
         $reminder = LearnerReminder::query()->where(['user_id' => $user->id, 'day' => $day, 'kind' => LearnerReminder::ENDED])->firstOrFail();
         $teacher = Teachers::forUser($user);
         $report = SubscriptionReport::for($subscription);
-        $message = self::endedMessage($subscription, $teacher);
+        $message = Languages::withLocaleOf($user, fn () => self::endedMessage($subscription, $teacher));
 
         $reminder->push_status = $this->push($user, $message + [
             'url' => parse_url(Plan::find((string) $subscription->plan) ? route('payment.create', $subscription->plan) : route('payment.plans'), PHP_URL_PATH) ?: '/abonnement',
@@ -476,7 +477,7 @@ final class LessonReminders
             $reminder->mail_status = 'quota';
         } else {
             try {
-                Mail::to($user->email)->send(new SubscriptionEndedMail($subscription, $teacher, $report));
+                Languages::withLocaleOf($user, fn () => Mail::to($user->email)->locale(Languages::localeOf($user))->send(new SubscriptionEndedMail($subscription, $teacher, SubscriptionReport::for($subscription))));
                 $reminder->mail_status = 'sent';
             } catch (Throwable $e) {
                 $reminder->mail_status = 'failed';
@@ -503,8 +504,8 @@ final class LessonReminders
     public static function endedMessage(Subscription $subscription, Teacher $teacher): array
     {
         return [
-            'title' => 'Votre formule '.$subscription->plan_name.' est terminée',
-            'body' => 'Votre bilan vous attend dans vos e-mails. Continuons ensemble pour garder vos progrès ! '.$teacher->name(),
+            'title' => __('Votre formule :plan est terminée', ['plan' => __((string) $subscription->plan_name)]),
+            'body' => __('Votre bilan vous attend dans vos e-mails. Continuons ensemble pour garder vos progrès !').' '.$teacher->name(),
         ];
     }
 
@@ -580,13 +581,18 @@ final class LessonReminders
         $reminder = LearnerReminder::query()->where(['user_id' => $user->id, 'day' => $day, 'kind' => $kind])->firstOrFail();
         $teacher = Teachers::forUser($user);
         $renew = $kind === LearnerReminder::RENEW;
-        $message = self::message($kind, $teacher, $renew ? '' : self::timeLabel($time));
+        // Textes dans la langue du site de l'élève (anglais ou allemand s'il l'a choisi).
+        $message = Languages::withLocaleOf($user, function () use ($kind, $teacher, $renew, $time, $user) {
+            $message = self::message($kind, $teacher, $renew ? '' : self::timeLabel($time), $user);
 
-        // Séance d'essai pas encore faite : la relance rappelle les minutes offertes et leur date limite.
-        if ($kind === LearnerReminder::MISSED && ($facts = self::trialFacts($user)) !== null) {
-            $message['title'] = 'Vos minutes de cours offertes vous attendent';
-            $message['body'] = "Il vous reste {$facts['left']} de cours offertes, à utiliser avant le {$facts['until']}. Touchez ici pour faire votre séance avec {$teacher->name()}.";
-        }
+            // Séance d'essai pas encore faite : la relance rappelle les minutes offertes et leur date limite.
+            if ($kind === LearnerReminder::MISSED && ($facts = self::trialFacts($user)) !== null) {
+                $message['title'] = __('Vos minutes de cours offertes vous attendent');
+                $message['body'] = __('Il vous reste :left de cours offertes, à utiliser avant le :until. Touchez ici pour faire votre séance avec :teacher.', ['left' => $facts['left'], 'until' => $facts['until'], 'teacher' => $teacher->name()]);
+            }
+
+            return $message;
+        });
 
         $reminder->push_status = $this->push($user, $message + ($renew
             ? ['url' => parse_url(self::renewUrl($user), PHP_URL_PATH) ?: '/abonnement', 'tag' => 'renouvellement']
@@ -595,7 +601,7 @@ final class LessonReminders
         if ($kind === LearnerReminder::NOW) {
             $reminder->mail_status = 'skipped';
         } else {
-            [$reminder->mail_status, $reminder->mail_error] = $this->mail($user, $kind, $teacher, $time);
+            [$reminder->mail_status, $reminder->mail_error] = Languages::withLocaleOf($user, fn () => $this->mail($user, $kind, $teacher, $time));
         }
 
         $reminder->save();
@@ -617,26 +623,27 @@ final class LessonReminders
      *
      * @return array{title: string, body: string}
      */
-    public static function message(string $kind, Teacher $teacher, string $time): array
+    public static function message(string $kind, Teacher $teacher, string $time, ?User $user = null): array
     {
+        $original = $user === null || Languages::isOriginal($user);
         $name = $teacher->name();
 
         return match ($kind) {
             LearnerReminder::SOON => [
-                'title' => "{$name} vous attend à {$time}",
-                'body' => 'Votre séance d\'anglais commence dans '.config('platform.reminders.soon_minutes').' minutes. Installez-vous dans un coin calme : à tout à l\'heure !',
+                'title' => __(':teacher vous attend à :time', ['teacher' => $name, 'time' => $time]),
+                'body' => __($original ? 'Votre séance d\'anglais commence dans :minutes minutes. Installez-vous dans un coin calme : à tout à l\'heure !' : 'Votre séance commence dans :minutes minutes. Installez-vous dans un coin calme : à tout à l\'heure !', ['minutes' => config('platform.reminders.soon_minutes')]),
             ],
             LearnerReminder::RENEW => [
-                'title' => 'Votre abonnement se termine demain',
-                'body' => "Renouvelez-le pour continuer vos progrès sans interruption. Je compte sur vous ! {$name}",
+                'title' => __('Votre abonnement se termine demain'),
+                'body' => __('Renouvelez-le pour continuer vos progrès sans interruption. Je compte sur vous !').' '.$name,
             ],
             LearnerReminder::NOW => [
-                'title' => 'C\'est l\'heure de votre séance !',
-                'body' => "{$name} vous attend maintenant. Touchez ici pour commencer.",
+                'title' => __('C\'est l\'heure de votre séance !'),
+                'body' => __(':teacher vous attend maintenant. Touchez ici pour commencer.', ['teacher' => $name]),
             ],
             default => [
-                'title' => 'Votre séance d\'aujourd\'hui vous attend',
-                'body' => "Nous ne nous sommes pas vus aujourd'hui. Il vous reste du temps : touchez ici pour faire votre séance avec {$name}.",
+                'title' => __('Votre séance d\'aujourd\'hui vous attend'),
+                'body' => __('Nous ne nous sommes pas vus aujourd\'hui. Il vous reste du temps : touchez ici pour faire votre séance avec :teacher.', ['teacher' => $name]),
             ],
         };
     }
@@ -667,7 +674,7 @@ final class LessonReminders
         }
 
         try {
-            Mail::to($user->email)->send(new LessonReminderMail($user, $teacher, $kind, $time === '' ? '' : self::timeLabel($time)));
+            Mail::to($user->email)->locale(Languages::localeOf($user))->send(new LessonReminderMail($user, $teacher, $kind, $time === '' ? '' : self::timeLabel($time)));
         } catch (Throwable $e) {
             return ['failed', mb_strimwidth(Redact::reason($e->getMessage()), 0, 200, '…')];
         }

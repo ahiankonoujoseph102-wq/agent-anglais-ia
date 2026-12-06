@@ -11,6 +11,7 @@ use App\Models\LearnerMail;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Support\Duration;
+use App\Support\Languages\Languages;
 use App\Support\LearnerName;
 use App\Support\MailQuota;
 use App\Support\Money;
@@ -405,7 +406,7 @@ final class FollowUps
     /** Envoie un e-mail ; renvoie son nouvel état, ou null pour le garder en attente (une autre relance trop récente). */
     private static function deliver(LearnerMail $mail, User $user): ?string
     {
-        $content = self::content($mail->campaign, $user);
+        $content = Languages::withLocaleOf($user, fn () => self::content($mail->campaign, $user));
 
         $targeted = match (true) {
             in_array($mail->campaign, LearnerMail::LAPSED, true) => self::lapsedSubscription($user) !== null,
@@ -479,39 +480,39 @@ final class FollowUps
         $assessmentMinutes = (int) config('platform.assessment.max_minutes');
         $platform = (string) config('platform.name');
         $cheapest = collect(Plan::all())->sortBy('price')->first();
-        $from = $cheapest ? 'Les formules commencent à '.Money::format($cheapest->price).' ('.$cheapest->name.'), payées depuis votre téléphone par Mobile Money ; rien n\'est prélevé automatiquement.' : '';
+        $from = $cheapest ? __('Les formules commencent à :price (:plan), payées depuis votre téléphone par Mobile Money ; rien n\'est prélevé automatiquement.', ['price' => Money::format($cheapest->price), 'plan' => __($cheapest->name)]) : '';
 
         $evaluation = [
-            'title' => 'Votre évaluation gratuite vous attend',
+            'title' => __('Votre évaluation gratuite vous attend'),
             'lines' => [
-                "Parlez {$assessmentMinutes} minutes à l'oral avec {$teachers} : vous connaîtrez votre niveau d'anglais, de A1 à C2, avec une mini-leçon sur vos propres erreurs.",
-                Trial::enabled() ? "Ensuite, nous vous offrons {$minutes} minutes de vrai cours pour tout découvrir : votre programme personnel, la leçon au tableau, la pratique à l'oral et l'aide à vos cours d'anglais de l'école (« Mes cours »)." : 'Ensuite, vous choisissez votre formule.',
-                'Il vous suffit d\'un téléphone, d\'un endroit calme et de quelques minutes.',
+                Languages::isOriginal($user) ? __('Parlez :minutes minutes à l\'oral avec :teachers : vous connaîtrez votre niveau d\'anglais, de A1 à C2, avec une mini-leçon sur vos propres erreurs.', ['minutes' => $assessmentMinutes, 'teachers' => $teachers]) : __('Parlez :minutes minutes à l\'oral avec :teachers : vous connaîtrez votre niveau, de A1 à C2, avec une mini-leçon sur vos propres erreurs.', ['minutes' => $assessmentMinutes, 'teachers' => $teachers]),
+                Trial::enabled() ? __(Languages::isOriginal($user) ? 'Ensuite, nous vous offrons :minutes minutes de vrai cours pour tout découvrir : votre programme personnel, la leçon au tableau, la pratique à l\'oral et l\'aide à vos cours d\'anglais de l\'école (« Mes cours »).' : 'Ensuite, nous vous offrons :minutes minutes de vrai cours pour tout découvrir : votre programme personnel, la leçon au tableau, la pratique à l\'oral et l\'aide à vos cours de langue de l\'école (« Mes cours »).', ['minutes' => $minutes]) : __('Ensuite, vous choisissez votre formule.'),
+                __('Il vous suffit d\'un téléphone, d\'un endroit calme et de quelques minutes.'),
             ],
-            'button' => 'Passer mon évaluation gratuite',
+            'button' => __('Passer mon évaluation gratuite'),
             'url' => route('assessment.show'),
         ];
 
         $trial = [
-            'title' => "Vos {$minutes} minutes de cours offertes vous attendent",
+            'title' => __('Vos :minutes minutes de cours offertes vous attendent', ['minutes' => $minutes]),
             'lines' => array_values(array_filter([
-                $user->level ? 'Votre niveau : '.$user->level->value.' ('.$user->level->label().').' : null,
-                "Découvrez un vrai cours avant de choisir : répondez à 4 petites questions, votre programme personnel est construit, puis {$teachers} vous enseigne la leçon du jour au tableau, vous fait pratiquer et vous fait parler.",
-                'Vous pouvez aussi faire expliquer une leçon ou un exercice de votre cours d\'anglais de l\'école, en photo ou en PDF (« Mes cours »).',
-                'C\'est gratuit, une seule fois par compte, à utiliser dans les '.Trial::validity().' après l\'avoir commencé.',
+                $user->level ? __('Votre niveau : :level (:label).', ['level' => $user->level->value, 'label' => $user->level->label()]) : null,
+                __('Découvrez un vrai cours avant de choisir : répondez à 4 petites questions, votre programme personnel est construit, puis :teachers vous enseigne la leçon du jour au tableau, vous fait pratiquer et vous fait parler.', ['teachers' => $teachers]),
+                __(Languages::isOriginal($user) ? 'Vous pouvez aussi faire expliquer une leçon ou un exercice de votre cours d\'anglais de l\'école, en photo ou en PDF (« Mes cours »).' : 'Vous pouvez aussi faire expliquer une leçon ou un exercice de votre cours de langue de l\'école, en photo ou en PDF (« Mes cours »).'),
+                __('C\'est gratuit, une seule fois par compte, à utiliser dans les :validity après l\'avoir commencé.', ['validity' => Trial::validity()]),
             ])),
-            'button' => 'Commencer mon essai gratuit',
+            'button' => __('Commencer mon essai gratuit'),
             'url' => route('dashboard'),
         ];
 
         $body = match ($campaign) {
             LearnerMail::OFFER => match ($stage) {
-                self::STAGE_NO_ASSESSMENT => ['subject' => "Nouveau sur {$platform} : évaluation gratuite, puis {$minutes} minutes de cours offertes"] + $evaluation,
-                self::STAGE_NO_TRIAL => ['subject' => "Nouveau sur {$platform} : {$minutes} minutes de cours offertes"] + $trial,
+                self::STAGE_NO_ASSESSMENT => ['subject' => __('Nouveau sur :platform : évaluation gratuite, puis :minutes minutes de cours offertes', ['platform' => $platform, 'minutes' => $minutes])] + $evaluation,
+                self::STAGE_NO_TRIAL => ['subject' => __('Nouveau sur :platform : :minutes minutes de cours offertes', ['platform' => $platform, 'minutes' => $minutes])] + $trial,
                 default => null,
             },
-            LearnerMail::NO_ASSESSMENT => $stage === self::STAGE_NO_ASSESSMENT ? ['subject' => 'Votre évaluation orale gratuite vous attend'] + $evaluation : null,
-            LearnerMail::NO_TRIAL => $stage === self::STAGE_NO_TRIAL ? ['subject' => "Vos {$minutes} minutes de cours offertes vous attendent"] + $trial : null,
+            LearnerMail::NO_ASSESSMENT => $stage === self::STAGE_NO_ASSESSMENT ? ['subject' => __('Votre évaluation orale gratuite vous attend')] + $evaluation : null,
+            LearnerMail::NO_TRIAL => $stage === self::STAGE_NO_TRIAL ? ['subject' => __('Vos :minutes minutes de cours offertes vous attendent', ['minutes' => $minutes])] + $trial : null,
             LearnerMail::TRIAL_ENDED => $stage === self::STAGE_TRIAL_ENDED ? self::trialEnded($user, $from) : null,
             LearnerMail::TRIAL_ENDED_2, LearnerMail::TRIAL_ENDED_3 => $stage === self::STAGE_TRIAL_ENDED ? self::afterTrial($campaign, $user, $from) : null,
             LearnerMail::LAPSED_1, LearnerMail::LAPSED_2, LearnerMail::LAPSED_3 => self::lapsed($campaign, $user),
@@ -523,7 +524,7 @@ final class FollowUps
         }
 
         if ($campaign === LearnerMail::OFFER) {
-            array_unshift($body['lines'], "{$platform} s'est beaucoup amélioré : vous pouvez maintenant choisir votre professeur, {$teachers}, et chaque séance suit une vraie méthode (leçon, pratique, conversation, bilan).");
+            array_unshift($body['lines'], __(':platform s\'est beaucoup amélioré : vous pouvez maintenant choisir votre professeur, :teachers, et chaque séance suit une vraie méthode (leçon, pratique, conversation, bilan).', ['platform' => $platform, 'teachers' => $teachers]));
         }
 
         return $body + ['review' => null, 'links' => []];
@@ -537,15 +538,15 @@ final class FollowUps
         $trial = Trial::latest($user);
         $report = SubscriptionReport::for($trial);
         $lines = $report->worked()
-            ? array_values(array_filter($report->lines(), fn (string $line) => ! str_starts_with($line, 'Dans votre programme')))
-            : ['Vous n\'avez pas eu le temps d\'utiliser votre séance d\'essai : votre niveau et votre programme vous attendent toujours.'];
-        $lines[] = 'Pour continuer chaque jour, choisissez une formule. '.$from;
+            ? array_values(array_filter($report->lines(), fn (string $line) => ! str_starts_with($line, __('Dans votre programme'))))
+            : [__('Vous n\'avez pas eu le temps d\'utiliser votre séance d\'essai : votre niveau et votre programme vous attendent toujours.')];
+        $lines[] = __('Pour continuer chaque jour, choisissez une formule.').' '.$from;
 
         return [
-            'subject' => 'Votre essai est terminé : on continue ensemble ?',
-            'title' => 'Votre séance d\'essai est terminée',
+            'subject' => __('Votre essai est terminé : on continue ensemble ?'),
+            'title' => __('Votre séance d\'essai est terminée'),
             'lines' => $lines,
-            'button' => 'Choisir ma formule',
+            'button' => __('Choisir ma formule'),
             'url' => route('payment.plans'),
             'review' => $report->reviewInvitation(),
         ];
@@ -559,19 +560,19 @@ final class FollowUps
     private static function afterTrial(string $campaign, User $user, string $from): array
     {
         $teacher = Teachers::forUser($user)->name();
-        $level = $user->level ? ' (niveau '.$user->level->value.', '.$user->level->label().')' : '';
+        $level = $user->level ? ' ('.__('niveau :level, :label', ['level' => $user->level->value, 'label' => $user->level->label()]).')' : '';
 
         if ($campaign === LearnerMail::TRIAL_ENDED_2) {
             return [
-                'subject' => "Votre anglais, la suite avec {$teacher} ?",
-                'title' => 'Pourquoi continuer maintenant',
+                'subject' => __(Languages::isOriginal($user) ? 'Votre anglais, la suite avec :teacher ?' : 'La suite avec :teacher ?', ['teacher' => $teacher]),
+                'title' => __('Pourquoi continuer maintenant'),
                 'lines' => [
-                    "Il y a quelques jours, vous avez découvert un vrai cours avec {$teacher}{$level}.",
+                    __('Il y a quelques jours, vous avez découvert un vrai cours avec :teacher:level.', ['teacher' => $teacher, 'level' => $level]),
                     self::goalLine($user),
                     self::regularityLine($teacher),
                     $from,
                 ],
-                'button' => 'Choisir ma formule',
+                'button' => __('Choisir ma formule'),
                 'url' => route('payment.plans'),
                 'review' => null,
                 'links' => self::promoLinks(),
@@ -579,15 +580,15 @@ final class FollowUps
         }
 
         return [
-            'subject' => "Un dernier message de {$teacher}",
-            'title' => 'Votre place vous attend toujours',
+            'subject' => __('Un dernier message de :teacher', ['teacher' => $teacher]),
+            'title' => __('Votre place vous attend toujours'),
             'lines' => [
-                'C\'est notre dernier message à ce sujet : nous ne voulons pas vous déranger.',
-                'Votre compte'.($user->level ? ', votre niveau ('.$user->level->value.')' : '').' et ce que vous avez commencé sont gardés : avec une formule, vous reprenez là où vous vous êtes arrêté.',
-                'Une question avant de choisir ? Écrivez-nous sur WhatsApp : nous vous répondons.',
+                __('C\'est notre dernier message à ce sujet : nous ne voulons pas vous déranger.'),
+                $user->level ? __('Votre compte, votre niveau (:level) et ce que vous avez commencé sont gardés : avec une formule, vous reprenez là où vous vous êtes arrêté.', ['level' => $user->level->value]) : __('Votre compte et ce que vous avez commencé sont gardés : avec une formule, vous reprenez là où vous vous êtes arrêté.'),
+                __('Une question avant de choisir ? Écrivez-nous sur WhatsApp : nous vous répondons.'),
                 $from,
             ],
-            'button' => 'Choisir ma formule',
+            'button' => __('Choisir ma formule'),
             'url' => route('payment.plans'),
             'review' => null,
             'links' => [],
@@ -612,27 +613,27 @@ final class FollowUps
         $plan = Plan::find((string) $subscription->plan);
         $methods = LessonReminders::paymentMethods($user);
         $pay = $plan !== null
-            ? 'Pour reprendre, renouvelez votre formule '.$plan->name.' ('.Money::format($plan->price).') depuis votre téléphone'.($methods ? ', par '.$methods : '').' ; rien n\'est prélevé automatiquement.'
-            : 'Pour reprendre, choisissez une formule depuis votre téléphone ; rien n\'est prélevé automatiquement.';
-        $button = $plan !== null ? 'Renouveler ma formule '.$plan->name : 'Choisir ma formule';
+            ? __('Pour reprendre, renouvelez votre formule :plan (:price) depuis votre téléphone:methods ; rien n\'est prélevé automatiquement.', ['plan' => __($plan->name), 'price' => Money::format($plan->price), 'methods' => $methods ? ', '.__('par :methods', ['methods' => $methods]) : ''])
+            : __('Pour reprendre, choisissez une formule depuis votre téléphone ; rien n\'est prélevé automatiquement.');
+        $button = $plan !== null ? __('Renouveler ma formule :plan', ['plan' => __($plan->name)]) : __('Choisir ma formule');
         $url = $plan !== null ? route('payment.create', $plan->key) : route('payment.plans');
-        $facts = array_values(array_filter($report->lines(), fn (string $line) => ! str_starts_with($line, 'À retenir')));
-        $errors = array_values(array_filter($report->lines(), fn (string $line) => str_starts_with($line, 'À retenir')));
+        $facts = array_values(array_filter($report->lines(), fn (string $line) => ! str_starts_with($line, __('À retenir'))));
+        $errors = array_values(array_filter($report->lines(), fn (string $line) => str_starts_with($line, __('À retenir'))));
 
         return match ($campaign) {
             LearnerMail::LAPSED_1 => [
-                'subject' => 'On reprend vos séances ?',
-                'title' => "Vos séances avec {$teacher} vous attendent",
+                'subject' => __('On reprend vos séances ?'),
+                'title' => __('Vos séances avec :teacher vous attendent', ['teacher' => $teacher]),
                 'lines' => array_merge(
-                    ['Votre formule '.$subscription->plan_name.' s\'est terminée il y a quelques jours.'],
+                    [__('Votre formule :plan s\'est terminée il y a quelques jours.', ['plan' => __((string) $subscription->plan_name)])],
                     array_slice($facts, 0, 2),
                     [$report->encouragement(), $pay],
                 ),
                 'button' => $button, 'url' => $url, 'review' => null, 'links' => [],
             ],
             LearnerMail::LAPSED_2 => [
-                'subject' => 'Ne laissez pas vos progrès s\'arrêter',
-                'title' => 'Votre anglais, où en êtes-vous ?',
+                'subject' => __('Ne laissez pas vos progrès s\'arrêter'),
+                'title' => __(Languages::isOriginal($user) ? 'Votre anglais, où en êtes-vous ?' : 'Où en êtes-vous ?'),
                 'lines' => array_merge(
                     [self::goalLine($user), self::regularityLine($teacher)],
                     array_slice($errors, 0, 1),
@@ -641,12 +642,12 @@ final class FollowUps
                 'button' => $button, 'url' => $url, 'review' => null, 'links' => self::promoLinks(),
             ],
             default => [
-                'subject' => "Un dernier message de {$teacher}",
-                'title' => 'Vous êtes toujours le bienvenu',
+                'subject' => __('Un dernier message de :teacher', ['teacher' => $teacher]),
+                'title' => __('Vous êtes toujours le bienvenu'),
                 'lines' => [
-                    'C\'est notre dernier message à ce sujet : nous ne voulons pas vous déranger.',
-                    'Votre niveau, votre programme et vos erreurs à revoir sont gardés : vous reprenez là où vous vous êtes arrêté.',
-                    'Une question, ou un souci avec le paiement ? Écrivez-nous sur WhatsApp : nous vous répondons.',
+                    __('C\'est notre dernier message à ce sujet : nous ne voulons pas vous déranger.'),
+                    __('Votre niveau, votre programme et vos erreurs à revoir sont gardés : vous reprenez là où vous vous êtes arrêté.'),
+                    __('Une question, ou un souci avec le paiement ? Écrivez-nous sur WhatsApp : nous vous répondons.'),
                     $pay,
                 ],
                 'button' => $button, 'url' => $url, 'review' => null, 'links' => [],
@@ -660,13 +661,13 @@ final class FollowUps
         $goal = $user->activeProgram()->first()?->goal;
 
         return $goal instanceof Goal
-            ? 'Vous nous avez dit vouloir : « '.$goal->label().' ». Votre programme personnel est construit pour cela, leçon après leçon.'
-            : 'L\'anglais ouvre des portes : un meilleur travail, des études ou un stage, des clients et des visiteurs anglophones, et surtout la confiance de parler sans gêne.';
+            ? __('Vous nous avez dit vouloir : « :goal ». Votre programme personnel est construit pour cela, leçon après leçon.', ['goal' => $goal->label()])
+            : (Languages::isOriginal($user) ? __('L\'anglais ouvre des portes : un meilleur travail, des études ou un stage, des clients et des visiteurs anglophones, et surtout la confiance de parler sans gêne.') : __('Une nouvelle langue ouvre des portes : un meilleur travail, des études ou un stage, des clients et des visiteurs étrangers, et surtout la confiance de parler sans gêne.'));
     }
 
     private static function regularityLine(string $teacher): string
     {
-        return "Ce qui fait vraiment progresser, c'est la régularité : quelques minutes par jour à l'oral, depuis votre téléphone, à l'heure qui vous arrange. {$teacher} vous corrige avec patience, sans gêne ni jugement.";
+        return __('Ce qui fait vraiment progresser, c\'est la régularité : quelques minutes par jour à l\'oral, depuis votre téléphone, à l\'heure qui vous arrange. :teacher vous corrige avec patience, sans gêne ni jugement.', ['teacher' => $teacher]);
     }
 
     /**
@@ -682,15 +683,15 @@ final class FollowUps
         $video = $key ? app(SiteVideos::class)->find((string) $key) : null;
 
         if ($video !== null) {
-            $links[] = ['label' => 'Regarder la vidéo « '.$video->title.' »', 'url' => route('how').'#'.$video->key];
+            $links[] = ['label' => __('Regarder la vidéo « :title »', ['title' => $video->title]), 'url' => route('how').'#'.$video->key];
         }
 
         if (filled(config('platform.contact.tiktok'))) {
-            $links[] = ['label' => 'Nos leçons en vidéo sur TikTok', 'url' => (string) config('platform.contact.tiktok')];
+            $links[] = ['label' => __('Nos leçons en vidéo sur TikTok'), 'url' => (string) config('platform.contact.tiktok')];
         }
 
         if (filled(config('platform.contact.whatsapp_channel'))) {
-            $links[] = ['label' => 'La chaîne WhatsApp de '.config('platform.name'), 'url' => (string) config('platform.contact.whatsapp_channel')];
+            $links[] = ['label' => __('La chaîne WhatsApp de :platform', ['platform' => config('platform.name')]), 'url' => (string) config('platform.contact.whatsapp_channel')];
         }
 
         return $links;

@@ -95,7 +95,7 @@ class FollowUpSeriesTest extends TestCase
         $this->travel(11)->days();
         FollowUps::run();
         Mail::assertSent(FollowUpMail::class, fn (FollowUpMail $mail) => str_starts_with($mail->body['subject'], 'Un dernier message de')
-            && str_contains($mail->render(), 'dernier message'));
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'dernier message'));
 
         $this->travel(20)->days();
         FollowUps::run();
@@ -127,7 +127,7 @@ class FollowUpSeriesTest extends TestCase
         // Au plus deux par jour d'envoi.
         Mail::assertSentCount(2);
         Mail::assertSent(FollowUpMail::class, fn (FollowUpMail $mail) => str_starts_with($mail->body['subject'], 'Votre anglais, la suite avec')
-            && str_contains($mail->render(), 'Pourquoi continuer maintenant'));
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'Pourquoi continuer maintenant'));
 
         // Le lendemain : jamais chaque jour.
         $this->travel(1)->days();
@@ -164,8 +164,8 @@ class FollowUpSeriesTest extends TestCase
         Mail::fake();
         $this->assertSame(1, MailDigest::send());
         Mail::assertSent(PaymentAlertMail::class, fn (PaymentAlertMail $mail) => $mail->hasTo('fondateur@example.test')
-            && str_contains($mail->render(), 'Ama Kodjo')
-            && str_contains($mail->render(), 'On reprend vos séances'));
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'Ama Kodjo')
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'On reprend vos séances'));
         $this->assertSame('mail_digest', AdminAlert::query()->sole()->kind);
 
         // Déjà résumé : rien de plus.

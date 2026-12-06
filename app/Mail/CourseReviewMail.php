@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\CourseReview;
 use App\Support\CourseReviews;
+use App\Support\Languages\Languages;
 use App\Support\PrivateStorage;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -16,11 +17,15 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class CourseReviewMail extends Mailable
 {
-    public function __construct(public CourseReview $review) {}
+    public function __construct(public CourseReview $review)
+    {
+        // Langue du site de l'élève (anglais ou allemand s'il l'a choisi), aussi pour l'objet.
+        $this->locale(Languages::localeOf($review->user));
+    }
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Votre document de révision : '.($this->review->lesson?->title ?? $this->review->content['title'] ?? config('platform.name')));
+        return new Envelope(subject: __('Votre document de révision').' : '.($this->review->lesson?->title ?? $this->review->content['title'] ?? config('platform.name')));
     }
 
     public function content(): Content

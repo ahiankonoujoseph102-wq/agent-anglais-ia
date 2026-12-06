@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Subscription;
+use App\Support\Languages\Languages;
 use App\Support\Plan;
 use App\Support\Reminders\LessonReminders;
 use App\Support\Reminders\SubscriptionReport;
@@ -17,11 +18,15 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class SubscriptionEndedMail extends Mailable
 {
-    public function __construct(public Subscription $subscription, public Teacher $teacher, public SubscriptionReport $report) {}
+    public function __construct(public Subscription $subscription, public Teacher $teacher, public SubscriptionReport $report)
+    {
+        // Langue du site de l'élève (anglais ou allemand s'il l'a choisi), aussi pour l'objet.
+        $this->locale(Languages::localeOf($subscription->user));
+    }
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Votre formule '.$this->subscription->plan_name.' est terminée : votre bilan');
+        return new Envelope(subject: __('Votre formule :plan est terminée : votre bilan', ['plan' => __((string) $this->subscription->plan_name)]));
     }
 
     public function content(): Content

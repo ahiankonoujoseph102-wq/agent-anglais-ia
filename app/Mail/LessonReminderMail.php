@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\LearnerReminder;
 use App\Models\User;
+use App\Support\Languages\Languages;
 use App\Support\LearnerName;
 use App\Support\Reminders\LessonReminders;
 use App\Support\Teachers\Teacher;
@@ -17,13 +18,17 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class LessonReminderMail extends Mailable
 {
-    public function __construct(public User $user, public Teacher $teacher, public string $kind, public string $time) {}
+    public function __construct(public User $user, public Teacher $teacher, public string $kind, public string $time)
+    {
+        // Langue du site de l'élève (anglais ou allemand s'il l'a choisi), aussi pour l'objet.
+        $this->locale(Languages::localeOf($user));
+    }
 
     public function envelope(): Envelope
     {
         $trial = $this->kind === LearnerReminder::MISSED && LessonReminders::trialFacts($this->user) !== null;
 
-        return new Envelope(subject: $trial ? 'Vos minutes de cours offertes vous attendent' : LessonReminders::message($this->kind, $this->teacher, $this->time)['title']);
+        return new Envelope(subject: $trial ? __('Vos minutes de cours offertes vous attendent') : LessonReminders::message($this->kind, $this->teacher, $this->time, $this->user)['title']);
     }
 
     public function content(): Content
@@ -33,6 +38,7 @@ class LessonReminderMail extends Mailable
 
         return new Content(view: 'emails.lesson-reminder', with: [
             'firstName' => LearnerName::first($this->user),
+            'original' => Languages::isOriginal($this->user),
             'teacherName' => $this->teacher->name(),
             'missed' => $this->kind === LearnerReminder::MISSED,
             'renew' => $renew,

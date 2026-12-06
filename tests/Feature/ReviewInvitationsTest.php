@@ -61,7 +61,7 @@ class ReviewInvitationsTest extends TestCase
 
         Mail::assertSent(FollowUpMail::class, 1);
         Mail::assertSent(FollowUpMail::class, function (FollowUpMail $mail) use ($kofi) {
-            $html = $mail->render();
+            $html = html_entity_decode($mail->render(), ENT_QUOTES);
 
             return $mail->hasTo($kofi->email)
                 && $mail->body['subject'] === 'Votre avis compte : comment se passe '.config('platform.name').' pour vous ?'
@@ -102,7 +102,7 @@ class ReviewInvitationsTest extends TestCase
 
         Mail::assertSent(FollowUpMail::class, 1);
         Mail::assertSent(FollowUpMail::class, fn (FollowUpMail $mail) => $mail->hasTo('ama@example.test')
-            && str_contains($mail->render(), 'Vous avez fait votre première séance avec'));
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'Vous avez fait votre première séance avec'));
     }
 
     public function test_a_review_left_in_between_cancels_the_pending_invitation(): void

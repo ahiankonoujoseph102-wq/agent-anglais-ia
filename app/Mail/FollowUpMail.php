@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\User;
+use App\Support\Languages\Languages;
 use App\Support\LearnerName;
 use App\Support\Teachers\Teachers;
 use Illuminate\Mail\Mailable;
@@ -18,7 +19,11 @@ use Illuminate\Mail\Mailables\Headers;
  */
 class FollowUpMail extends Mailable
 {
-    public function __construct(public User $user, public array $body, public string $stopUrl) {}
+    public function __construct(public User $user, public array $body, public string $stopUrl)
+    {
+        // Langue du site de l'élève (anglais ou allemand s'il l'a choisi), aussi pour l'objet.
+        $this->locale(Languages::localeOf($user));
+    }
 
     public function envelope(): Envelope
     {

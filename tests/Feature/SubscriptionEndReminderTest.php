@@ -106,7 +106,7 @@ class SubscriptionEndReminderTest extends TestCase
         Mail::assertSent(LessonReminderMail::class, fn ($mail) => $mail->kind === LearnerReminder::RENEW && $mail->hasTo($user->email));
         $this->assertSame(1, LearnerReminder::query()->where(['user_id' => $user->id, 'kind' => 'renew'])->count());
 
-        $html = (new LessonReminderMail($user, Teachers::forUser($user), LearnerReminder::RENEW, ''))->render();
+        $html = html_entity_decode((new LessonReminderMail($user, Teachers::forUser($user), LearnerReminder::RENEW, ''))->render(), ENT_QUOTES);
         $this->assertStringContainsString('se termine demain', $html);
         $this->assertStringContainsString('Renouvelez-le pour continuer vos progrès sans interruption', $html);
         $this->assertStringContainsString('Mixx by Yas ou Flooz', $html);

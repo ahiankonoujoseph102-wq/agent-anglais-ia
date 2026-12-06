@@ -102,36 +102,38 @@ final class ReviewInvitations
         $minutes = intdiv(TimeBonuses::seconds(), 60);
         $held = $user->lessons()->where('used_seconds', '>=', WorkingTogether::heldSeconds())->count();
         $done = match (true) {
-            $held > 1 => "Vous avez déjà fait {$held} séances avec {$teacher}.",
-            $held === 1 => "Vous avez fait votre première séance avec {$teacher}.",
-            default => "Vous avez passé votre évaluation orale gratuite avec {$teacher}.",
+            $held > 1 => __('Vous avez déjà fait :count séances avec :teacher.', ['count' => $held, 'teacher' => $teacher]),
+            $held === 1 => __('Vous avez fait votre première séance avec :teacher.', ['teacher' => $teacher]),
+            default => __('Vous avez passé votre évaluation orale gratuite avec :teacher.', ['teacher' => $teacher]),
         };
-        $gift = $minutes > 0 ? "Pour vous remercier, vous recevez {$minutes} minutes de cours offertes, quelle que soit votre note".($user->activeSubscription === null ? ', ajoutées à votre première séance avec une formule.' : '.') : null;
+        $gift = $minutes > 0 ? ($user->activeSubscription === null
+            ? __('Pour vous remercier, vous recevez :minutes minutes de cours offertes, quelle que soit votre note, ajoutées à votre première séance avec une formule.', ['minutes' => $minutes])
+            : __('Pour vous remercier, vous recevez :minutes minutes de cours offertes, quelle que soit votre note.', ['minutes' => $minutes])) : null;
         $stars = array_map(fn (int $note) => route('reviews.edit', ['note' => $note]), range(1, 5));
 
         $body = $campaign === LearnerMail::REVIEW_2
             ? [
-                'subject' => 'Petit rappel : votre avis sur '.$platform,
-                'title' => 'Avez-vous deux minutes pour donner votre avis ?',
+                'subject' => __('Petit rappel : votre avis sur :platform', ['platform' => $platform]),
+                'title' => __('Avez-vous deux minutes pour donner votre avis ?'),
                 'lines' => array_values(array_filter([
                     $done,
-                    'Votre avis, positif comme négatif, est publié tel que vous l\'écrivez : il aide d\'autres personnes à oser commencer, et il nous aide à nous améliorer.',
+                    __('Votre avis, positif comme négatif, est publié tel que vous l\'écrivez : il aide d\'autres personnes à oser commencer, et il nous aide à nous améliorer.'),
                     $gift,
                 ])),
             ]
             : [
-                'subject' => 'Votre avis compte : comment se passe '.$platform.' pour vous ?',
-                'title' => 'Votre avis compte',
+                'subject' => __('Votre avis compte : comment se passe :platform pour vous ?', ['platform' => $platform]),
+                'title' => __('Votre avis compte'),
                 'lines' => array_values(array_filter([
                     $done,
-                    'Dites-nous ce que vous en pensez, en toute honnêteté : ce qui vous aide, et ce qui pourrait être mieux. Votre avis, positif comme négatif, aide d\'autres personnes à oser commencer.',
-                    'Cela prend deux minutes : une note de 1 à 5 étoiles et quelques mots.',
+                    __('Dites-nous ce que vous en pensez, en toute honnêteté : ce qui vous aide, et ce qui pourrait être mieux. Votre avis, positif comme négatif, aide d\'autres personnes à oser commencer.'),
+                    __('Cela prend deux minutes : une note de 1 à 5 étoiles et quelques mots.'),
                     $gift,
                 ])),
             ];
 
         return $body + [
-            'button' => 'Donner mon avis',
+            'button' => __('Donner mon avis'),
             'url' => route('reviews.edit'),
             'review' => null,
             'links' => [],

@@ -66,7 +66,7 @@ class GoogleReviewTest extends TestCase
         FollowUps::sendPending();
 
         Mail::assertSent(FollowUpMail::class, function (FollowUpMail $mail) use ($learner) {
-            $html = $mail->render();
+            $html = html_entity_decode($mail->render(), ENT_QUOTES);
 
             return $mail->hasTo($learner->email)
                 && str_contains($html, 'https://g.page/r/CfH06o_5Vb82EAI/review')

@@ -172,8 +172,8 @@ class LearnerFollowUpTest extends TestCase
         $this->assertEqualsCanonicalizing([$granted->id, $trial->id], LearnerReminder::query()->pluck('user_id')->all());
         Mail::assertSent(LessonReminderMail::class, fn ($mail) => $mail->hasTo('c@example.test'));
         Mail::assertSent(LessonReminderMail::class, fn ($mail) => $mail->hasTo('d@example.test')
-            && str_contains($mail->render(), 'C\'est votre séance d\'essai gratuite : il vous reste 15 minutes de cours offertes')
-            && str_contains($mail->render(), 'vous avez commencé votre séance d\'essai gratuite'));
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'C\'est votre séance d\'essai gratuite : il vous reste 15 minutes de cours offertes')
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'vous avez commencé votre séance d\'essai gratuite'));
         $this->assertFalse(LessonReminders::follows($granted->fresh()));
         $this->assertTrue(LessonReminders::remindable($granted->fresh()));
         $this->assertTrue(LessonReminders::remindable($trial->fresh()));
@@ -183,7 +183,7 @@ class LearnerFollowUpTest extends TestCase
         $this->remind();
         Mail::assertSent(LessonReminderMail::class, fn ($mail) => $mail->hasTo('d@example.test')
             && $mail->envelope()->subject === 'Vos minutes de cours offertes vous attendent'
-            && str_contains($mail->render(), 'Il vous reste 15 minutes de cours offertes, à utiliser avant le'));
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'Il vous reste 15 minutes de cours offertes, à utiliser avant le'));
 
         // Jamais de remarque « séance manquée » pendant un essai.
         $this->assertSame('', LessonReminders::sessionNote($trial->fresh()));

@@ -62,7 +62,7 @@ class CourseReviewMailTest extends TestCase
 
         Mail::assertSent(CourseReviewMail::class, function (CourseReviewMail $mail) use ($user, $review) {
             $attachment = $mail->attachments()[0];
-            $html = $mail->render();
+            $html = html_entity_decode($mail->render(), ENT_QUOTES);
 
             return $mail->hasTo($user->email)
                 && $mail->envelope()->subject === 'Votre document de révision : Le présent simple'

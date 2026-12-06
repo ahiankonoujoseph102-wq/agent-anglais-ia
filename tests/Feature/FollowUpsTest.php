@@ -68,7 +68,7 @@ class FollowUpsTest extends TestCase
         $result = FollowUps::run();
         $this->assertSame(1, $result['sent']);
         Mail::assertSent(FollowUpMail::class, function (FollowUpMail $mail) use ($user) {
-            $html = $mail->render();
+            $html = html_entity_decode($mail->render(), ENT_QUOTES);
 
             return $mail->hasTo($user->email)
                 && $mail->body['subject'] === 'Votre évaluation orale gratuite vous attend'
@@ -87,7 +87,7 @@ class FollowUpsTest extends TestCase
         $user = $this->assessed();
         FollowUps::run();
         Mail::assertSent(FollowUpMail::class, fn (FollowUpMail $mail) => $mail->body['subject'] === 'Vos 15 minutes de cours offertes vous attendent'
-            && str_contains($mail->render(), 'Commencer mon essai gratuit'));
+            && str_contains(html_entity_decode($mail->render(), ENT_QUOTES), 'Commencer mon essai gratuit'));
 
         Trial::claim($user);
         $user->subscriptions()->update(['status' => SubscriptionStatus::Expired->value, 'ends_at' => now()->subHours(3)]);
