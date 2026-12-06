@@ -29,6 +29,6 @@ class CourseFiles
      */
     public static function offer(): string
     {
-        return 'Ajoutez jusqu\'à '.self::photos().' photos de votre cahier ou de votre livre, ou votre cours en PDF (jusqu\'à '.self::pdfPages().' pages)';
+        return __('Ajoutez jusqu\'à :photos photos de votre cahier ou de votre livre, ou votre cours en PDF (jusqu\'à :pages pages)', ['photos' => self::photos(), 'pages' => self::pdfPages()]);
     }
 }

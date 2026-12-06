@@ -16,6 +16,7 @@
  * fois et, si elle n'est pas là au toucher, le message commence au paragraphe suivant. Un morceau indisponible est
  * sauté (il reste écrit dans les sous-titres) ; le message d'erreur n'apparaît que si rien n'a pu être joué.
  */
+import { t as tr } from './i18n.js';
 const root = document.getElementById('welcome');
 
 /** Morceaux préchargés avant le toucher : le professeur choisi, puis l'autre (les suivants pendant la lecture). */
@@ -395,7 +396,7 @@ async function run() {
         ui.play.disabled = true;
         ui.start.hidden = true;
         ui.controls.hidden = false;
-        ui.status.textContent = 'Un instant…';
+        ui.status.textContent = tr('Un instant…');
         ui.status.hidden = false;
 
         try {
@@ -724,8 +725,8 @@ async function run() {
 
                 if (ui.switchNote) {
                     ui.switchNote.textContent = error.message === 'trop-vite'
-                        ? 'Vous avez changé de professeur plusieurs fois très vite. Patientez une minute, puis touchez de nouveau le professeur.'
-                        : 'Votre choix n\'a pas pu être enregistré. Vérifiez votre connexion, puis touchez de nouveau le professeur.';
+                        ? tr('Vous avez changé de professeur plusieurs fois très vite. Patientez une minute, puis touchez de nouveau le professeur.')
+                        : tr('Votre choix n\'a pas pu être enregistré. Vérifiez votre connexion, puis touchez de nouveau le professeur.');
                 }
             }
         });

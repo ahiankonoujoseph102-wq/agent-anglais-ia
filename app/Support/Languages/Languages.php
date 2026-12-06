@@ -105,6 +105,20 @@ class Languages
     }
 
     /**
+     * Nom de la langue apprise (par l'apprenant connecté, sinon celle par défaut de la langue du site), écrit dans la
+     * langue du site : « anglais », « French », « Deutsch ». Pour les textes des pages (« votre niveau d'anglais »).
+     */
+    public static function learning(?User $user = null): string
+    {
+        $user ??= auth()->user();
+        $target = $user instanceof User && self::localeOf($user) === app()->getLocale()
+            ? self::targetOf($user)
+            : self::defaultTarget(app()->getLocale());
+
+        return self::name($target);
+    }
+
+    /**
      * Nom d'une langue dans les consignes du professeur (en anglais).
      */
     public static function promptName(string $language): string

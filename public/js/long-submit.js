@@ -6,14 +6,15 @@
  * nouveau utilisable, événement « long-submit:failed » sur le formulaire. Sans JavaScript, l'envoi reste ordinaire.
  * Testé par tests/js/long-submit.test.mjs.
  */
+import { t as tr } from './i18n.js';
 
 export const MESSAGES = {
-    tooLarge: 'Votre fichier est trop lourd pour être envoyé : envoyez seulement les pages utiles.',
-    timeout: 'La lecture prend plus de temps que prévu. Rien n\'a été compté : réessayez dans un instant, ou envoyez seulement les pages utiles.',
-    network: 'La connexion a été coupée pendant l\'envoi. Vérifiez votre connexion internet, puis réessayez.',
-    server: 'La lecture est momentanément indisponible. Rien n\'a été compté : réessayez dans quelques minutes.',
-    expired: 'La page a expiré. Rechargez-la, puis réessayez.',
-    tooMany: 'Vous avez envoyé beaucoup de demandes. Patientez une minute, puis réessayez.',
+    tooLarge: tr('Votre fichier est trop lourd pour être envoyé : envoyez seulement les pages utiles.'),
+    timeout: tr('La lecture prend plus de temps que prévu. Rien n\'a été compté : réessayez dans un instant, ou envoyez seulement les pages utiles.'),
+    network: tr('La connexion a été coupée pendant l\'envoi. Vérifiez votre connexion internet, puis réessayez.'),
+    server: tr('La lecture est momentanément indisponible. Rien n\'a été compté : réessayez dans quelques minutes.'),
+    expired: tr('La page a expiré. Rechargez-la, puis réessayez.'),
+    tooMany: tr('Vous avez envoyé beaucoup de demandes. Patientez une minute, puis réessayez.'),
 };
 
 /**

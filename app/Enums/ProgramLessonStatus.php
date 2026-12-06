@@ -9,9 +9,9 @@ enum ProgramLessonStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Pending => 'À faire',
             self::Completed => 'Terminée',
-        };
+        });
     }
 }

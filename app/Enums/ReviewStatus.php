@@ -13,10 +13,10 @@ enum ReviewStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Pending => 'À vérifier',
             self::Published => 'Publié',
             self::Hidden => 'Retiré',
-        };
+        });
     }
 }

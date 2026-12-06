@@ -20,6 +20,7 @@
  * Tout échec reste ici : la séance n'est jamais bloquée ni raccourcie. Fonctions pures testées par
  * tests/js/session-recorder.test.mjs.
  */
+import { t as tr } from './i18n.js';
 
 /** Formats essayés, du préféré au moins bon : MP4 (lisible partout, WhatsApp compris), sinon WebM. */
 export const MIME_TYPES = [
@@ -251,7 +252,7 @@ export function layoutBoard(model, { width, height, showFr = true, sizes = { max
         }
 
         if (!range && model.pitfall) {
-            add({ type: 'heading', text: 'Attention, piège' }, Math.round(m.heading * 1.9));
+            add({ type: 'heading', text: tr('Attention, piège') }, Math.round(m.heading * 1.9));
             const lines = wrapLines(model.pitfall, inner, (t) => measure(t, m.fr, 400), 3);
             add({ type: 'pitfall', lines }, Math.round(lines.length * m.fr * m.line + m.gap * 2));
         }

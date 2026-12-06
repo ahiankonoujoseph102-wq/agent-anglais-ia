@@ -48,11 +48,10 @@ class LevelTestController extends Controller
         return view('live.session', [
             'mode' => 'level_test',
             'teacher' => $teacher,
-            'title' => 'Bilan de fin de niveau '.$program->level->value,
+            'title' => __('Bilan de fin de niveau :level', ['level' => $program->level->value]),
             // UNE ligne courte sous « Commencer » ; le détail est replié sous « Avant de commencer ».
-            'intro' => "{$minutes} minutes au plus pour vérifier votre niveau {$program->level->value}.",
-            'introMore' => ucfirst($teacher->theTeacher())." vérifie que vous maîtrisez le niveau {$program->level->value}. "
-                .'Si vous réussissez, vous passez au niveau suivant et recevez votre attestation de niveau.',
+            'intro' => __(':minutes minutes au plus pour vérifier votre niveau :level.', ['minutes' => $minutes, 'level' => $program->level->value]),
+            'introMore' => __(':The_teacher vérifie que vous maîtrisez le niveau :level. Si vous réussissez, vous passez au niveau suivant et recevez votre attestation de niveau.', ['the_teacher' => __($teacher->theTeacher()), 'level' => $program->level->value]),
             'remainingSeconds' => $test?->remainingSeconds() ?? $minutes * 60,
             'urls' => [
                 'connect' => route('level-test.connect'),

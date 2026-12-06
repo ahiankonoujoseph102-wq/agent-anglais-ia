@@ -70,10 +70,9 @@ class CourseSessionController extends Controller
             'usefulPhrasesOpen' => WorkingTogether::isFirst(WorkingTogether::courseNumber($user, $open)),
             'title' => 'Mon cours',
             // UNE ligne courte sous « Commencer » ; le détail est replié sous « Avant de commencer ».
-            'intro' => $teacher->name().' a lu votre leçon « '.$course->title.' »'.($course->currentPart ? ' ('.$course->currentPart->label().')' : '').'.',
-            'introMore' => ucfirst($teacher->pronoun()).' vous demandera ce que vous voulez faire : comprendre toute la leçon, poser une question précise ou travailler un exercice. '
-                .'Cette séance dure '.Duration::format($remaining).' au plus ; '.$teacher->pronoun().' vous préviendra avant la fin. '
-                .'Elle prend sur votre temps du jour, partagé avec la séance orale. '.DailyTime::remainingSentence((int) $user->remainingSecondsToday(false)),
+            'intro' => __(':teacher a lu votre leçon « :title »', ['teacher' => $teacher->name(), 'title' => $course->title]).($course->currentPart ? ' ('.$course->currentPart->label().')' : '').'.',
+            'introMore' => __(':Pronoun vous demandera ce que vous voulez faire : comprendre toute la leçon, poser une question précise ou travailler un exercice. Cette séance dure :duration au plus ; :pronoun vous préviendra avant la fin. Elle prend sur votre temps du jour, partagé avec la séance orale.', ['pronoun' => __($teacher->pronoun()), 'duration' => Duration::format($remaining)])
+                .' '.DailyTime::remainingSentence((int) $user->remainingSecondsToday(false)),
             'remainingSeconds' => $remaining,
             'urls' => [
                 'connect' => route('courses.connect', $course),

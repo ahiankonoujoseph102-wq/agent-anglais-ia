@@ -15,11 +15,11 @@ enum ProgramStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Active => 'En cours',
             self::LevelTestDue => 'Bilan de fin de niveau à passer',
             self::Completed => 'Niveau validé',
             self::Archived => 'Archivé',
-        };
+        });
     }
 }

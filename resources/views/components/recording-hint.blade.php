@@ -11,7 +11,7 @@
 <p {{ $attributes->merge(['class' => 'recording-hint']) }}>
     <x-icon name="video" />
     <span>
-        Pensez à toucher « Enregistrer ma séance » avant « Commencer » : vous gardez sur votre téléphone la vidéo de votre séance avec {{ $teacherName }}.
-        @if ($share)<a href="#{{ $share }}">Comment partager ma vidéo</a>@endif
+        {{ __('Pensez à toucher « Enregistrer ma séance » avant « Commencer » : vous gardez sur votre téléphone la vidéo de votre séance avec :teacher.', ['teacher' => $teacherName]) }}
+        @if ($share)<a href="#{{ $share }}">{{ __('Comment partager ma vidéo') }}</a>@endif
     </span>
 </p>

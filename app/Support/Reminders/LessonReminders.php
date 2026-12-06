@@ -117,6 +117,11 @@ final class LessonReminders
     {
         [$hour, $minute] = array_map('intval', explode(':', $time) + [1 => 0]);
 
+        // Anglais et allemand : 24 heures avec deux points (« 18:30 », « 18:30 Uhr »).
+        if (($locale = app()->getLocale()) !== 'fr') {
+            return sprintf('%d:%02d', $hour, $minute).($locale === 'de' ? ' Uhr' : '');
+        }
+
         return $hour.($hour > 1 ? ' heures' : ' heure').($minute > 0 ? ' '.str_pad((string) $minute, 2, '0', STR_PAD_LEFT) : '');
     }
 

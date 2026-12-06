@@ -10,9 +10,9 @@ enum AmbassadorStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Active => 'Actif',
             self::Removed => 'Retiré du programme',
-        };
+        });
     }
 }

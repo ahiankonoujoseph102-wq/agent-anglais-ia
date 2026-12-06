@@ -11,10 +11,10 @@ enum CommissionStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Due => 'À payer',
             self::Paid => 'Payée',
             self::Cancelled => 'Annulée',
-        };
+        });
     }
 }

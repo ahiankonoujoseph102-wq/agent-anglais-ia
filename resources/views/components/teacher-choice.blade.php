@@ -10,9 +10,9 @@
     <section id="professeur" {{ $attributes->merge(['class' => 'card teacher-choice']) }} aria-labelledby="teacher-choice-title">
         <div class="card-title">
             <span class="icon-bubble"><x-icon name="user" /></span>
-            <h2 id="teacher-choice-title">Votre professeur</h2>
+            <h2 id="teacher-choice-title">{{ __('Votre professeur') }}</h2>
         </div>
-        <p>Choisissez avec qui vous faites votre séance du jour et « Mes cours ». Vous pouvez changer chaque jour : votre niveau, votre programme et vos erreurs à revoir restent les mêmes.</p>
+        <p>{{ __('Choisissez avec qui vous faites votre séance du jour et « Mes cours ». Vous pouvez changer chaque jour : votre niveau, votre programme et vos erreurs à revoir restent les mêmes.') }}</p>
         <div class="teacher-choice-list">
             @foreach (\App\Support\Teachers\Teachers::choosable() as $teacher)
                 <form method="POST" action="{{ route('teacher.choose') }}" class="teacher-choice-item">
@@ -22,10 +22,10 @@
                         <input type="hidden" name="retour" value="{{ $back }}">
                     @endif
                     @if ($teacher->key === $current->key)
-                        <p class="teacher-choice-current"><x-icon name="check-circle" /> <strong>{{ $teacher->name() }}</strong> <span class="muted">Votre choix</span></p>
+                        <p class="teacher-choice-current"><x-icon name="check-circle" /> <strong>{{ $teacher->name() }}</strong> <span class="muted">{{ __('Votre choix') }}</span></p>
                     @else
                         {{-- Au toucher : « Teacher Rose arrive… » (le nom reste affiché), jamais le texte générique des envois. --}}
-                        <button type="submit" class="btn btn-outline btn-block" data-busy-label="{{ $teacher->name() }} arrive…">Choisir {{ $teacher->name() }}</button>
+                        <button type="submit" class="btn btn-outline btn-block" data-busy-label="{{ __(':teacher arrive…', ['teacher' => $teacher->name()]) }}">{{ __('Choisir :teacher', ['teacher' => $teacher->name()]) }}</button>
                     @endif
                 </form>
             @endforeach

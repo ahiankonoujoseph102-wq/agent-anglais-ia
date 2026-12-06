@@ -10,6 +10,7 @@
  *     une page revenue avec des erreurs met le focus sur le premier champ à corriger, un bouton d'envoi
  *     passe à « Un instant… » et un second toucher est ignoré.
  */
+import { t as tr } from './i18n.js';
 
 const script = document.querySelector('script[data-sw]');
 
@@ -215,7 +216,7 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     button.hidden = false;
     button.addEventListener('click', () => {
         const visible = input.type === 'password';
-        const label = visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe';
+        const label = visible ? tr('Masquer le mot de passe') : tr('Afficher le mot de passe');
 
         input.type = visible ? 'text' : 'password';
         button.setAttribute('aria-label', label);

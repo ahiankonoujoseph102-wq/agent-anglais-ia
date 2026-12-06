@@ -10,10 +10,10 @@ enum AssessmentStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::InProgress => 'En cours',
             self::Completed => 'Terminée',
             self::Abandoned => 'Interrompue',
-        };
+        });
     }
 }

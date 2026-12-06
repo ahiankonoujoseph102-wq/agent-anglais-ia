@@ -18,7 +18,7 @@ enum Profile: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Student => 'Étudiant(e)',
             self::Pupil => 'Élève',
             self::Teacher => 'Enseignant(e)',
@@ -27,7 +27,7 @@ enum Profile: string
             self::Employee => 'Salarié(e)',
             self::JobSeeker => 'En recherche d\'emploi',
             self::Other => 'Autre',
-        };
+        });
     }
 
     /**

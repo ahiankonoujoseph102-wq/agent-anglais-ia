@@ -43,6 +43,25 @@ final class Countries
         return (string) (config("payment.countries.{$code}.name") ?? self::all()[$code]['name'] ?? 'Pays inconnu');
     }
 
+    /**
+     * Nom du pays dans la langue du site (français : comme name()).
+     */
+    public static function localName(?string $code): string
+    {
+        $locale = app()->getLocale();
+        $code = strtoupper((string) $code);
+
+        if ($locale !== 'fr' && $code !== self::OTHER && class_exists(\Locale::class)) {
+            $local = \Locale::getDisplayRegion('-'.$code, $locale);
+
+            if (is_string($local) && $local !== '' && $local !== $code) {
+                return $local;
+            }
+        }
+
+        return $code === self::OTHER ? __('Autre pays') : self::name($code);
+    }
+
     public static function dial(?string $code): ?string
     {
         return self::all()[strtoupper((string) $code)]['dial'] ?? null;
@@ -83,10 +102,31 @@ final class Countries
             }
         }
 
+        // Site dans une autre langue que le français : noms des pays dans cette langue (extension intl), triés.
+        $locale = app()->getLocale();
+
+        if ($locale !== 'fr' && class_exists(\Locale::class)) {
+            $translate = function (array $group, bool $sort) use ($locale): array {
+                foreach ($group as $code => $name) {
+                    $local = \Locale::getDisplayRegion('-'.$code, $locale);
+                    $group[$code] = is_string($local) && $local !== '' && $local !== $code ? $local : $name;
+                }
+
+                if ($sort && class_exists(\Collator::class)) {
+                    (new \Collator($locale))->asort($group);
+                }
+
+                return $group;
+            };
+            $payment = $translate($payment, false);
+            $francophone = $translate($francophone, true);
+            $others = $translate($others, true);
+        }
+
         return [
-            'Pays où l\'on peut payer par Mobile Money' => $payment,
-            'Autres pays francophones' => $francophone,
-            'Tous les autres pays' => $others + [self::OTHER => 'Autre pays'],
+            __('Pays où l\'on peut payer par Mobile Money') => $payment,
+            __('Autres pays francophones') => $francophone,
+            __('Tous les autres pays') => $others + [self::OTHER => __('Autre pays')],
         ];
     }
 

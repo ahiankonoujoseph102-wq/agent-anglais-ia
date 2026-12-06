@@ -5,14 +5,15 @@
  * l'évaluation ; l'étape suit aussi le temps écoulé quand la phrase de passage n'a pas été entendue.
  * Logique pure (BoardTracker), testée par tests/js/lesson-board.test.mjs ; affichage : BoardView.
  */
+import { t as tr } from './i18n.js';
 
 export const PHASES = ['lesson', 'practice', 'conversation', 'summary'];
 
 export const PHASE_LABELS = {
-    lesson: 'Leçon',
-    practice: 'Pratique',
-    conversation: 'Conversation',
-    summary: 'Bilan',
+    lesson: tr('Leçon'),
+    practice: tr('Pratique'),
+    conversation: tr('Conversation'),
+    summary: tr('Bilan'),
 };
 
 /**
@@ -20,9 +21,9 @@ export const PHASE_LABELS = {
  * séance). « :teacher » = nom du professeur.
  */
 export const PHASE_NOTES = {
-    practice: 'Maintenant : la pratique. Répétez et complétez les phrases avec :teacher.',
-    conversation: 'Maintenant : la conversation. Parlez avec :teacher en réutilisant la leçon.',
-    summary: 'Maintenant : le bilan. :teacher résume ce que vous avez appris aujourd\'hui.',
+    practice: tr('Maintenant : la pratique. Répétez et complétez les phrases avec :teacher.'),
+    conversation: tr('Maintenant : la conversation. Parlez avec :teacher en réutilisant la leçon.'),
+    summary: tr('Maintenant : le bilan. :teacher résume ce que vous avez appris aujourd\'hui.'),
 };
 
 /** Texte de l'annonce d'un temps, ou null (début de la séance : rien à annoncer). */
@@ -332,7 +333,7 @@ export class BoardView {
         this.root.dataset.phase = phase;
 
         if (this.phaseEl) {
-            this.phaseEl.textContent = phase === 'lesson' && merged ? 'Leçon et pratique' : this.labels[phase];
+            this.phaseEl.textContent = phase === 'lesson' && merged ? tr('Leçon et pratique') : this.labels[phase];
         }
 
         return changed;

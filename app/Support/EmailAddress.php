@@ -41,10 +41,10 @@ class EmailAddress
     public static function messages(): array
     {
         return [
-            'email.required' => 'Ajoutez votre adresse e-mail. Exemple : prenom.nom@exemple.com.',
-            'email.email' => 'Cette adresse e-mail n\'est pas valide. Exemple : prenom.nom@exemple.com.',
-            'email.max' => 'Cette adresse e-mail est trop longue.',
-            'email.unique' => 'Cette adresse e-mail est déjà utilisée par un autre compte.',
+            'email.required' => __('Ajoutez votre adresse e-mail. Exemple : prenom.nom@exemple.com.'),
+            'email.email' => __('Cette adresse e-mail n\'est pas valide. Exemple : prenom.nom@exemple.com.'),
+            'email.max' => __('Cette adresse e-mail est trop longue.'),
+            'email.unique' => __('Cette adresse e-mail est déjà utilisée par un autre compte.'),
         ];
     }
 }

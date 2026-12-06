@@ -29,7 +29,7 @@
         'voice_stuck_seconds' => (float) config('platform.live.voice_stuck_seconds'),
         'voice_gap_hold_seconds' => (float) config('platform.live.voice_gap_hold_seconds'),
         'greeting_wait_seconds' => (float) config('platform.live.greeting_wait_seconds'),
-        'messages' => array_map(fn ($text) => strtr($text, [':teacher' => $teacherName, ':rule' => config('platform.live.disconnect_rule')]), config('platform.live.messages')),
+        'messages' => array_map(fn ($text) => strtr(__($text), [':teacher' => $teacherName, ':rule' => __((string) config('platform.live.disconnect_rule'))]), config('platform.live.messages')),
     ] + \App\Support\Live\VoiceClarity::clientConfig(auth()->user(), request()->query(\App\Support\Live\VoiceClarity::QUERY));
     // Équipe seulement : comparer le son actuel et la voix plus nette sur cette même page.
     $voiceCompare = auth()->user()?->isStaff() ? $audio['voice_mode'] : null;
@@ -39,26 +39,26 @@
     // Séance d'essai gratuite en cours (séance du jour, « Mes cours ») : la suite propose les formules.
     $onTrial = in_array($mode, ['lesson', 'course'], true) && auth()->user()?->activeSubscription?->isTrial();
     $next = match (true) {
-        $onTrial => ['title' => 'Séance d\'essai terminée. Bravo !', 'text' => 'Pour continuer chaque jour avec '.$teacherName.', choisissez une formule : votre programme et votre résumé vous attendent.', 'href' => route('payment.plans'), 'label' => 'Choisir ma formule', 'icon' => null],
+        $onTrial => ['title' => __('Séance d\'essai terminée. Bravo !'), 'text' => __('Pour continuer chaque jour avec :teacher, choisissez une formule : votre programme et votre résumé vous attendent.', ['teacher' => $teacherName]), 'href' => route('payment.plans'), 'label' => __('Choisir ma formule'), 'icon' => null],
         // Évaluation d'un élève qui n'a jamais payé ni essayé : son résultat, puis la séance d'essai gratuite.
         $mode === 'assessment' && ! auth()->user()?->activeSubscription && auth()->user() && \App\Support\Trial::enabled() && \App\Support\Trial::neverPaidNorTried(auth()->user())
-            => ['title' => 'Évaluation terminée', 'text' => 'Votre niveau est enregistré. Découvrez maintenant un vrai cours : '.\App\Support\Trial::minutes().' minutes offertes avec '.$teacherName.'.', 'href' => $urls['done'], 'label' => 'Voir mon résultat et mon essai gratuit', 'icon' => null],
+            => ['title' => __('Évaluation terminée'), 'text' => __('Votre niveau est enregistré. Découvrez maintenant un vrai cours : :minutes minutes offertes avec :teacher.', ['minutes' => \App\Support\Trial::minutes(), 'teacher' => $teacherName]), 'href' => $urls['done'], 'label' => __('Voir mon résultat et mon essai gratuit'), 'icon' => null],
         default => null,
     } ?? match ($mode) {
         'assessment' => auth()->user()?->activeSubscription
-            ? ['title' => 'Évaluation terminée', 'text' => 'Votre niveau est enregistré : retrouvez votre programme dans votre espace.', 'href' => route('dashboard'), 'label' => 'Aller à mon espace', 'icon' => null]
-            : ['title' => 'Évaluation terminée', 'text' => 'Choisissez votre formule pour commencer votre programme avec '.$teacherName.'.', 'href' => route('payment.plans'), 'label' => 'Choisir ma formule', 'icon' => null],
+            ? ['title' => __('Évaluation terminée'), 'text' => __('Votre niveau est enregistré : retrouvez votre programme dans votre espace.'), 'href' => route('dashboard'), 'label' => __('Aller à mon espace'), 'icon' => null]
+            : ['title' => __('Évaluation terminée'), 'text' => __('Choisissez votre formule pour commencer votre programme avec :teacher.', ['teacher' => $teacherName]), 'href' => route('payment.plans'), 'label' => __('Choisir ma formule'), 'icon' => null],
         // Séance du jour et « Mes cours » : fin claire, retour à « Mon espace » ; le reste en lien discret.
-        'lesson' => ['title' => 'Séance terminée. À demain !', 'text' => 'Bravo pour cette séance. Votre résumé est juste en dessous ; votre prochaine leçon vous attend dans votre programme.', 'href' => route('dashboard'), 'label' => 'Revenir à mon espace', 'icon' => null],
-        'course' => ['title' => 'Séance terminée. À demain !', 'text' => 'Votre document de révision se prépare : vous le trouverez sur la page de la leçon dans quelques minutes.', 'href' => route('dashboard'), 'label' => 'Revenir à mon espace', 'icon' => null],
-        'level_test' => ['title' => 'Bilan terminé', 'text' => 'Votre résultat est enregistré : la suite vous attend dans votre programme.', 'href' => route('program.show').'#suite', 'label' => 'Voir mon programme', 'icon' => null],
+        'lesson' => ['title' => __('Séance terminée. À demain !'), 'text' => __('Bravo pour cette séance. Votre résumé est juste en dessous ; votre prochaine leçon vous attend dans votre programme.'), 'href' => route('dashboard'), 'label' => __('Revenir à mon espace'), 'icon' => null],
+        'course' => ['title' => __('Séance terminée. À demain !'), 'text' => __('Votre document de révision se prépare : vous le trouverez sur la page de la leçon dans quelques minutes.'), 'href' => route('dashboard'), 'label' => __('Revenir à mon espace'), 'icon' => null],
+        'level_test' => ['title' => __('Bilan terminé'), 'text' => __('Votre résultat est enregistré : la suite vous attend dans votre programme.'), 'href' => route('program.show').'#suite', 'label' => __('Voir mon programme'), 'icon' => null],
         default => null,
     };
     $nextBack = match ($mode) {
-        'assessment' => ['href' => $urls['done'], 'label' => 'Voir mon résultat complet'],
-        'course' => ['href' => $urls['done'].'#documents', 'label' => 'Voir mon document de révision'],
-        'lesson' => ['href' => route('program.show').'#suite', 'label' => 'Voir ma prochaine leçon'],
-        'level_test' => ['href' => route('dashboard'), 'label' => 'Retour à mon espace'],
+        'assessment' => ['href' => $urls['done'], 'label' => __('Voir mon résultat complet')],
+        'course' => ['href' => $urls['done'].'#documents', 'label' => __('Voir mon document de révision')],
+        'lesson' => ['href' => route('program.show').'#suite', 'label' => __('Voir ma prochaine leçon')],
+        'level_test' => ['href' => route('dashboard'), 'label' => __('Retour à mon espace')],
         default => null,
     };
     // Invitation à installer l'application : à la fin de l'évaluation et de la toute première séance.
@@ -98,10 +98,11 @@
          {{-- Professeur 3D attendu : emplacement de chargement, jamais le visage simple avant lui (teacher-view.js). --}}
          data-teacher="{{ $teacher3d ? 'loading' : 'svg' }}"
          data-phase="intro"
+         data-target-language="{{ \App\Support\Languages\Languages::targetOf(auth()->user()) }}"
          data-teacher-name="{{ $teacherName }}">
 
         <div class="live-head">
-            <h1>{{ $title }}</h1>
+            <h1>{{ __($title) }}</h1>
         </div>
 
         {{-- Colonne du professeur (à gauche en paysage et sur ordinateur). --}}
@@ -129,8 +130,8 @@
                 <div id="teacher3d" class="teacher3d-stage"></div>
                 <div id="teacher3d-loading" class="teacher3d-loading teacher-wait" role="status" hidden>
                     <span class="teacher-wait-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <p class="teacher-wait-title">{{ $teacherName }} arrive…</p>
-                    <p class="teacher-wait-text">Patientez un instant.</p>
+                    <p class="teacher-wait-title">{{ __(':teacher arrive…', ['teacher' => $teacherName]) }}</p>
+                    <p class="teacher-wait-text">{{ __('Patientez un instant.') }}</p>
                     <progress max="100" value="0" aria-hidden="true"></progress>
                 </div>
             </div>
@@ -140,7 +141,7 @@
                 <x-icon name="wifi-off" />
                 <div>
                     <p id="stage-alert-text"></p>
-                    <button type="button" id="stage-alert-resume" class="btn btn-accent" hidden><x-icon name="refresh" /> Reprendre la séance</button>
+                    <button type="button" id="stage-alert-resume" class="btn btn-accent" hidden><x-icon name="refresh" /> {{ __('Reprendre la séance') }}</button>
                 </div>
             </div>
             <button type="button" id="teacher3d-toggle" class="btn btn-link teacher3d-toggle" hidden></button>
@@ -171,7 +172,7 @@
             {{-- Professeur injoignable (aucun fournisseur) : écrire à l'équipe. --}}
             @php($helpWhatsapp = \App\Support\SiteSettings::contact()['whatsapp'] ?? null)
             @if ($helpWhatsapp)
-                <a id="whatsapp-help" class="btn btn-whatsapp btn-block" href="{{ \App\Support\WhatsApp::url($helpWhatsapp) }}" target="_blank" rel="noopener" hidden><x-icon name="whatsapp" /> Écrire sur WhatsApp</a>
+                <a id="whatsapp-help" class="btn btn-whatsapp btn-block" href="{{ \App\Support\WhatsApp::url($helpWhatsapp) }}" target="_blank" rel="noopener" hidden><x-icon name="whatsapp" /> {{ __('Écrire sur WhatsApp') }}</a>
             @endif
 
             @if ($next)
@@ -180,11 +181,11 @@
                     @if ($installHint)<x-install-hint :teacher-name="$teacherName" />@endif
                     {{-- Fin de la séance du jour : réviser tout de suite à voix haute (rien sur le temps du jour). --}}
                     @if ($mode === 'lesson' && \App\Support\Practice\PracticeAudio::enabled())
-                        <p class="small"><x-icon name="headphones" /> <a href="{{ route('practice.latest') }}">Réviser à voix haute ce que vous venez d'apprendre</a></p>
+                        <p class="small"><x-icon name="headphones" /> <a href="{{ route('practice.latest') }}">{{ __("Réviser à voix haute ce que vous venez d'apprendre") }}</a></p>
                     @endif
                     {{-- Fin d'une séance : le bon moment pour un avis (élève qui n'en a pas encore laissé). --}}
                     @if (in_array($mode, ['lesson', 'course'], true) && \App\Support\Reviews\Reviews::shouldInvite(auth()->user()))
-                        <p class="small"><x-icon name="star" /> <a href="{{ route('reviews.edit') }}">Donner mon avis sur cette séance</a>@if (($reviewMinutes = intdiv(\App\Support\Reviews\TimeBonuses::seconds(), 60)) > 0) : {{ $reviewMinutes }} minutes offertes, quelle que soit votre note.@endif</p>
+                        <p class="small"><x-icon name="star" /> <a href="{{ route('reviews.edit') }}">{{ __('Donner mon avis sur cette séance') }}</a>@if (($reviewMinutes = intdiv(\App\Support\Reviews\TimeBonuses::seconds(), 60)) > 0) : {{ __(':minutes minutes offertes, quelle que soit votre note.', ['minutes' => $reviewMinutes]) }}@endif</p>
                     @endif
                 </x-next-step>
             @endif
@@ -196,9 +197,9 @@
             --}}
             <div id="intro" class="card intro-card">
                 <div id="start-block" class="start-block">
-                    <button type="button" id="start" class="btn btn-accent btn-block btn-lg"><x-icon name="play" /> Commencer</button>
-                    <p class="intro-text">{{ $intro }}</p>
-                    <p class="intro-mic-line"><x-icon name="mic" /> <span>Touchez « Autoriser » quand le téléphone demande le micro.</span></p>
+                    <button type="button" id="start" class="btn btn-accent btn-block btn-lg"><x-icon name="play" /> {{ __('Commencer') }}</button>
+                    <p class="intro-text">{{ __($intro) }}</p>
+                    <p class="intro-mic-line"><x-icon name="mic" /> <span>{{ __('Touchez « Autoriser » quand le téléphone demande le micro.') }}</span></p>
                     {{-- Séance du jour et « Mes cours » : le professeur choisi, et « Changer » (jamais pendant une séance commencée). --}}
                     @if (in_array($mode, ['lesson', 'course'], true) && ($switchBack ?? null))
                         <x-teacher-switch :teacher="$teacher" :back="$switchBack" />
@@ -216,17 +217,17 @@
                     @endif
                 </div>
                 {{-- Pendant la connexion : « Teacher Joe arrive… », indicateur discret. --}}
-                <p id="arriving" class="live-arriving" role="status"><span class="live-arriving-dots" aria-hidden="true"><span></span><span></span><span></span></span> {{ $teacherName }} arrive…</p>
+                <p id="arriving" class="live-arriving" role="status"><span class="live-arriving-dots" aria-hidden="true"><span></span><span></span><span></span></span> {{ __(':teacher arrive…', ['teacher' => $teacherName]) }}</p>
                 @include('live.before-start')
             </div>
 
             <div class="live-bar">
                 <div>
                     {{-- « Mini-leçon et questions » après l'annonce du niveau (évaluation), avec le temps restant de ce moment. --}}
-                    <div class="label"><x-icon name="clock" /> <span id="timer-label">Temps restant</span></div>
+                    <div class="label"><x-icon name="clock" /> <span id="timer-label">{{ __('Temps restant') }}</span></div>
                     <div id="timer" class="timer" aria-live="off">{{ sprintf('%d:%02d', intdiv($remainingSeconds, 60), $remainingSeconds % 60) }}</div>
                 </div>
-                <div id="status" class="live-status" role="status">Prêt</div>
+                <div id="status" class="live-status" role="status">{{ __('Prêt') }}</div>
             </div>
 
             {{-- Tour de parole : « Teacher Joe parle… », « À vous de parler », « Un instant… ». --}}
@@ -240,30 +241,30 @@
                 <x-icon name="hourglass" />
                 <div>
                     <p id="wait-text"></p>
-                    <button type="button" id="nudge" class="btn btn-accent" hidden><x-icon name="refresh" /> Relancer {{ $teacherName }}</button>
+                    <button type="button" id="nudge" class="btn btn-accent" hidden><x-icon name="refresh" /> {{ __('Relancer :teacher', ['teacher' => $teacherName]) }}</button>
                 </div>
             </div>
 
             {{-- Micro : témoin de niveau et choix du micro (plusieurs micros : téléphone, Bluetooth, écouteurs). --}}
             <div id="mic-panel" class="mic-panel" hidden>
-                <div class="mic-meter" title="Niveau de votre micro" aria-hidden="true">
+                <div class="mic-meter" title="{{ __('Niveau de votre micro') }}" aria-hidden="true">
                     <x-icon name="mic" />
                     <span class="mic-meter-track"><span id="mic-level" class="mic-meter-bar"></span></span>
                 </div>
                 <label id="mic-choice" class="mic-choice" hidden>
-                    <span>Micro utilisé</span>
+                    <span>{{ __('Micro utilisé') }}</span>
                     <select id="mic-select"></select>
                 </label>
             </div>
 
             <div id="mic-warning" class="alert alert-warning" role="alert" hidden>
                 <x-icon name="mic-off" />
-                <div>Nous ne vous entendons pas. Vérifiez votre micro. Si des écouteurs ou une enceinte Bluetooth sont connectés, portez-les ou déconnectez-les.</div>
+                <div>{{ __('Nous ne vous entendons pas. Vérifiez votre micro. Si des écouteurs ou une enceinte Bluetooth sont connectés, portez-les ou déconnectez-les.') }}</div>
             </div>
 
             <div id="pause-note" class="alert alert-warning" hidden>
                 <x-icon name="clock" />
-                <div><strong>Le temps continue pendant la pause.</strong> Au-delà de {{ \App\Support\Duration::format((int) config('platform.live.pause_max_seconds')) }}, la conversation se termine.</div>
+                <div><strong>{{ __('Le temps continue pendant la pause.') }}</strong> {{ __('Au-delà de :duration, la conversation se termine.', ['duration' => \App\Support\Duration::format((int) config('platform.live.pause_max_seconds'))]) }}</div>
             </div>
 
             {{-- Grand écran (et téléphone couché) : le tableau vient ici, à côté de Teacher Joe. --}}
@@ -271,15 +272,15 @@
 
             <div id="controls" class="live-controls" hidden>
                 <button type="button" id="interrupt" class="btn btn-accent btn-lg live-control live-control-wide" hidden>
-                    <x-icon name="hand" /> Interrompre {{ $teacher->theTeacher() }}
+                    <x-icon name="hand" /> {{ __('Interrompre :the_teacher', ['the_teacher' => __($teacher->theTeacher())]) }}
                 </button>
                 <button type="button" id="pause" class="btn btn-lg live-control" aria-pressed="false">
-                    <span class="live-control-off"><x-icon name="pause" /> Pause</span>
-                    <span class="live-control-on" hidden><x-icon name="play" /> Reprendre</span>
+                    <span class="live-control-off"><x-icon name="pause" /> {{ __('Pause') }}</span>
+                    <span class="live-control-on" hidden><x-icon name="play" /> {{ __('Reprendre') }}</span>
                 </button>
                 <button type="button" id="mute" class="btn btn-outline btn-lg live-control" aria-pressed="false">
-                    <span class="live-control-off"><x-icon name="mic-off" /> Couper le micro</span>
-                    <span class="live-control-on" hidden><x-icon name="mic" /> Réactiver le micro</span>
+                    <span class="live-control-off"><x-icon name="mic-off" /> {{ __('Couper le micro') }}</span>
+                    <span class="live-control-on" hidden><x-icon name="mic" /> {{ __('Réactiver le micro') }}</span>
                 </button>
             </div>
 
@@ -287,55 +288,55 @@
                  sans quitter la séance (live-session.js prévient le professeur une fois enregistrée). --}}
             @if ($askEmail ?? false)
                 <section id="email-ask" class="card email-ask" aria-labelledby="email-ask-title">
-                    <h2 id="email-ask-title"><x-icon name="mail" /> Votre adresse e-mail</h2>
-                    <p class="muted small">Pour recevoir vos rappels avant chaque séance et ne plus rater vos cours.</p>
+                    <h2 id="email-ask-title"><x-icon name="mail" /> {{ __('Votre adresse e-mail') }}</h2>
+                    <p class="muted small">{{ __('Pour recevoir vos rappels avant chaque séance et ne plus rater vos cours.') }}</p>
                     <form id="email-ask-form" method="POST" action="{{ route('lesson.email') }}" novalidate>
                         @csrf
                         <x-input name="email" label="Votre adresse e-mail" type="email" inputmode="email" autocomplete="email" />
-                        <button type="submit" class="btn btn-accent btn-block">Enregistrer</button>
+                        <button type="submit" class="btn btn-accent btn-block">{{ __('Enregistrer') }}</button>
                     </form>
                     <p id="email-ask-error" class="error" role="alert" hidden></p>
-                    <p id="email-ask-done" class="email-ask-done" role="status" hidden><x-icon name="check-circle" /> <span>Merci, votre adresse e-mail est enregistrée.</span></p>
+                    <p id="email-ask-done" class="email-ask-done" role="status" hidden><x-icon name="check-circle" /> <span>{{ __('Merci, votre adresse e-mail est enregistrée.') }}</span></p>
                 </section>
             @endif
 
             @if (\App\Support\SessionRecording::enabled($mode))
                 {{-- « Enregistrer ma séance » : vidéo fabriquée sur le téléphone (session-recorder.js), jamais envoyée.
                      Caché sans JavaScript ; affiché seulement si le navigateur sait enregistrer. --}}
-                <section id="recorder" class="recorder" aria-label="Enregistrer ma séance" hidden>
-                    <button type="button" id="record-start" class="btn btn-outline btn-block" aria-pressed="false"><x-icon name="video" /> Enregistrer ma séance</button>
-                    <p id="record-armed" class="recorder-armed" hidden>L'enregistrement commencera dès que vous toucherez « Commencer ».</p>
+                <section id="recorder" class="recorder" aria-label="{{ __('Enregistrer ma séance') }}" hidden>
+                    <button type="button" id="record-start" class="btn btn-outline btn-block" aria-pressed="false"><x-icon name="video" /> {{ __('Enregistrer ma séance') }}</button>
+                    <p id="record-armed" class="recorder-armed" hidden>{{ __("L'enregistrement commencera dès que vous toucherez « Commencer ».") }}</p>
                     <div id="record-live" class="recorder-live" role="status" hidden>
                         <span class="recorder-dot" aria-hidden="true"></span>
-                        <span>Enregistrement en cours <span id="record-time">0:00</span></span>
-                        <button type="button" id="record-stop" class="btn btn-light recorder-stop"><x-icon name="stop" /> Arrêter l'enregistrement</button>
+                        <span>{{ __('Enregistrement en cours') }} <span id="record-time">0:00</span></span>
+                        <button type="button" id="record-stop" class="btn btn-light recorder-stop"><x-icon name="stop" /> {{ __("Arrêter l'enregistrement") }}</button>
                     </div>
                     {{-- Vidéo prête : rappel visible tant qu'elle n'est pas téléchargée (et confirmation avant de quitter, video-guard.js). --}}
-                    <p id="record-ready" class="recorder-ready" role="status" hidden><x-icon name="download" /> <span>Votre vidéo est prête. Téléchargez-la avant de quitter cette page.</span></p>
-                    <a id="record-download" class="btn btn-lg btn-block" href="#" hidden><x-icon name="download" /> Télécharger ma vidéo <span class="recorder-size">(<span id="record-size"></span>)</span></a>
-                    <p id="record-saved" class="recorder-saved" role="status" hidden><x-icon name="check-circle" /> <span>Vidéo téléchargée : retrouvez-la dans l'application Fichiers de votre téléphone, dossier « Téléchargements ».</span></p>
-                    <p class="recorder-note">La vidéo montre {{ $teacherName }}, le tableau, et on y entend vos deux voix. Elle reste sur votre téléphone : elle n'est jamais envoyée à {{ config('platform.name') }}. Elle s'arrête avec la séance : téléchargez-la avant de quitter la page.</p>
+                    <p id="record-ready" class="recorder-ready" role="status" hidden><x-icon name="download" /> <span>{{ __('Votre vidéo est prête. Téléchargez-la avant de quitter cette page.') }}</span></p>
+                    <a id="record-download" class="btn btn-lg btn-block" href="#" hidden><x-icon name="download" /> {{ __('Télécharger ma vidéo') }} <span class="recorder-size">(<span id="record-size"></span>)</span></a>
+                    <p id="record-saved" class="recorder-saved" role="status" hidden><x-icon name="check-circle" /> <span>{{ __("Vidéo téléchargée : retrouvez-la dans l'application Fichiers de votre téléphone, dossier « Téléchargements ».") }}</span></p>
+                    <p class="recorder-note">{{ __("La vidéo montre :teacher, le tableau, et on y entend vos deux voix. Elle reste sur votre téléphone : elle n'est jamais envoyée à :platform. Elle s'arrête avec la séance : téléchargez-la avant de quitter la page.", ['teacher' => $teacherName, 'platform' => config('platform.name')]) }}</p>
                     <x-recording-share />
                 </section>
-                <p id="record-unsupported" class="recorder-note" hidden>Cet appareil ne permet pas d'enregistrer la séance en vidéo. Votre séance fonctionne normalement.</p>
+                <p id="record-unsupported" class="recorder-note" hidden>{{ __("Cet appareil ne permet pas d'enregistrer la séance en vidéo. Votre séance fonctionne normalement.") }}</p>
             @endif
 
-            <div id="subtitles-home"><div id="subtitles" class="subtitles" aria-live="polite" hidden>{{-- Repère visible : la transcription, à lire en écoutant (premier enfant, jamais retiré par live-session.js). --}}<p class="subtitles-hint"><x-icon name="messages" /> <span>Tout ce que nous disons s'écrit ici : écoutez {{ $teacherName }} et lisez en même temps, ses phrases et les vôtres.</span> <x-icon name="chevron-down" /></p></div></div>
+            <div id="subtitles-home"><div id="subtitles" class="subtitles" aria-live="polite" hidden>{{-- Repère visible : la transcription, à lire en écoutant (premier enfant, jamais retiré par live-session.js). --}}<p class="subtitles-hint"><x-icon name="messages" /> <span>{{ __("Tout ce que nous disons s'écrit ici : écoutez :teacher et lisez en même temps, ses phrases et les vôtres.", ['teacher' => $teacherName]) }}</span> <x-icon name="chevron-down" /></p></div></div>
 
             <div id="outcome" class="card" hidden></div>
 
             @if ($mode === 'assessment')
                 {{-- Affiché sous le résultat de l'évaluation : le professeur dit d'y toucher le bouton orange. --}}
                 <section id="plans-offer" class="plans-offer" hidden>
-                    <h2>Continuez avec {{ $teacherName }} : choisissez votre formule</h2>
+                    <h2>{{ __('Continuez avec :teacher : choisissez votre formule', ['teacher' => $teacherName]) }}</h2>
                     @include('assessment.plans')
                 </section>
             @endif
 
             <div class="live-actions">
-                <button type="button" id="resume" class="btn btn-block btn-lg" hidden><x-icon name="refresh" /> Reprendre la séance</button>
-                <button type="button" id="stop" class="btn btn-light btn-block" hidden>Terminer</button>
-                <a id="back" href="{{ $urls['done'] }}" @class(['btn btn-block', 'btn-light' => $mode !== 'assessment']) hidden>{{ match ($mode) { 'assessment' => 'Voir mon résultat complet', 'course' => 'Retour à ma leçon', default => 'Retour à mon espace' } }}</a>
+                <button type="button" id="resume" class="btn btn-block btn-lg" hidden><x-icon name="refresh" /> {{ __('Reprendre la séance') }}</button>
+                <button type="button" id="stop" class="btn btn-light btn-block" hidden>{{ __('Terminer') }}</button>
+                <a id="back" href="{{ $urls['done'] }}" @class(['btn btn-block', 'btn-light' => $mode !== 'assessment']) hidden>{{ __(match ($mode) { 'assessment' => 'Voir mon résultat complet', 'course' => 'Retour à ma leçon', default => 'Retour à mon espace' }) }}</a>
             </div>
 
             {{-- Évaluation, séance du jour, « Mes cours » : ce que l'élève peut dire pour demander de l'aide. En bas de la

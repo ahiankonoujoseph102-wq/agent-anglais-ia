@@ -15,6 +15,7 @@ use App\Support\Gemini\GeminiUnavailable;
 use App\Support\Gemini\LevelMessage;
 use App\Support\Gemini\LiveConnection;
 use App\Support\Gemini\TeacherSetup;
+use App\Support\Languages\LanguagePair;
 use App\Support\Live\AssessmentMiniLesson;
 use App\Support\Live\AssessmentVersion;
 use App\Support\Live\LiveEarlyEnd;
@@ -59,7 +60,7 @@ class AssessmentController extends Controller
             'title' => 'Évaluation gratuite',
             // UNE ligne courte sous « Commencer » ; le reste (ce qui suit, calme, droit à l'erreur, micro) est replié
             // sous « Avant de commencer » (live/before-start).
-            'intro' => $minutes.' minutes à l\'oral avec '.$teacher->name().', pour trouver votre niveau.',
+            'intro' => __(':minutes minutes à l\'oral avec :teacher, pour trouver votre niveau.', ['minutes' => $minutes, 'teacher' => $teacher->name()]),
             'remainingSeconds' => $assessment?->remainingSeconds() ?? $minutes * 60,
             'urls' => [
                 'connect' => route('assessment.connect', $teacher->isDefault() ? [] : ['professeur' => $teacher->key]),
@@ -84,7 +85,7 @@ class AssessmentController extends Controller
         abort_if($level === null, 404);
 
         // Dit par le professeur de l'évaluation.
-        $wav = $message->get($level, $assessment->teacher());
+        $wav = $message->get($level, $assessment->teacher(), LanguagePair::forUser($request->user()));
 
         abort_if($wav === null, 503, 'Le message vocal n\'est pas disponible pour le moment.');
 
@@ -106,10 +107,11 @@ class AssessmentController extends Controller
 
         abort_if($level === null, 404);
 
-        $ready = LevelMessage::ready($level, $assessment->teacher());
+        $pair = LanguagePair::forUser($request->user());
+        $ready = LevelMessage::ready($level, $assessment->teacher(), $pair);
 
         if (! $ready) {
-            LevelMessage::queue($level, $assessment->teacher());
+            LevelMessage::queue($level, $assessment->teacher(), $pair);
         }
 
         return response()->json(['ready' => $ready]);
@@ -264,7 +266,7 @@ class AssessmentController extends Controller
         // Moment des questions libres et conclusion (seulement si la conversation est encore ouverte).
         $assessment->startQuestions();
         // Message vocal du résultat : prêt quand l'apprenant arrive sur la page de résultat.
-        LevelMessage::queue($assessment->level, $assessment->teacher());
+        LevelMessage::queue($assessment->level, $assessment->teacher(), LanguagePair::forUser($assessment->user));
 
         return response()->json([
             'level' => $assessment->level->value,
@@ -360,7 +362,7 @@ class AssessmentController extends Controller
             'hasSubscription' => $hasSubscription,
             'firstLesson' => $firstLesson,
             'lessonLevel' => $lessonLevel,
-            'messageText' => $assessment->level ? LevelMessage::text($assessment->level) : null,
+            'messageText' => $assessment->level ? LevelMessage::text($assessment->level, LanguagePair::forUser($user)) : null,
         ]);
     }
 

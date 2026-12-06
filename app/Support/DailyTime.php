@@ -25,9 +25,9 @@ final class DailyTime
     public static function remainingSentence(int $seconds): string
     {
         return match (true) {
-            $seconds <= 0 => 'Il ne vous reste plus de temps aujourd\'hui.',
-            $seconds < 60 => 'Il vous reste moins d\'une minute aujourd\'hui.',
-            default => 'Il vous reste '.Duration::format($seconds).' aujourd\'hui.',
+            $seconds <= 0 => __('Il ne vous reste plus de temps aujourd\'hui.'),
+            $seconds < 60 => __('Il vous reste moins d\'une minute aujourd\'hui.'),
+            default => __('Il vous reste :duration aujourd\'hui.', ['duration' => Duration::format($seconds)]),
         };
     }
 }

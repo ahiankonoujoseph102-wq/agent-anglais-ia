@@ -2,14 +2,14 @@
      Texte seul : aucune icône de marque, rien de plus à charger. --}}
 @php
     $links = array_filter([
-        'Suivre '.config('platform.name').' sur TikTok' => config('platform.contact.tiktok'),
-        'Rejoindre la chaîne WhatsApp' => config('platform.contact.whatsapp_channel'),
+        __('Suivre :platform sur TikTok', ['platform' => config('platform.name')]) => config('platform.contact.tiktok'),
+        __('Rejoindre la chaîne WhatsApp') => config('platform.contact.whatsapp_channel'),
     ]);
 @endphp
 @if ($links)
-    <ul {{ $attributes->merge(['class' => 'social-links']) }} aria-label="{{ config('platform.name') }} sur les réseaux">
+    <ul {{ $attributes->merge(['class' => 'social-links']) }} aria-label="{{ __(':platform sur les réseaux', ['platform' => config('platform.name')]) }}">
         @foreach ($links as $label => $url)
-            <li><a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $label }}<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></a></li>
+            <li><a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $label }}<span class="sr-only"> {{ __("(s'ouvre dans un nouvel onglet)") }}</span></a></li>
         @endforeach
     </ul>
 @endif

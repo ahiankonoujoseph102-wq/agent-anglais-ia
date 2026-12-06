@@ -4,6 +4,7 @@
  * hauteur), « M'enregistrer » (micro du téléphone, gardé en mémoire dans la page, JAMAIS envoyé), « Réécouter seulement ma voix »,
  * « Comparer » (le modèle, puis l'élève), « Précédent » / « Suivant ».
  */
+import { t as tr } from './i18n.js';
 
 /** Adresse de la voix de l'élément « index » (l'adresse donnée par la page vise l'élément 0). */
 export function audioUrl(template, index) {
@@ -111,7 +112,7 @@ function start(root) {
         }
         const text = items[index].querySelector('.practice-en')?.textContent.trim() || '';
         if (myToken !== token) return false;
-        say(`Voix du téléphone, en attendant celle de ${teacher}.`);
+        say(tr('Voix du téléphone, en attendant celle de :teacher.', { teacher }));
         return speakWithPhone(text, rate, myToken);
     }
 
@@ -129,10 +130,10 @@ function start(root) {
         stopRecording();
         index = position;
         items.forEach((item, i) => { item.hidden = i !== index; });
-        $('[data-practice-count]').textContent = `${index + 1} sur ${items.length}`;
+        $('[data-practice-count]').textContent = tr(':current sur :total', { current: index + 1, total: items.length });
         $('[data-practice-bar]').style.setProperty('--p', `${progress(index, items.length)}%`);
         prev.disabled = index === 0;
-        next.innerHTML = next.innerHTML.replace(/^(\s*)(Suivant|Terminer)/, `$1${index === items.length - 1 ? 'Terminer' : 'Suivant'}`);
+        next.innerHTML = next.innerHTML.replace(new RegExp(`^(\\s*)(${tr('Suivant')}|${tr('Terminer')})`), `$1${index === items.length - 1 ? tr('Terminer') : tr('Suivant')}`);
         const hasMine = recordings.has(index);
         mine.disabled = !hasMine;
         compare.disabled = !hasMine;
@@ -145,7 +146,7 @@ function start(root) {
         try {
             stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
         } catch {
-            say('Le micro n\'est pas autorisé. Touchez « Autoriser » quand le téléphone demande le micro.');
+            say(tr('Le micro n\'est pas autorisé. Touchez « Autoriser » quand le téléphone demande le micro.'));
             return;
         }
         const chunks = [];
@@ -164,13 +165,13 @@ function start(root) {
             if (position === index && recordings.has(position)) {
                 mine.disabled = false;
                 compare.disabled = false;
-                say('Touchez « Comparer » pour écouter la différence.');
+                say(tr('Touchez « Comparer » pour écouter la différence.'));
             }
         };
         recorder.start();
         record.classList.add('is-recording');
-        recordLabel.textContent = 'Arrêter';
-        say(`Parlez maintenant : ${recordSeconds} secondes au plus.`);
+        recordLabel.textContent = tr('Arrêter');
+        say(tr('Parlez maintenant : :seconds secondes au plus.', { seconds: recordSeconds }));
         recordTimer = setTimeout(stopRecording, recordSeconds * 1000);
     }
 

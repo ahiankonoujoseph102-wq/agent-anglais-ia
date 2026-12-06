@@ -13,10 +13,10 @@ enum ApplicationStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Pending => 'À examiner',
             self::Accepted => 'Acceptée',
             self::Rejected => 'Refusée',
-        };
+        });
     }
 }

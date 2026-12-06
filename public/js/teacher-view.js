@@ -10,6 +10,7 @@
  * bloquée. Le lien « Affichage plus léger » / « Revoir Teacher Joe animé »
  * mémorise le choix de l'apprenant dans le navigateur.
  */
+import { t as tr } from './i18n.js';
 
 // Nouvelle clé : l'ancien réglage (« teacher3d ») n'est plus lu, la 3D redevient le choix par défaut.
 const PREFERENCE = 'teacher-view';
@@ -92,9 +93,9 @@ export function createTeacherView(root, config) {
     const bar = loading.querySelector('progress');
     const toggle = root.querySelector('#teacher3d-toggle');
     // Textes du lien de réglage : le nom du professeur vient de la configuration (data-teacher-name).
-    const name = root.dataset.teacherName || 'le professeur';
-    const LIGHT = 'Affichage plus léger';
-    const ANIMATED = `Revoir ${name} animé`;
+    const name = root.dataset.teacherName || tr('le professeur');
+    const LIGHT = tr('Affichage plus léger');
+    const ANIMATED = tr('Revoir :teacher animé', { teacher: name });
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     let teacher = null;

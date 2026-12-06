@@ -11,7 +11,11 @@ class Duration
      */
     public static function at(CarbonInterface $at, bool $year = true): string
     {
-        return $at->translatedFormat($year ? 'j F Y' : 'j F').' à '.Reminders\LessonReminders::timeLabel($at->format('H:i'));
+        return match (app()->getLocale()) {
+            'en' => Dates::day($at, $year).' at '.Reminders\LessonReminders::timeLabel($at->format('H:i')),
+            'de' => Dates::day($at, $year).' um '.Reminders\LessonReminders::timeLabel($at->format('H:i')),
+            default => $at->translatedFormat($year ? 'j F Y' : 'j F').' à '.Reminders\LessonReminders::timeLabel($at->format('H:i')),
+        };
     }
 
     /**
@@ -54,6 +58,16 @@ class Duration
     // Accord en français : « 0 minute », « 1 minute », « 2 minutes ».
     private static function unit(int $count, string $word): string
     {
+        // Anglais : pluriel dès 2 et pour 0 ; allemand : « 1 Minute », « 2 Minuten ».
+        $words = [
+            'en' => ['minute' => ['minute', 'minutes'], 'heure' => ['hour', 'hours'], 'seconde' => ['second', 'seconds']],
+            'de' => ['minute' => ['Minute', 'Minuten'], 'heure' => ['Stunde', 'Stunden'], 'seconde' => ['Sekunde', 'Sekunden']],
+        ][app()->getLocale()][$word] ?? null;
+
+        if ($words !== null) {
+            return $count.' '.$words[$count === 1 ? 0 : 1];
+        }
+
         return $count.' '.$word.($count >= 2 ? 's' : '');
     }
 }

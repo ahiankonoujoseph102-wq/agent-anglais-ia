@@ -24,6 +24,8 @@
  * parler pendant sa voix, l'apprenant touche « Interrompre le professeur ».
  */
 
+import { t } from './i18n.js';
+
 const root = document.getElementById('live');
 // Porte du micro (URL versionnée par la page, comme les autres fichiers).
 const { MicGate, voiceEndsAt, voiceLooksOver, heldVoiceEnd, sendsTurnSilence } = await import(root.dataset.micGate);
@@ -71,7 +73,7 @@ const ui = {
     stageNotes: $('stage-notes'), subtitlesHome: $('subtitles-home'),
     stageAlert: $('stage-alert'), stageAlertText: $('stage-alert-text'), stageAlertResume: $('stage-alert-resume'),
 };
-const teacherName = root.dataset.teacherName || 'Le professeur';
+const teacherName = root.dataset.teacherName || t('Le professeur');
 
 /**
  * Étape de l'écran (attribut data-phase, lu par le CSS) : intro (avant « Commencer »), connecting
@@ -165,10 +167,11 @@ function showDiscoveryBoard(discovery) {
     boardEl.className = 'board board-discovery';
     boardEl.open = true;
     boardEl.dataset.translations = 'show';
-    boardEl.innerHTML = '<summary class="board-head"><span class="board-label">Tableau</span>'
-        + '<span class="board-phase" data-board-phase>Découverte</span><span class="board-now" data-board-now aria-live="polite"></span></summary>'
+    boardEl.innerHTML = `<summary class="board-head"><span class="board-label">${t('Tableau')}</span>`
+        + `<span class="board-phase" data-board-phase>${t('Découverte')}</span>`
+        + '<span class="board-now" data-board-now aria-live="polite"></span></summary>'
         + `<div class="board-body"><p class="board-title">${escapeHtml(discovery.title ?? '')}</p>`
-        + `<p class="board-heading">${escapeHtml(discovery.heading ?? 'Votre première phrase')}</p><ul class="board-list">${items}</ul></div>`;
+        + `<p class="board-heading">${escapeHtml(discovery.heading ?? t('Votre première phrase'))}</p><ul class="board-list">${items}</ul></div>`;
 
     board = { view: new BoardView(boardEl), tracker: null, nudged: false };
     board.tracker = new BoardTracker(board.view.items());
@@ -427,7 +430,7 @@ async function stopRecording() {
 
     if (!blob) {
         rec.unsupported.hidden = false;
-        rec.unsupported.textContent = 'La vidéo n\'a pas pu être enregistrée. Votre séance continue normalement.';
+        rec.unsupported.textContent = t('La vidéo n\'a pas pu être enregistrée. Votre séance continue normalement.');
 
         return;
     }
@@ -466,30 +469,30 @@ const AUDIBLE_LEVEL = 0.01;
 const STREAM_MUTE = 0.4;
 
 const TURN_TEXTS = {
-    speaking: `${teacherName} parle…`,
-    listening: 'À vous de parler',
-    thinking: WAIT.instant ?? 'Un instant…',
-    paused: 'Conversation en pause',
-    muted: 'Micro coupé',
-    ending: 'Fin de la conversation…',
+    speaking: t(':teacher parle…', { teacher: teacherName }),
+    listening: t('À vous de parler'),
+    thinking: WAIT.instant ?? t('Un instant…'),
+    paused: t('Conversation en pause'),
+    muted: t('Micro coupé'),
+    ending: t('Fin de la conversation…'),
 };
 
 const MESSAGES = {
-    micDenied: 'Vous avez refusé l\'accès au micro. Autorisez-le dans les réglages du navigateur (icône à gauche de l\'adresse du site), puis rechargez la page.',
-    micMissing: 'Aucun micro n\'a été trouvé sur cet appareil. Branchez des écouteurs avec micro ou essayez depuis votre téléphone.',
-    micInsecure: 'Le micro ne peut pas être utilisé sur cette page. Ouvrez le site dans Chrome, Firefox ou Safari à jour.',
-    micOther: 'Le micro n\'a pas pu être activé. Fermez les autres applications qui l\'utilisent, puis réessayez.',
-    network: 'La connexion n\'a pas abouti. Vérifiez votre connexion internet, puis réessayez.',
+    micDenied: t('Vous avez refusé l\'accès au micro. Autorisez-le dans les réglages du navigateur (icône à gauche de l\'adresse du site), puis rechargez la page.'),
+    micMissing: t('Aucun micro n\'a été trouvé sur cet appareil. Branchez des écouteurs avec micro ou essayez depuis votre téléphone.'),
+    micInsecure: t('Le micro ne peut pas être utilisé sur cette page. Ouvrez le site dans Chrome, Firefox ou Safari à jour.'),
+    micOther: t('Le micro n\'a pas pu être activé. Fermez les autres applications qui l\'utilisent, puis réessayez.'),
+    network: t('La connexion n\'a pas abouti. Vérifiez votre connexion internet, puis réessayez.'),
     cut: WAIT.cut,
     cutAgain: WAIT.cut_again,
     unavailable: WAIT.unavailable,
     reconnecting: WAIT.reconnecting,
     // Sans accord masculin ou féminin : le même texte pour Teacher Joe et Teacher Rose.
     // Jamais « limite » ni « fournisseur » pour l'élève : un petit problème de connexion, revenir dans deux minutes.
-    quota: `${teacherName} a un petit problème de connexion. Revenez dans deux minutes au plus : votre temps non utilisé reste disponible.`,
-    pauseTooLong: 'La pause a duré trop longtemps : la conversation est terminée. Le temps déjà utilisé est décompté.',
+    quota: t(':teacher a un petit problème de connexion. Revenez dans deux minutes au plus : votre temps non utilisé reste disponible.', { teacher: teacherName }),
+    pauseTooLong: t('La pause a duré trop longtemps : la conversation est terminée. Le temps déjà utilisé est décompté.'),
     // Séance du jour et « Mes cours » : la séance s'arrête, mais les minutes non utilisées restent pour aujourd'hui.
-    pauseStopped: 'La pause a duré plus de :minutes minutes : la séance s\'est arrêtée. Vos minutes non utilisées restent disponibles aujourd\'hui.',
+    pauseStopped: t('La pause a duré plus de :minutes minutes : la séance s\'est arrêtée. Vos minutes non utilisées restent disponibles aujourd\'hui.'),
     slow: WAIT.slow,
     stuck: WAIT.stuck,
     stuckAuto: WAIT.stuck_auto ?? WAIT.stuck,
@@ -726,8 +729,8 @@ function renderTimer() {
 
     if (ui.timerLabel) {
         // Après le verdict de l'évaluation : le temps restant est celui du moment des questions.
-        ui.timerLabel.textContent = connectionPaused() ? 'Temps en pause (connexion)'
-            : (state.end.questions && !state.pendingReveal ? 'Mini-leçon et questions' : 'Temps restant');
+        ui.timerLabel.textContent = connectionPaused() ? t('Temps en pause (connexion)')
+            : (state.end.questions && !state.pendingReveal ? t('Mini-leçon et questions') : t('Temps restant'));
     }
 
     ui.timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -737,7 +740,7 @@ function renderTimer() {
 function makeLine(speaker) {
     const line = document.createElement('p');
     line.className = `line line-${speaker}`;
-    line.dataset.speaker = speaker === 'teacher' ? 'Professeur' : 'Vous';
+    line.dataset.speaker = speaker === 'teacher' ? t('Professeur') : t('Vous');
     // Heure de la réplique : quand sa ligne apparaît (la transcription peut arriver après la phrase).
     line.dataset.startedAt = String(Date.now());
     ui.subtitles.append(line);
@@ -1020,10 +1023,10 @@ function resumeAfterPause(seconds, name = teacherName, href = window.location.pa
     const minutes = Math.max(1, Math.floor(seconds / 60));
 
     return {
-        title: 'Votre séance s\'est arrêtée pendant la pause',
-        text: `Il vous reste ${minutes} minute${minutes > 1 ? 's' : ''} aujourd'hui. Touchez « Reprendre ma séance » : ${name} reprendra là où vous vous étiez arrêté.`,
+        title: t('Votre séance s\'est arrêtée pendant la pause'),
+        text: t(minutes > 1 ? 'Il vous reste :minutes minutes aujourd\'hui. Touchez « Reprendre ma séance » : :teacher reprendra là où vous vous étiez arrêté.' : 'Il vous reste :minutes minute aujourd\'hui. Touchez « Reprendre ma séance » : :teacher reprendra là où vous vous étiez arrêté.', { minutes, teacher: name }),
         href,
-        label: 'Reprendre ma séance',
+        label: t('Reprendre ma séance'),
     };
 }
 
@@ -1243,7 +1246,7 @@ async function switchMicrophone(id) {
         stream = await openMicrophone(id, true);
     } catch (error) {
         console.warn('Micro indisponible', error);
-        showError('Ce micro ne peut pas être utilisé. Choisissez-en un autre.');
+        showError(t('Ce micro ne peut pas être utilisé. Choisissez-en un autre.'));
         refreshMicrophones();
 
         return;
@@ -1799,7 +1802,7 @@ function nudgeTeacher() {
  *                           commence alors la séance chez le suivant (une seule fois)
  */
 async function connect({ planned = false, failed = null } = {}) {
-    setStatus(planned ? 'En conversation' : `${teacherName} arrive…`);
+    setStatus(planned ? t('En conversation') : t(':teacher arrive…', { teacher: teacherName }));
 
     // Fournisseur fermé à sa limite : le serveur le met de côté et donne le suivant (autre clé comprise).
     const exhausted = state.exhaustedProvider ?? null;
@@ -1838,7 +1841,7 @@ async function connect({ planned = false, failed = null } = {}) {
     if (switched) {
         state.resumeHandle = null;
         logEvent('reconnect', `bascule vers ${result.data.provider}`);
-        setStatus(MESSAGES.reconnecting ?? 'Reconnexion…');
+        setStatus(MESSAGES.reconnecting ?? t('Reconnexion…'));
     }
 
     if (board && state.config.phases) {
@@ -1898,14 +1901,14 @@ async function connect({ planned = false, failed = null } = {}) {
  */
 function connectionFailed(message) {
     if (!state.everReady) {
-        setStatus('Pas disponible pour le moment');
+        setStatus(t('Pas disponible pour le moment'));
         showError(message);
         setPhase('intro');
         ui.intro.hidden = false;
         ui.subtitles.hidden = true;
         ui.start.disabled = false;
     } else {
-        setStatus('Connexion coupée');
+        setStatus(t('Connexion coupée'));
         showError(`${message} ${MESSAGES.cutAgain}`);
         stageAlert(state.teacherDown ? MESSAGES.teacherDown : `${message} ${MESSAGES.cutAgain}`, true);
         ui.resume.hidden = false;
@@ -1940,7 +1943,7 @@ function handlersFor(transport, { planned, isResume, switched = false }) {
                 previous.close();
             }
 
-            setStatus('En conversation');
+            setStatus(t('En conversation'));
             showError('');
             stageAlert('');
             state.providerActivityAt = Date.now();
@@ -2302,13 +2305,13 @@ function showAssessmentResult(level, label, feedback) {
     // Même instant dans la vidéo : le niveau n'y entre que par ici (jamais avant le verdict).
     state.revealed = { level, label };
     recording.recorder?.revealLevel(level, label);
-    showOutcome(`<h2>Votre niveau : ${escapeHtml(level)}</h2>`
+    showOutcome(`<h2>${t('Votre niveau : :level', { level: escapeHtml(level) })}</h2>`
         + `<p><strong>${escapeHtml(label)}</strong></p>`
         + `<p>${escapeHtml(feedback)}</p>`);
     // Les formules (bouton orange) n'apparaissent qu'à la fin réelle de la conversation (finish) : jamais pendant
     // la mini-leçon, les questions ou la conclusion de Teacher Joe.
     // À la fin de la conversation, la carte « La suite » rappelle le niveau trouvé.
-    state.next = { ...state.next, title: `Votre niveau : ${level}` };
+    state.next = { ...state.next, title: t('Votre niveau : :level', { level }) };
 }
 
 /**
@@ -2438,15 +2441,15 @@ async function handleFunctionCall(call) {
 
         if (result.ok && result.data.passed && result.data.next_level) {
             state.next = {
-                title: `Bilan réussi : niveau ${result.data.level} validé !`,
-                text: `Votre programme ${result.data.next_level} est prêt : continuez avec ${teacherName}.`,
-                label: `Commencer mon programme ${result.data.next_level}`,
+                title: t('Bilan réussi : niveau :level validé !', { level: result.data.level }),
+                text: t('Votre programme :level est prêt : continuez avec :teacher.', { level: result.data.next_level, teacher: teacherName }),
+                label: t('Commencer mon programme :level', { level: result.data.next_level }),
             };
         } else if (result.ok && !result.data.passed) {
             state.next = {
-                title: 'Bilan à repasser',
-                text: 'Revoyez les unités à reprendre dans votre programme, puis repassez le bilan.',
-                label: 'Revoir les unités à reprendre',
+                title: t('Bilan à repasser'),
+                text: t('Revoyez les unités à reprendre dans votre programme, puis repassez le bilan.'),
+                label: t('Revoir les unités à reprendre'),
             };
         }
 
@@ -2549,7 +2552,7 @@ function onClose(event) {
         state.autoReconnects++;
         state.turns.reset();
         logEvent('reconnect', 'automatique');
-        setStatus(MESSAGES.reconnecting ?? 'Reconnexion…');
+        setStatus(MESSAGES.reconnecting ?? t('Reconnexion…'));
         stageAlert(state.teacherDown ? MESSAGES.stuckAuto : MESSAGES.reconnecting);
         setTimeout(() => connect(), 1500);
 
@@ -2558,7 +2561,7 @@ function onClose(event) {
 
     // La séance s'arrête proprement : le temps de la coupure est en pause, « Reprendre la séance » sur le professeur.
     const message = state.teacherDown ? MESSAGES.teacherDown : MESSAGES.cut;
-    setStatus('Connexion coupée');
+    setStatus(t('Connexion coupée'));
     showError(message);
     stageAlert(message, true);
     ui.resume.hidden = false;
@@ -2569,7 +2572,7 @@ function onClose(event) {
 async function start() {
     ui.start.disabled = true;
     showError('');
-    setStatus('Autorisation du micro…');
+    setStatus(t('Autorisation du micro…'));
 
     try {
         if (!state.audio) {
@@ -2577,7 +2580,7 @@ async function start() {
         }
     } catch (error) {
         ui.start.disabled = false;
-        setStatus('Micro indisponible');
+        setStatus(t('Micro indisponible'));
         showError({
             NotAllowedError: MESSAGES.micDenied,
             SecurityError: MESSAGES.micDenied,
@@ -2774,7 +2777,7 @@ function renderTurn() {
     // Évaluation, premier tour de l'élève : conseil général (des élèves n'avaient rien dit du tout) ; l'exemple
     // n'apparaît que s'il correspond à la question réellement posée (jamais « My name is … » après « How are you? »).
     const text = turn === 'listening'
-        ? listeningText(state.teacherSaid, { firstAnswer: mode === 'assessment' && !state.learnerAnswered })
+        ? listeningText(state.teacherSaid, { firstAnswer: mode === 'assessment' && !state.learnerAnswered, language: root.dataset.targetLanguage || 'en' })
         : TURN_TEXTS[turn];
 
     if (ui.turn.dataset.turn !== turn || ui.turnText.textContent !== text) {
@@ -2845,9 +2848,9 @@ function togglePause() {
         hideWaitNote();
         silenceTeacher();
         endMicStream();
-        setStatus('En pause');
+        setStatus(t('En pause'));
     } else {
-        setStatus('En conversation');
+        setStatus(t('En conversation'));
         unmuteVoiceStream();
 
         // Connexion fermée pendant la pause : elle est rouverte maintenant (le professeur reprend là où il était).
@@ -2954,7 +2957,7 @@ async function finish(reason, message = '') {
     ui.micWarning.hidden = true;
     ui.waitNote.hidden = true;
     navigator.mediaDevices?.removeEventListener?.('devicechange', refreshMicrophones);
-    setStatus(reason === 'time' ? 'Temps écoulé' : 'Terminé');
+    setStatus(reason === 'time' ? t('Temps écoulé') : t('Terminé'));
 
     if (message) {
         showError(message);
@@ -3035,7 +3038,7 @@ if (emailForm) {
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                error.textContent = data.errors?.email?.[0] ?? 'Enregistrement impossible pour le moment. Réessayez dans un instant.';
+                error.textContent = data.errors?.email?.[0] ?? t('Enregistrement impossible pour le moment. Réessayez dans un instant.');
                 error.hidden = false;
                 input?.focus();
 
@@ -3046,7 +3049,7 @@ if (emailForm) {
             document.getElementById('email-ask-done').hidden = false;
             sendText(state.config?.cues?.email_saved);
         } catch {
-            error.textContent = 'Connexion impossible. Vérifiez votre connexion internet, puis réessayez.';
+            error.textContent = t('Connexion impossible. Vérifiez votre connexion internet, puis réessayez.');
             error.hidden = false;
         } finally {
             button.disabled = false;

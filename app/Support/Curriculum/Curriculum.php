@@ -57,7 +57,15 @@ class Curriculum
     {
         $language = self::language($language);
 
-        return (string) (self::translation($language)['levels'][$level->value] ?? self::raw($level, $language)['title']);
+        $title = self::translation($language)['levels'][$level->value] ?? null;
+
+        if ($title === null) {
+            $title = (string) self::raw($level, $language)['title'];
+            // Notes dans une autre langue que celle du site : titre traduit (lang/*.json), sinon tel quel.
+            $title = self::displayLocale($language) !== self::NOTES_LANGUAGE[$language] ? __($title) : $title;
+        }
+
+        return (string) $title;
     }
 
     /**

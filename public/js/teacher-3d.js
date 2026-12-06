@@ -20,6 +20,8 @@ const CACHE = 'teacher3d';
 
 // Mots écrits à la craie : courts, pour tenir entiers même sur un téléphone en portrait.
 export const BOARD_LINES = ['Hello!', "Let's talk!"];
+// Lignes du tableau dans la langue apprise (config.boardLines), sinon celles d'origine.
+let boardLines = BOARD_LINES;
 const BOARD_Z = -0.6;
 // Plus grand tableau possible (celui d'avant), et bord droit gardé à l'écart de la tête.
 const BOARD_MAX = { left: -1.12, right: -0.22, bottom: 0.535, top: 1.065 };
@@ -55,7 +57,7 @@ export function boardLayout({ aspect, distance, fov = 30, target = [0, 0.57, 0] 
         return null;
     }
 
-    const lines = right - left < BOARD_ONE_LINE_WIDTH ? BOARD_LINES.slice(0, 1) : BOARD_LINES;
+    const lines = right - left < BOARD_ONE_LINE_WIDTH ? boardLines.slice(0, 1) : boardLines;
 
     return { left, right, bottom, top, lines, visible: { left: cx - halfWidth, right: cx + halfWidth, top: centerY + halfHeight, bottom: centerY - halfHeight } };
 }
@@ -252,6 +254,9 @@ export async function createTeacher3D({ container, config, onProgress = () => {}
 
 class Teacher3D {
     constructor(THREE, gltf, container, config, reducedMotion) {
+        if (Array.isArray(config?.boardLines) && config.boardLines.length) {
+            boardLines = config.boardLines;
+        }
         this.THREE = THREE;
         this.config = config;
         this.container = container;
@@ -416,7 +421,7 @@ class Teacher3D {
         // Vidéo : tableau à une place fixe (config.board : bords et lignes), plus large et lisible.
         const fixed = this.video && this.config.board;
         const layout = fixed
-            ? { left: fixed.left, right: fixed.right, bottom: fixed.bottom, top: fixed.top, lines: fixed.lines ?? BOARD_LINES }
+            ? { left: fixed.left, right: fixed.right, bottom: fixed.bottom, top: fixed.top, lines: fixed.lines ?? boardLines }
             : boardLayout({ aspect: this.camera.aspect, distance, fov: this.camera.fov, target: this.config.model.camera.target });
         const key = layout ? [layout.left, layout.right, layout.bottom, layout.top].map((v) => v.toFixed(3)).join() : 'none';
 

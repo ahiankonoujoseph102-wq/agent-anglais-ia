@@ -20,7 +20,7 @@ class LoginRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'phone' => PhoneNumber::normalize($this->input('phone')) ?? $this->input('phone'),
+            'phone' => PhoneNumber::normalize($this->input('phone'), ['de' => 'DE'][app()->getLocale()] ?? null) ?? $this->input('phone'),
         ]);
     }
 
@@ -46,7 +46,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'phone' => 'Numéro de téléphone ou mot de passe incorrect.',
+                'phone' => __('Numéro de téléphone ou mot de passe incorrect.'),
             ]);
         }
 
@@ -67,7 +67,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'phone' => 'Trop de tentatives. Réessayez dans '.max(1, (int) ceil($seconds / 60)).' minute(s).',
+            'phone' => __('Trop de tentatives. Réessayez dans :minutes minute(s).', ['minutes' => max(1, (int) ceil($seconds / 60))]),
         ]);
     }
 

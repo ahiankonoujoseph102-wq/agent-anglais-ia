@@ -10,10 +10,10 @@ enum PaymentStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Pending => 'En attente de vérification',
             self::Validated => 'Validé',
             self::Rejected => 'Refusé',
-        };
+        });
     }
 }

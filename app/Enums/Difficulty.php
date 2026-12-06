@@ -15,12 +15,12 @@ enum Difficulty: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Speaking => 'Parler',
             self::Listening => 'Comprendre',
             self::Pronunciation => 'La prononciation',
             self::Grammar => 'La grammaire',
             self::Vocabulary => 'Le vocabulaire',
-        };
+        });
     }
 }

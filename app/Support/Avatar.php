@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Support\Languages\Languages;
 use App\Support\Teachers\Teacher;
 
 /**
@@ -38,6 +39,12 @@ class Avatar
                 'worklet' => self::asset('teacher3d/lib/headworklet.min.js'),
                 'lipsync' => self::asset('teacher3d/lib/lipsync-en.bin'),
             ],
+            // Mots du tableau du décor, dans la langue apprise (anglais : ceux d'origine).
+            'boardLines' => [
+                'en' => ['Hello!', "Let's talk!"],
+                'fr' => ['Bonjour !', 'On parle ?'],
+                'de' => ['Hallo!', 'Los geht’s!'],
+            ][Languages::targetOf(auth()->user())] ?? null,
             'model' => [
                 'url' => self::asset($model['file']),
                 'size' => (int) @filesize(public_path($model['file'])),

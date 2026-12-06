@@ -43,7 +43,7 @@ class RegisterRequest extends FormRequest
             'target_language' => ['required', Rule::in(Languages::targets(app()->getLocale()))],
             'phone' => ['required', 'string', 'regex:/^\+[1-9]\d{7,14}$/', 'unique:users,phone'],
             // Tous les pays du monde, ou « Autre pays » ; absent (ancien formulaire) : déduit de l'indicatif.
-            'country' => ['nullable', 'string', Rule::in([...array_keys(Countries::all()), Countries::OTHER])],
+            'country' => [app()->getLocale() === 'fr' ? 'nullable' : 'required', 'string', Rule::in([...array_keys(Countries::all()), Countries::OTHER])],
             // Obligatoire à l'inscription (rappels, relances, documents de révision) ; reste facultative pour les
             // comptes plus anciens (« Mon compte »).
             'email' => ['required', ...array_slice(EmailAddress::rules(), 1)],
@@ -51,7 +51,7 @@ class RegisterRequest extends FormRequest
             'password' => ['required', Password::min(8)],
             'ambassador_code' => ['nullable', 'string', 'max:20', function (string $attribute, mixed $value, \Closure $fail) {
                 if (AmbassadorReferrals::findActive((string) $value) === null) {
-                    $fail('Ce code ambassadeur n\'existe pas. Vérifiez-le, ou laissez le champ vide.');
+                    $fail(__('Ce code ambassadeur n\'existe pas. Vérifiez-le, ou laissez le champ vide.'));
                 }
             }],
         ];
@@ -63,11 +63,12 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Ce numéro de téléphone n\'est pas valide. Écrivez-le avec l\'indicatif de votre pays, par exemple +228 90 12 34 56 ou +237 6 77 12 34 56.',
+            'phone.regex' => __('Ce numéro de téléphone n\'est pas valide. Écrivez-le avec l\'indicatif de votre pays, par exemple +228 90 12 34 56 ou +237 6 77 12 34 56.'),
             'country.in' => __('Choisissez votre pays dans la liste.'),
             'target_language.in' => __('Choisissez la langue que vous voulez apprendre.'),
-            'phone.unique' => 'Un compte existe déjà avec ce numéro. Connectez-vous.',
-            'ambassador_code.max' => 'Ce code ambassadeur n\'existe pas. Vérifiez-le, ou laissez le champ vide.',
+            'phone.unique' => __('Un compte existe déjà avec ce numéro. Connectez-vous.'),
+            'country.required' => __('Choisissez votre pays dans la liste.'),
+            'ambassador_code.max' => __('Ce code ambassadeur n\'existe pas. Vérifiez-le, ou laissez le champ vide.'),
         ] + EmailAddress::messages();
     }
 }

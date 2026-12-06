@@ -8,6 +8,7 @@
  * Les calculs sont testés par tests/js/course-upload.test.mjs. Sans JavaScript, la galerie (pages[]) et
  * le PDF (pdf) s'envoient tels quels.
  */
+import { t as tr } from './i18n.js';
 
 export const DEFAULT_MAX_SIDE = 1600;
 export const DEFAULT_QUALITY = 0.82;
@@ -54,7 +55,7 @@ export function addPages(current, added, max) {
  * PDF trop lourd : « Votre fichier dépasse 20 mégaoctets : envoyez seulement les pages utiles. »
  */
 export function pdfTooHeavy(maxBytes) {
-    return `Votre fichier dépasse ${Math.round(maxBytes / 1024 / 1024)} mégaoctets : envoyez seulement les pages utiles.`;
+    return tr('Votre fichier dépasse :size mégaoctets : envoyez seulement les pages utiles.', { size: Math.round(maxBytes / 1024 / 1024) });
 }
 
 /**
@@ -168,7 +169,7 @@ if (typeof document !== 'undefined' && document.querySelector('[data-course-form
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'btn btn-light course-preview-remove';
-            remove.textContent = item.pdf ? 'Retirer le PDF' : `Retirer la page ${index + 1}`;
+            remove.textContent = item.pdf ? tr('Retirer le PDF') : tr('Retirer la page :number', { number: index + 1 });
             remove.addEventListener('click', () => {
                 if (item.pdf) {
                     state.pdf = null;
@@ -211,7 +212,7 @@ if (typeof document !== 'undefined' && document.querySelector('[data-course-form
 
         if (state.pdf) {
             state.pdf = null;
-            say('Le PDF a été retiré : une leçon est faite soit de photos, soit d\'un PDF.');
+            say(tr('Le PDF a été retiré : une leçon est faite soit de photos, soit d\'un PDF.'));
         }
 
         const { pages, refused } = addPages(state.photos, images, maxPhotos);
@@ -219,7 +220,7 @@ if (typeof document !== 'undefined' && document.querySelector('[data-course-form
 
         state.busy = true;
         submit.disabled = true;
-        say('Préparation des photos…');
+        say(tr('Préparation des photos…'));
 
         try {
             for (const file of fresh) {
@@ -232,7 +233,7 @@ if (typeof document !== 'undefined' && document.querySelector('[data-course-form
                 }
 
                 if (ready.size > photoMaxBytes) {
-                    say(`Une photo est trop lourde (${formatBytes(ready.size)}) : ${formatBytes(photoMaxBytes)} au plus.`);
+                    say(tr('Une photo est trop lourde (:size) : :max au plus.', { size: formatBytes(ready.size), max: formatBytes(photoMaxBytes) }));
                     continue;
                 }
 
@@ -246,8 +247,8 @@ if (typeof document !== 'undefined' && document.querySelector('[data-course-form
         sync();
 
         if (refused > 0) {
-            say(`${maxPhotos} pages au plus par leçon : ${refused} photo${refused > 1 ? 's' : ''} non ajoutée${refused > 1 ? 's' : ''}.`);
-        } else if (status.textContent === 'Préparation des photos…') {
+            say(tr(refused > 1 ? ':max pages au plus par leçon : :count photos non ajoutées.' : ':max pages au plus par leçon : :count photo non ajoutée.', { max: maxPhotos, count: refused }));
+        } else if (status.textContent === tr('Préparation des photos…')) {
             say('');
         }
     };
@@ -268,7 +269,7 @@ if (typeof document !== 'undefined' && document.querySelector('[data-course-form
         state.photos = [];
         state.pdf = file;
         sync();
-        say(hadPhotos ? 'Les photos ont été retirées : une leçon est faite soit de photos, soit d\'un PDF.' : '');
+        say(hadPhotos ? tr('Les photos ont été retirées : une leçon est faite soit de photos, soit d\'un PDF.') : '');
     };
 
     // Photo prise ou choisie : on ajoute, puis on vide le champ pour pouvoir rechoisir le même fichier.
@@ -291,7 +292,7 @@ if (typeof document !== 'undefined' && document.querySelector('[data-course-form
             event.preventDefault();
 
             if (!state.busy) {
-                say('Ajoutez d\'abord une photo ou un PDF.');
+                say(tr('Ajoutez d\'abord une photo ou un PDF.'));
             }
 
             return;

@@ -16,8 +16,8 @@
     $installBar = $install || ($tabbar && ! request()->routeIs('welcome.*', 'install', 'payment.create'));
     // Référencement : seules les pages publiques (App\Support\Seo::INDEXABLE_ROUTES) sont indexées.
     $indexable ??= Seo::indexable();
-    $pageTitle = $title ? $title.' · '.config('platform.name') : config('platform.name').' · '.str_replace(':teacher', (string) config('avatar.model.name'), (string) config('platform.brand.home_title'));
-    $pageDescription = $description ?: config('platform.brand.tagline');
+    $pageTitle = $title ? __($title).' · '.config('platform.name') : config('platform.name').' · '.str_replace(':teacher', (string) config('avatar.model.name'), __((string) config('platform.brand.home_title')));
+    $pageDescription = $description ? __($description) : __((string) config('platform.brand.tagline'));
     // Fond léger des pages publiques autres que l'accueil (refonte, point 5) : deux formes floues en CSS, aucune image.
     $publicPage = $indexable && ! request()->routeIs('home');
 @endphp
@@ -45,7 +45,7 @@
     @if ($indexable || $share)
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ config('platform.name') }}">
-        <meta property="og:locale" content="fr_FR">
+        <meta property="og:locale" content="{{ ['fr' => 'fr_FR', 'en' => 'en_US', 'de' => 'de_DE'][app()->getLocale()] ?? 'fr_FR' }}">
         <meta property="og:title" content="{{ $pageTitle }}">
         <meta property="og:description" content="{{ $pageDescription }}">
         <meta property="og:url" content="{{ Seo::canonical() }}">
@@ -53,7 +53,7 @@
         <meta property="og:image:type" content="image/jpeg">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
-        <meta property="og:image:alt" content="{{ $shareAlt ?? config('platform.name').' : '.config('platform.brand.tagline') }}">
+        <meta property="og:image:alt" content="{{ $shareAlt ?? config('platform.name').' : '.__((string) config('platform.brand.tagline')) }}">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $pageTitle }}">
         <meta name="twitter:description" content="{{ $pageDescription }}">
@@ -71,7 +71,10 @@
          Chrome gardée AVANT le chargement de app.js (sinon elle peut être perdue, et « Installer » ne ferait plus que
          des explications : voir public/js/app.js). --}}
     <script>document.documentElement.classList.add('js');if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.classList.add('is-standalone');addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installPrompt=e;document.documentElement.classList.add('can-install');});</script>
-    <script type="module" src="{{ Asset::url('js/app.js') }}" data-sw="{{ asset('sw.js') }}" data-install-reminder="{{ Asset::url('js/install-reminder.js') }}" data-installed-message="{{ config('platform.name') }} est installée : retrouvez {{ auth()->check() ? \App\Support\Teachers\Teachers::forUser(auth()->user())->name() : config('avatar.model.name') }} sur votre écran d'accueil."></script>
+    <script type="module" src="{{ Asset::url('js/app.js') }}" data-sw="{{ asset('sw.js') }}" data-install-reminder="{{ Asset::url('js/install-reminder.js') }}" data-installed-message="{{ __(':platform est installée : retrouvez :teacher sur votre écran d\'accueil.', ['platform' => config('platform.name'), 'teacher' => auth()->check() ? \App\Support\Teachers\Teachers::forUser(auth()->user())->name() : config('avatar.model.name')]) }}"></script>
+    @if (app()->getLocale() !== 'fr' && is_file($jsStrings = lang_path('js/'.app()->getLocale().'.json')))
+        <script type="application/json" id="i18n-strings">{!! file_get_contents($jsStrings) !!}</script>
+    @endif
     @stack('head')
     {{-- Données structurées de la page, après celles propres à la page (WebPage, ContactPage, AboutPage) et fil d'Ariane, sur les pages indexées. --}}
     @if ($indexable)
@@ -80,7 +83,7 @@
     @endif
 </head>
 <body @class(['has-tabbar' => $tabbar, 'admin' => $isAdminPage, 'is-admin-user' => $user?->isStaff(), 'is-ambassador-user' => $user?->isAmbassador(), 'page-public' => $publicPage]) data-icon-style="{{ \App\Support\IconStyle::current() }}">
-    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <a class="skip-link" href="#contenu">{{ __('Aller au contenu') }}</a>
 
     <header class="site-header">
         <div class="container">
@@ -90,45 +93,45 @@
                     // Liens du compte connecté : la même liste dans le menu (téléphone, tablette)
                     // et dans la navigation complète (ordinateur, 1200 pixels et plus).
                     $links = array_values(array_filter([
-                        $user->isStaff() ? ['route' => 'admin.payments.pending', 'active' => 'admin.*', 'icon' => 'shield', 'label' => 'Administration', 'badge' => $pendingPaymentsCount] : null,
-                        ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'home', 'label' => 'Mon espace'],
-                        ['route' => 'program.show', 'active' => 'program.*', 'icon' => 'calendar', 'label' => 'Mon programme'],
-                        ['route' => 'lessons.history', 'active' => 'lessons.history', 'icon' => 'list', 'label' => 'Mes séances'],
-                        ['route' => 'courses.index', 'active' => 'courses.*', 'icon' => 'book', 'label' => 'Mes cours'],
-                        $user->isAmbassador() ? ['route' => 'ambassador.show', 'active' => 'ambassador.*', 'icon' => 'award', 'label' => 'Espace ambassadeur'] : null,
-                        ['route' => 'account.edit', 'active' => 'account.*', 'icon' => 'user', 'label' => 'Mon compte'],
+                        $user->isStaff() ? ['route' => 'admin.payments.pending', 'active' => 'admin.*', 'icon' => 'shield', 'label' => __('Administration'), 'badge' => $pendingPaymentsCount] : null,
+                        ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'home', 'label' => __('Mon espace')],
+                        ['route' => 'program.show', 'active' => 'program.*', 'icon' => 'calendar', 'label' => __('Mon programme')],
+                        ['route' => 'lessons.history', 'active' => 'lessons.history', 'icon' => 'list', 'label' => __('Mes séances')],
+                        ['route' => 'courses.index', 'active' => 'courses.*', 'icon' => 'book', 'label' => __('Mes cours')],
+                        $user->isAmbassador() ? ['route' => 'ambassador.show', 'active' => 'ambassador.*', 'icon' => 'award', 'label' => __('Espace ambassadeur')] : null,
+                        ['route' => 'account.edit', 'active' => 'account.*', 'icon' => 'user', 'label' => __('Mon compte')],
                         // Avis : « Donner mon avis » pour un élève qui peut en laisser un, sinon la page publique des avis
                         // (l'équipe ne laisse jamais d'avis). Dans le menu seulement : la navigation d'ordinateur reste courte.
                         \App\Support\Reviews\Reviews::canReview($user)
-                            ? ['route' => 'reviews.edit', 'active' => 'reviews.edit', 'icon' => 'star', 'label' => $user->review()->exists() ? 'Mon avis' : 'Donner mon avis', 'menu_only' => true]
-                            : ['route' => 'reviews.index', 'active' => 'reviews.index', 'icon' => 'star', 'label' => 'Avis des élèves', 'menu_only' => true],
-                        ['route' => 'contact', 'active' => 'contact', 'icon' => 'bubble', 'label' => 'Aide'],
+                            ? ['route' => 'reviews.edit', 'active' => 'reviews.edit', 'icon' => 'star', 'label' => $user->review()->exists() ? __('Mon avis') : __('Donner mon avis'), 'menu_only' => true]
+                            : ['route' => 'reviews.index', 'active' => 'reviews.index', 'icon' => 'star', 'label' => __('Avis des élèves'), 'menu_only' => true],
+                        ['route' => 'contact', 'active' => 'contact', 'icon' => 'bubble', 'label' => __('Aide')],
                     ]));
                 @endphp
-                <nav class="nav nav-desktop" aria-label="Navigation principale">
+                <nav class="nav nav-desktop" aria-label="{{ __('Navigation principale') }}">
                     @foreach (array_filter($links, fn ($link) => empty($link['menu_only'])) as $link)
                         <a href="{{ route($link['route']) }}" @class([$tab($link['active'])]) @if (request()->routeIs($link['active'])) aria-current="page" @endif>
                             <x-icon :name="$link['icon']" /> {{ $link['label'] }}
                             @if (($link['badge'] ?? 0) > 0)
-                                <span class="badge badge-alert" title="Paiements en attente">{{ $link['badge'] }}</span>
+                                <span class="badge badge-alert" title="{{ __('Paiements en attente') }}">{{ $link['badge'] }}</span>
                             @endif
                         </a>
                     @endforeach
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="btn btn-link"><x-icon name="logout" /> Déconnexion</button>
+                        <button type="submit" class="btn btn-link"><x-icon name="logout" /> {{ __('Déconnexion') }}</button>
                     </form>
                 </nav>
 
                 {{-- Téléphone et tablette : un seul bouton « Menu » (<details> : fonctionne sans JavaScript, au clavier). --}}
                 <details class="menu" data-menu>
-                    <summary class="menu-button" aria-label="Ouvrir le menu">
-                        <x-icon name="menu" /> <span>Menu</span>
+                    <summary class="menu-button" aria-label="{{ __('Ouvrir le menu') }}">
+                        <x-icon name="menu" /> <span>{{ __('Menu') }}</span>
                         @if ($user->isStaff() && $pendingPaymentsCount > 0)
-                            <span class="badge badge-alert" title="Paiements en attente">{{ $pendingPaymentsCount }}</span>
+                            <span class="badge badge-alert" title="{{ __('Paiements en attente') }}">{{ $pendingPaymentsCount }}</span>
                         @endif
                     </summary>
-                    <nav class="menu-panel" aria-label="Navigation principale">
+                    <nav class="menu-panel" aria-label="{{ __('Navigation principale') }}">
                         @foreach ($links as $link)
                             <a href="{{ route($link['route']) }}" @class([$tab($link['active'])]) @if (request()->routeIs($link['active'])) aria-current="page" @endif>
                                 <x-icon :name="$link['icon']" /> <span>{{ $link['label'] }}</span>
@@ -137,18 +140,18 @@
                                 @endif
                             </a>
                         @endforeach
-                        <a href="{{ route('install') }}" data-install-link @if (request()->routeIs('install')) aria-current="page" @endif><x-icon name="download" /> <span>Installer l'application</span></a>
+                        <a href="{{ route('install') }}" data-install-link @if (request()->routeIs('install')) aria-current="page" @endif><x-icon name="download" /> <span>{{ __("Installer l'application") }}</span></a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit"><x-icon name="logout" /> <span>Déconnexion</span></button>
+                            <button type="submit"><x-icon name="logout" /> <span>{{ __('Déconnexion') }}</span></button>
                         </form>
                     </nav>
                 </details>
             @else
-                <nav class="nav" aria-label="Navigation principale">
+                <nav class="nav" aria-label="{{ __('Navigation principale') }}">
                     <x-lang-switch compact />
-                    <a href="{{ route('login') }}" @class([$tab('login')]) @if (request()->routeIs('login')) aria-current="page" @endif>Connexion</a>
-                    <a class="nav-cta" href="{{ route('register') }}">Inscription</a>
+                    <a href="{{ route('login') }}" @class([$tab('login')]) @if (request()->routeIs('login')) aria-current="page" @endif>{{ __('Connexion') }}</a>
+                    <a class="nav-cta" href="{{ route('register') }}">{{ __('Inscription') }}</a>
                 </nav>
             @endif
         </div>
@@ -176,7 +179,7 @@
                      style="--toast-delay: {{ min(10, 4 + intdiv(mb_strlen((string) session('status')), 25)) }}s">
                     <x-icon name="check-circle" />
                     <div>{{ session('status') }}</div>
-                    <button type="button" class="toast-close" data-toast-close aria-label="Fermer le message" hidden><x-icon name="close" /></button>
+                    <button type="button" class="toast-close" data-toast-close aria-label="{{ __('Fermer le message') }}" hidden><x-icon name="close" /></button>
                 </div>
             @endif
 
@@ -187,13 +190,13 @@
                     <x-icon name="alert" />
                     <div>
                         @if ($errors->count() > 1)
-                            {{ $errors->count() }} points à corriger :
+                            {{ __(':count points à corriger :', ['count' => $errors->count()]) }}
                         @else
-                            À corriger :
+                            {{ __('À corriger :') }}
                         @endif
                         {{ $errors->first() }}
                     </div>
-                    <button type="button" class="toast-close" data-toast-close aria-label="Fermer le message" hidden><x-icon name="close" /></button>
+                    <button type="button" class="toast-close" data-toast-close aria-label="{{ __('Fermer le message') }}" hidden><x-icon name="close" /></button>
                 </div>
             @endif
 
@@ -205,16 +208,16 @@
                 $backToTop = $crumb !== null || $routeName === 'guides.show';
             @endphp
             @if ($crumb !== null)
-                <nav class="breadcrumb page-crumb small" aria-label="Fil d'Ariane">
-                    <span class="sr-only">Vous êtes ici :</span>
-                    <a href="{{ route('home') }}">Accueil</a> › <span aria-current="page">{{ $crumb }}</span>
+                <nav class="breadcrumb page-crumb small" aria-label="{{ __("Fil d'Ariane") }}">
+                    <span class="sr-only">{{ __('Vous êtes ici :') }}</span>
+                    <a href="{{ route('home') }}">{{ __('Accueil') }}</a> › <span aria-current="page">{{ $crumb }}</span>
                 </nav>
             @endif
 
             {{ $slot }}
 
             @if ($backToTop)
-                <p class="back-top"><a href="#contenu"><x-icon name="chevron-right" /> Revenir en haut de la page</a></p>
+                <p class="back-top"><a href="#contenu"><x-icon name="chevron-right" /> {{ __('Revenir en haut de la page') }}</a></p>
             @endif
 
             @if ($installBar)
@@ -222,16 +225,16 @@
                 <div class="install" id="install" hidden>
                     <span class="icon-bubble icon-bubble-primary"><x-icon name="download" /></span>
                     <p data-install-android>
-                        <strong>Installer l'application</strong>
-                        <span class="install-more">Ouvrez {{ config('platform.name') }} directement depuis l'écran d'accueil de votre téléphone.</span>
+                        <strong>{{ __("Installer l'application") }}</strong>
+                        <span class="install-more">{{ __("Ouvrez :platform directement depuis l'écran d'accueil de votre téléphone.", ['platform' => config('platform.name')]) }}</span>
                     </p>
                     <p data-install-ios hidden>
-                        <strong>Ajouter à l'écran d'accueil</strong>
-                        Sur iPhone : touchez « Partager » <x-icon name="share" label="Partager" />, puis « Sur l'écran d'accueil ».
-                        <a href="{{ route('install') }}">Voir comment faire</a>
+                        <strong>{{ __("Ajouter à l'écran d'accueil") }}</strong>
+                        {{ __('Sur iPhone : touchez « Partager »') }} <x-icon name="share" :label="__('Partager')" />{{ __(", puis « Sur l'écran d'accueil ».") }}
+                        <a href="{{ route('install') }}">{{ __('Voir comment faire') }}</a>
                     </p>
-                    <a href="{{ route('install') }}" class="btn" data-install-button>Installer</a>
-                    <button type="button" class="install-close" data-install-close title="Fermer"><x-icon name="close" label="Fermer" /></button>
+                    <a href="{{ route('install') }}" class="btn" data-install-button>{{ __('Installer') }}</a>
+                    <button type="button" class="install-close" data-install-close title="{{ __('Fermer') }}"><x-icon name="close" :label="__('Fermer')" /></button>
                 </div>
             @endif
         </div>
@@ -242,14 +245,14 @@
             <div class="footer-grid">
                 <div>
                     <x-logo variant="footer" />
-                    <p class="footer-tagline">{{ config('platform.brand.tagline') }}</p>
+                    <p class="footer-tagline">{{ __((string) config('platform.brand.tagline')) }}</p>
                 </div>
                 @php($contact = \App\Support\SiteSettings::contact())
                 <ul class="footer-list">
                     @if ($contact['address'])
                         <li><x-icon name="pin" /> <span>{{ $contact['address'] }}</span></li>
                     @endif
-                    <li><x-icon name="clock" /> <span>{{ $contact['hours'] }}</span></li>
+                    <li><x-icon name="clock" /> <span>{{ __($contact['hours']) }}</span></li>
                     @if ($contact['phones'])
                         {{-- Un numéro par ligne, chacun facile à toucher. --}}
                         <li><x-icon name="phone" />
@@ -268,17 +271,18 @@
                     @if ($contact['whatsapp'])
                         <li><a href="{{ \App\Support\WhatsApp::url($contact['whatsapp']) }}" target="_blank" rel="noopener">WhatsApp</a></li>
                     @endif
-                    <li><a href="{{ route('contact') }}">Contact</a></li>
-                    <li><a href="{{ route('about') }}">À propos</a></li>
-                    <li><a href="{{ route('guides.index') }}">Guides gratuits</a></li>
-                    <li><a href="{{ route('reviews.index') }}">Avis des élèves</a></li>
-                    <li><a href="{{ route('ambassador.join') }}">Devenir ambassadeur</a></li>
-                    <li><a href="{{ route('privacy') }}">Confidentialité</a></li>
-                    <li data-install-link-item><a href="{{ route('install') }}" data-install-link>Installer l'application</a></li>
+                    <li><a href="{{ route('contact') }}">{{ __('Contact') }}</a></li>
+                    <li><a href="{{ route('about') }}">{{ __('À propos') }}</a></li>
+                    @if (app()->getLocale() === 'fr')<li><a href="{{ route('guides.index') }}">{{ __('Guides gratuits') }}</a></li>@endif
+                    <li><a href="{{ route('reviews.index') }}">{{ __('Avis des élèves') }}</a></li>
+                    <li><a href="{{ route('ambassador.join') }}">{{ __('Devenir ambassadeur') }}</a></li>
+                    <li><a href="{{ route('privacy') }}">{{ __('Confidentialité') }}</a></li>
+                    <li data-install-link-item><a href="{{ route('install') }}" data-install-link>{{ __("Installer l'application") }}</a></li>
                 </ul>
                 @if (request()->routeIs(...(array) config('platform.contact.social_routes', [])))
                     <x-social-links class="footer-links" />
                 @endif
+                @if (app()->getLocale() === 'fr')
                 @guest
                     {{-- Visiteurs (et moteurs de recherche) : les pages « Apprendre l'anglais » de chaque pays. --}}
                     <ul class="footer-links footer-countries" aria-label="Apprendre l'anglais dans votre pays">
@@ -291,23 +295,24 @@
                         <li><a href="{{ route('interview') }}">Préparer un entretien en anglais</a></li>
                     </ul>
                 @endguest
+                @endif
             </div>
             <x-lang-switch class="footer-lang" />
             <div class="footer-bottom">
-                <p>&copy; {{ date('Y') }} {{ config('platform.name') }} — Apprenez l'anglais à l'oral, depuis votre téléphone.</p>
+                <p>&copy; {{ date('Y') }} {{ config('platform.name') }} — {{ __("Apprenez l'anglais à l'oral, depuis votre téléphone.") }}</p>
                 @if (config('platform.brand.developer'))
-                    <p class="footer-signature">Développé par <strong>{{ config('platform.brand.developer') }}</strong></p>
+                    <p class="footer-signature">{{ __('Développé par') }} <strong>{{ config('platform.brand.developer') }}</strong></p>
                 @endif
             </div>
         </div>
     </footer>
 
     @if ($tabbar)
-        <nav class="tabbar" aria-label="Navigation de l'espace apprenant">
-            <a href="{{ route('dashboard') }}" @class([$tab('dashboard')]) @if (request()->routeIs('dashboard')) aria-current="page" @endif><x-icon name="home" /> Mon espace</a>
-            <a href="{{ route('program.show') }}" @class([$tab('program.*')]) @if (request()->routeIs('program.*')) aria-current="page" @endif><x-icon name="calendar" /> Programme</a>
-            <a href="{{ route('lessons.history') }}" @class([$tab('lessons.history')]) @if (request()->routeIs('lessons.history')) aria-current="page" @endif><x-icon name="list" /> Séances</a>
-            <a href="{{ route('contact') }}" @class([$tab('contact')]) @if (request()->routeIs('contact')) aria-current="page" @endif><x-icon name="whatsapp" /> Aide</a>
+        <nav class="tabbar" aria-label="{{ __("Navigation de l'espace apprenant") }}">
+            <a href="{{ route('dashboard') }}" @class([$tab('dashboard')]) @if (request()->routeIs('dashboard')) aria-current="page" @endif><x-icon name="home" /> {{ __('Mon espace') }}</a>
+            <a href="{{ route('program.show') }}" @class([$tab('program.*')]) @if (request()->routeIs('program.*')) aria-current="page" @endif><x-icon name="calendar" /> {{ __('Programme') }}</a>
+            <a href="{{ route('lessons.history') }}" @class([$tab('lessons.history')]) @if (request()->routeIs('lessons.history')) aria-current="page" @endif><x-icon name="list" /> {{ __('Séances') }}</a>
+            <a href="{{ route('contact') }}" @class([$tab('contact')]) @if (request()->routeIs('contact')) aria-current="page" @endif><x-icon name="whatsapp" /> {{ __('Aide') }}</a>
         </nav>
     @endif
 </body>

@@ -5,6 +5,7 @@ namespace App\Support\Live;
 use App\Models\CourseSession;
 use App\Models\Lesson;
 use App\Models\User;
+use App\Support\Languages\Languages;
 
 /**
  * « Comment travailler avec moi » (config/teacher.php → working_together) : au début des premières séances,
@@ -69,8 +70,23 @@ class WorkingTogether
      *
      * @return list<array{en: string, fr: string}>
      */
-    public static function phrases(): array
+    public static function phrases(?User $user = null): array
     {
+        $user ??= auth()->user();
+
+        // Autre paire de langues : la phrase dans la langue apprise, son sens dans la langue de l'élève.
+        if ($user instanceof User && ! Languages::isOriginal($user)) {
+            $target = Languages::targetOf($user);
+            $support = Languages::localeOf($user);
+            $line = fn (string $in, int $i) => strtr((string) config("languages.useful_phrases.{$in}.{$i}"), [
+                ':support' => Languages::name($support, $in),
+                ':target' => Languages::name($target, $in),
+            ]);
+
+            return array_map(fn (int $i) => ['en' => $line($target, $i), 'fr' => $line($support, $i), 'lang' => $target],
+                array_keys((array) config("languages.useful_phrases.{$target}")));
+        }
+
         return array_values(array_map(
             fn (array $phrase) => ['en' => (string) $phrase['en'], 'fr' => (string) $phrase['fr']],
             (array) config('teacher.useful_phrases'),

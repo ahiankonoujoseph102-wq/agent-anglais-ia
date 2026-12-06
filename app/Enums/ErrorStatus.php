@@ -9,9 +9,9 @@ enum ErrorStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Open => 'À revoir',
             self::Resolved => 'Corrigée',
-        };
+        });
     }
 }

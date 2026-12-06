@@ -3,6 +3,8 @@
 namespace App\Support\Gemini;
 
 use App\Enums\Level;
+use App\Support\Languages\LanguagePair;
+use App\Support\Languages\Languages;
 use App\Support\PrivateStorage;
 use App\Support\Speech\SpeechFiles;
 use App\Support\Speech\SpeechProvider;
@@ -27,8 +29,15 @@ class LevelMessage
     /** Pause après un échec, en secondes (aucune nouvelle demande pendant ce temps). */
     public const RETRY_AFTER = 600;
 
-    public static function text(Level $level): string
+    public static function text(Level $level, ?LanguagePair $pair = null): string
     {
+        // Autre paire de langues : message générique, dans la langue de l'élève, qui nomme la langue apprise.
+        if ($pair !== null && ! $pair->isOriginal()) {
+            $text = (string) config("teacher.level_messages.generic.{$level->value}");
+
+            return $text === '' ? '' : __($text, ['language' => Languages::name($pair->target, $pair->support)], $pair->support);
+        }
+
         return (string) config("teacher.level_messages.texts.{$level->value}");
     }
 
@@ -41,18 +50,18 @@ class LevelMessage
      * Chemin du message : porte le fournisseur et la voix ; change si le fournisseur, la voix, le modèle,
      * le texte ou le ton changent.
      */
-    public static function path(Level $level, SpeechProvider $provider): string
+    public static function path(Level $level, SpeechProvider $provider, ?LanguagePair $pair = null): string
     {
-        return self::DIRECTORY.'/'.$level->value.'-'.$provider->name().'-'.self::legacyName($level, $provider);
+        return self::DIRECTORY.'/'.$level->value.'-'.$provider->name().'-'.self::legacyName($level, $provider, $pair);
     }
 
     /**
      * Fin du nom : « {voix}-{empreinte}.wav » (nom complet des fichiers de Gemini d'avant le choix du fournisseur).
      */
-    private static function legacyName(Level $level, SpeechProvider $provider): string
+    private static function legacyName(Level $level, SpeechProvider $provider, ?LanguagePair $pair = null): string
     {
         $hash = substr(sha1(implode('|', array_filter([
-            $provider->model(), $provider->voice(), self::text($level), self::style($provider->teacher()), $provider->settings(),
+            $provider->model(), $provider->voice(), self::text($level, $pair), self::style($provider->teacher(), $pair), $provider->settings(),
         ], fn ($part) => $part !== ''))), 0, 16);
 
         return $provider->voice().'-'.$hash.'.wav';
@@ -73,25 +82,29 @@ class LevelMessage
     }
 
     /** Ton du message pour ce professeur (Teacher Joe : celui de la configuration). */
-    public static function style(Teacher $teacher): string
+    public static function style(Teacher $teacher, ?LanguagePair $pair = null): string
     {
-        return $teacher->speechStyle((string) config('teacher.level_messages.style'));
+        $style = $teacher->speechStyle((string) config('teacher.level_messages.style'));
+
+        // Autre paire : dit dans la langue de l'élève (« speaking English … the few German words »).
+        return $pair !== null && ! $pair->isOriginal() ? $pair->adapt($style) : $style;
     }
 
     /**
      * Le message d'un niveau (un seul morceau), dit par ce professeur (null : professeur par défaut).
      */
-    public static function message(Level $level, ?Teacher $teacher = null): VoiceMessage
+    public static function message(Level $level, ?Teacher $teacher = null, ?LanguagePair $pair = null): VoiceMessage
     {
         $teacher ??= Teachers::default();
-        $label = self::label($level).($teacher->isDefault() ? '' : ' ('.$teacher->name().')');
+        $pair = $pair?->isOriginal() ? null : $pair;
+        $label = self::label($level).($teacher->isDefault() ? '' : ' ('.$teacher->name().')').($pair ? ' ['.$pair->target.'-'.$pair->support.']' : '');
 
         return new VoiceMessage(
-            'level:'.($teacher->isDefault() ? '' : $teacher->key.':').$level->value,
+            'level:'.($teacher->isDefault() ? '' : $teacher->key.':').($pair ? $pair->target.'-'.$pair->support.':' : '').$level->value,
             $label,
-            [['label' => $label, 'text' => self::text($level)]],
-            self::style($teacher),
-            fn (string $text, SpeechProvider $provider) => self::path($level, $provider),
+            [['label' => $label, 'text' => self::text($level, $pair)]],
+            self::style($teacher, $pair),
+            fn (string $text, SpeechProvider $provider) => self::path($level, $provider, $pair),
             $teacher->isDefault() ? null : $teacher,
         );
     }
@@ -126,10 +139,10 @@ class LevelMessage
     /**
      * Le message de ce niveau est-il prêt à être joué tout de suite (fichier gardé chez son fournisseur) ?
      */
-    public static function ready(Level $level, ?Teacher $teacher = null): bool
+    public static function ready(Level $level, ?Teacher $teacher = null, ?LanguagePair $pair = null): bool
     {
         try {
-            $message = self::message($level, $teacher);
+            $message = self::message($level, $teacher, $pair);
             $provider = $message->provider();
 
             return $provider !== null && $message->isCompleteAt($provider);
@@ -142,15 +155,15 @@ class LevelMessage
      * Fait préparer le message de ce niveau APRÈS la réponse (verdict de l'évaluation, page de résultat), s'il
      * manque : l'apprenant le trouve prêt. Jamais d'erreur visible.
      */
-    public static function queue(Level $level, ?Teacher $teacher = null): void
+    public static function queue(Level $level, ?Teacher $teacher = null, ?LanguagePair $pair = null): void
     {
-        if (self::ready($level, $teacher) || SpeechProviders::available() === []) {
+        if (self::ready($level, $teacher, $pair) || SpeechProviders::available() === []) {
             return;
         }
 
-        defer(static function () use ($level, $teacher) {
+        defer(static function () use ($level, $teacher, $pair) {
             try {
-                app(self::class)->get($level, $teacher);
+                app(self::class)->get($level, $teacher, $pair);
             } catch (\Throwable $e) {
                 report($e);
             }
@@ -185,18 +198,19 @@ class LevelMessage
      * pas disponible : la page affiche alors le texte. Un seul morceau : il est dit en entier par UN fournisseur,
      * celui qui l'a déjà, sinon le premier, dans l'ordre réglé, qui réussit à le générer.
      */
-    public function get(Level $level, ?Teacher $teacher = null): ?string
+    public function get(Level $level, ?Teacher $teacher = null, ?LanguagePair $pair = null): ?string
     {
-        $message = self::message($level, $teacher);
+        $pair = $pair?->isOriginal() ? null : $pair;
+        $message = self::message($level, $teacher, $pair);
         $disk = PrivateStorage::disk();
         $provider = $message->provider();
 
         if ($provider !== null && $message->isCompleteAt($provider)) {
-            return $disk->get(self::path($level, $provider));
+            return $disk->get(self::path($level, $provider, $pair));
         }
 
         foreach (SpeechProviders::available($message->teacher) as $provider) {
-            $wav = $this->generate($message, $level, $provider);
+            $wav = $this->generate($message, $level, $provider, $pair);
 
             if ($wav !== null) {
                 return $wav;
@@ -206,9 +220,9 @@ class LevelMessage
         return null;
     }
 
-    private function generate(VoiceMessage $message, Level $level, SpeechProvider $provider): ?string
+    private function generate(VoiceMessage $message, Level $level, SpeechProvider $provider, ?LanguagePair $pair = null): ?string
     {
-        $path = self::path($level, $provider);
+        $path = self::path($level, $provider, $pair);
         $failed = 'level-message-failed:'.$path;
         $disk = PrivateStorage::disk();
 

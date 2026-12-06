@@ -5,10 +5,10 @@
 @php
     $level = $chosen?->value ?? $found?->value;
     [$nextText, $nextHref, $nextLabel] = match (true) {
-        $hasSubscription => ['Votre accès est ouvert : retrouvez votre programme et votre séance du jour dans votre espace.', route('dashboard'), 'Aller à mon espace'],
-        $level !== null => ["Votre programme {$level} vous attend : choisissez votre formule pour commencer avec ".$assessment->teacher()->name().'.', '#formules', 'Choisir ma formule'],
-        $canChoose => ['Choisissez le niveau qui vous ressemble : votre programme sera construit à partir de lui.', '#autre-niveau', 'Choisir mon niveau'],
-        default => ['Retrouvez votre programme dans votre espace.', route('dashboard'), 'Aller à mon espace'],
+        $hasSubscription => [__('Votre accès est ouvert : retrouvez votre programme et votre séance du jour dans votre espace.'), route('dashboard'), __('Aller à mon espace')],
+        $level !== null => [__('Votre programme :level vous attend : choisissez votre formule pour commencer avec :teacher.', ['level' => $level, 'teacher' => $assessment->teacher()->name()]), '#formules', __('Choisir ma formule')],
+        $canChoose => [__('Choisissez le niveau qui vous ressemble : votre programme sera construit à partir de lui.'), '#autre-niveau', __('Choisir mon niveau')],
+        default => [__('Retrouvez votre programme dans votre espace.'), route('dashboard'), __('Aller à mon espace')],
     };
 @endphp
 @php
@@ -18,14 +18,13 @@
 <div class="result-next" id="suite">
     @if ($trialOffer)
         <p class="result-next-text">
-            Essayez maintenant un vrai cours avec {{ \App\Support\Teachers\Teachers::forUser(auth()->user())->name() }} :
-            {{ \App\Support\Trial::minutes() }} minutes offertes, une fois par compte, à utiliser dans les {{ \App\Support\Trial::validity() }}.
+            {{ __('Essayez maintenant un vrai cours avec :teacher : :minutes minutes offertes, une fois par compte, à utiliser dans les :validity.', ['teacher' => \App\Support\Teachers\Teachers::forUser(auth()->user())->name(), 'minutes' => \App\Support\Trial::minutes(), 'validity' => \App\Support\Trial::validity()]) }}
         </p>
         <form method="POST" action="{{ route('trial.claim') }}">
             @csrf
-            <button type="submit" class="btn btn-accent btn-lg btn-next"><x-icon name="gift" /> Commencer mon essai gratuit</button>
+            <button type="submit" class="btn btn-accent btn-lg btn-next"><x-icon name="gift" /> {{ __('Commencer mon essai gratuit') }}</button>
         </form>
-        <p><a href="#formules">Voir les formules</a></p>
+        <p><a href="#formules">{{ __('Voir les formules') }}</a></p>
     @else
         <p class="result-next-text">{{ $nextText }}</p>
         <a class="btn btn-accent btn-lg btn-next" href="{{ $nextHref }}">{{ $nextLabel }} <x-icon name="arrow-right" /></a>

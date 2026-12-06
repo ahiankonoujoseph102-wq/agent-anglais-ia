@@ -3,6 +3,7 @@
  * Le service worker du site (public/sw.js) affiche la notification et ouvre la séance au toucher. Rien n'est
  * envoyé ailleurs qu'à notre serveur ; la clé publique VAPID est publique.
  */
+import { t as tr } from './i18n.js';
 
 import { keyToBytes } from './admin-alerts.js';
 
@@ -35,7 +36,7 @@ function init(root) {
 
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
         enable.hidden = true;
-        say('Ce navigateur ne sait pas recevoir de notifications : vous recevrez vos rappels par e-mail. Sur iPhone, installez d\'abord l\'application.');
+        say(tr('Ce navigateur ne sait pas recevoir de notifications : vous recevrez vos rappels par e-mail. Sur iPhone, installez d\'abord l\'application.'));
 
         return;
     }
@@ -51,7 +52,7 @@ function init(root) {
         show(subscription !== null);
 
         if (Notification.permission === 'denied') {
-            say('Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du téléphone, puis revenez ici.');
+            say(tr('Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du téléphone, puis revenez ici.'));
         }
 
         return subscription;
@@ -62,7 +63,7 @@ function init(root) {
 
         try {
             if (await Notification.requestPermission() !== 'granted') {
-                say('Permission refusée : vous recevrez vos rappels par e-mail seulement.');
+                say(tr('Permission refusée : vous recevrez vos rappels par e-mail seulement.'));
 
                 return;
             }
@@ -75,7 +76,7 @@ function init(root) {
             await post(root.dataset.subscribeUrl, 'POST', subscription.toJSON());
             show(true);
         } catch {
-            say('Impossible d\'activer les rappels sur ce téléphone. Réessayez dans un instant.');
+            say(tr('Impossible d\'activer les rappels sur ce téléphone. Réessayez dans un instant.'));
         }
     });
 
@@ -93,7 +94,7 @@ function init(root) {
 
             show(false);
         } catch {
-            say('Impossible d\'arrêter les rappels pour le moment. Réessayez.');
+            say(tr('Impossible d\'arrêter les rappels pour le moment. Réessayez.'));
         }
     });
 

@@ -15,13 +15,13 @@ enum Skill: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Fluency => 'Aisance',
             self::Pronunciation => 'Prononciation',
             self::Grammar => 'Grammaire',
             self::Vocabulary => 'Vocabulaire',
             self::Comprehension => 'Compréhension',
-        };
+        });
     }
 
     /**

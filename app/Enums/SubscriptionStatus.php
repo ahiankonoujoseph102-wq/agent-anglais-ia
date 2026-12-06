@@ -15,13 +15,13 @@ enum SubscriptionStatus: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Pending => 'En attente de paiement',
             self::Active => 'Active',
             self::Provisional => 'Accès provisoire',
             self::Suspended => 'Accès provisoire terminé',
             self::Expired => 'Expirée',
             self::Cancelled => 'Annulée',
-        };
+        });
     }
 }

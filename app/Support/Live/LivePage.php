@@ -50,6 +50,6 @@ final class LivePage
             return null;
         }
 
-        return response()->json(['message' => (string) config('platform.live.messages.superseded'), 'superseded' => true], 409);
+        return response()->json(['message' => __((string) config('platform.live.messages.superseded')), 'superseded' => true], 409);
     }
 }

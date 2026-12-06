@@ -6,5 +6,5 @@
 @props(['teacherName' => null])
 <p {{ $attributes->merge(['class' => 'install-hint']) }} data-install-hint>
     <x-icon name="download" />
-    <span>Installez {{ config('platform.name') }} pour retrouver {{ $teacherName ?? \App\Support\Teachers\Teachers::forUser(auth()->user())->name() }} en un geste. <a href="{{ route('install') }}" data-install-link>Installer l'application</a></span>
+    <span>{{ __('Installez :platform pour retrouver :teacher en un geste.', ['platform' => config('platform.name'), 'teacher' => $teacherName ?? \App\Support\Teachers\Teachers::forUser(auth()->user())->name()]) }} <a href="{{ route('install') }}" data-install-link>{{ __("Installer l'application") }}</a></span>
 </p>

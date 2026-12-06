@@ -6,6 +6,7 @@
  *   - alerte quand rien n'est capté alors que c'est à l'apprenant de parler
  *     (cas typique : un appareil Bluetooth a pris le micro).
  */
+import { t as tr } from './i18n.js';
 
 /**
  * Micros disponibles (résultat de enumerateDevices), sans doublons : sur
@@ -39,20 +40,20 @@ export function micLabel(name, index = 0) {
     const raw = (name || '').toLowerCase();
 
     if (/bluetooth|\bbt\b|airpods|buds|hands-?free|\bsco\b/.test(raw)) {
-        return 'Écouteurs ou enceinte Bluetooth';
+        return tr('Écouteurs ou enceinte Bluetooth');
     }
 
     if (/usb/.test(raw)) {
-        return 'Micro USB';
+        return tr('Micro USB');
     }
 
     // Android : « Speakerphone » et « Headset earpiece » sont des micros du téléphone lui-même.
     if (/speakerphone|earpiece|built-?in|internal|interne|bottom|top|back|front/.test(raw)) {
-        return 'Micro du téléphone';
+        return tr('Micro du téléphone');
     }
 
     if (/headset|headphone|casque|écouteur|wired|jack/.test(raw)) {
-        return 'Écouteurs avec fil';
+        return tr('Écouteurs avec fil');
     }
 
     if (raw === '') {
@@ -60,11 +61,11 @@ export function micLabel(name, index = 0) {
     }
 
     if (raw.startsWith('default')) {
-        return 'Micro par défaut';
+        return tr('Micro par défaut');
     }
 
     if (/phone|téléphone|microphone|micro/.test(raw)) {
-        return 'Micro du téléphone';
+        return tr('Micro du téléphone');
     }
 
     return name.length > 40 ? `${name.slice(0, 37)}…` : name;

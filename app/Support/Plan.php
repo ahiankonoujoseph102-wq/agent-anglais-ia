@@ -56,9 +56,9 @@ final readonly class Plan
     public function periodLabel(): string
     {
         return match ($this->period) {
-            'week' => 'par semaine',
-            'month' => 'par mois',
-            default => 'pour '.$this->durationDays.' jours',
+            'week' => __('par semaine'),
+            'month' => __('par mois'),
+            default => __('pour :days jours', ['days' => $this->durationDays]),
         };
     }
 }

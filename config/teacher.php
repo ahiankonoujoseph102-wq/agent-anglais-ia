@@ -263,6 +263,16 @@ return [
             'C1' => 'Bravo, c\'est un très beau niveau ! Votre niveau est C1, avancé. Vous vous exprimez avec facilité. Nos séances vous aideront à affiner cet anglais : les nuances, les expressions idiomatiques, les débats et les présentations exigeantes. Touchez le bouton orange de cette page, et continuons à pratiquer chaque jour.',
             'C2' => 'Impressionnant ! Votre niveau est C2, maîtrise. Votre anglais est excellent. Avec moi, vous pourrez le pratiquer chaque jour, sur des sujets exigeants, pour garder toute cette aisance. Touchez le bouton orange de cette page : ce sera un plaisir de converser avec vous.',
         ],
+        // Autres paires de langues (App\Support\Languages\LanguagePair) : messages sans lieu ni langue en dur, dits dans
+        // la langue de l'élève (traductions dans lang/*.json) ; :language = langue apprise, écrite dans cette langue.
+        'generic' => [
+            'A1' => 'Bravo, vous avez fait le premier pas ! Votre niveau est A1, débutant. C\'est un très bon point de départ. Ensemble, nous allons apprendre les phrases utiles de tous les jours en :language : vous présenter, demander votre chemin, faire vos achats. Chaque jour, vous parlez, et je corrige vos erreurs avec vous. Touchez le bouton orange de cette page : je vous attends pour notre première séance !',
+            'A2' => 'Bravo ! Votre niveau est A2, élémentaire. Vous avez déjà de bonnes bases : vous comprenez des phrases simples et vous savez parler de vous. Maintenant, nous allons gagner en assurance : parler plus longtemps, avec moins d\'hésitations, dans les situations de tous les jours. Touchez le bouton orange de cette page, et commençons dès aujourd\'hui !',
+            'B1' => 'Félicitations ! Votre niveau est B1, intermédiaire. Vous vous débrouillez déjà en :language, et c\'est une vraie force. Ensemble, nous allons rendre votre façon de parler plus précise et plus naturelle, pour raconter, expliquer et donner votre avis. Touchez le bouton orange de cette page : votre prochaine étape commence maintenant.',
+            'B2' => 'Félicitations ! Votre niveau est B2, intermédiaire avancé. Vous parlez avec aisance sur beaucoup de sujets. Pour aller plus loin, nous allons travailler la précision, les expressions naturelles et la prononciation, pour convaincre en réunion, en entretien ou en présentation. Touchez le bouton orange de cette page, et passons au niveau supérieur ensemble.',
+            'C1' => 'Bravo, c\'est un très beau niveau ! Votre niveau est C1, avancé. Vous vous exprimez avec facilité. Nos séances vous aideront à affiner votre :language : les nuances, les expressions idiomatiques, les débats et les présentations exigeantes. Touchez le bouton orange de cette page, et continuons à pratiquer chaque jour.',
+            'C2' => 'Impressionnant ! Votre niveau est C2, maîtrise. Votre :language est excellent. Avec moi, vous pourrez le pratiquer chaque jour, sur des sujets exigeants, pour garder toute cette aisance. Touchez le bouton orange de cette page : ce sera un plaisir de converser avec vous.',
+        ],
     ],
 
     // Questions sur le site pendant une conversation (la fiche « SITE GUIDE » suit ces règles).

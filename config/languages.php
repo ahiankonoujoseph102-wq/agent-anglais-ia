@@ -47,6 +47,14 @@ return [
     // Nom de chaque langue dans SA propre langue (sélecteur d'interface).
     'native' => ['fr' => 'Français', 'en' => 'English', 'de' => 'Deutsch'],
 
+    // « Phrases utiles » d'une séance, dans chaque langue (:support = langue de l'élève, :target = langue apprise,
+    // noms écrits dans la langue de la phrase). La paire d'origine garde config/teacher.php → useful_phrases.
+    'useful_phrases' => [
+        'en' => ['I don\'t understand.', 'Can you repeat, please?', 'More slowly, please.', 'Can you explain in :support, please?', 'How do you say … in :target?', 'What does … mean?', 'Let me think.'],
+        'fr' => ['Je ne comprends pas.', 'Pouvez-vous répéter, s\'il vous plaît ?', 'Plus lentement, s\'il vous plaît.', 'Pouvez-vous expliquer en :support, s\'il vous plaît ?', 'Comment dit-on … en :target ?', 'Que veut dire … ?', 'Laissez-moi réfléchir.'],
+        'de' => ['Ich verstehe nicht.', 'Können Sie das bitte wiederholen?', 'Langsamer, bitte.', 'Können Sie das bitte auf :support erklären?', 'Wie sagt man … auf :target?', 'Was bedeutet …?', 'Lassen Sie mich nachdenken.'],
+    ],
+
     // Norme enseignée (consignes du professeur, remplace le bloc de l'anglais américain pour l'allemand et le français).
     'standard' => [
         'de' => <<<'TXT'

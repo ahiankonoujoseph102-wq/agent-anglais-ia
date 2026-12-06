@@ -16,14 +16,14 @@ enum Level: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::A1 => 'Débutant',
             self::A2 => 'Élémentaire',
             self::B1 => 'Intermédiaire',
             self::B2 => 'Intermédiaire avancé',
             self::C1 => 'Avancé',
             self::C2 => 'Maîtrise',
-        };
+        });
     }
 
     /**

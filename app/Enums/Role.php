@@ -11,10 +11,10 @@ enum Role: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Learner => 'Apprenant',
             self::Admin => 'Administrateur',
             self::Assistant => 'Assistant',
-        };
+        });
     }
 }

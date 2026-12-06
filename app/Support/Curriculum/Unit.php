@@ -53,9 +53,9 @@ final readonly class Unit
     public static function lessonFocusLabel(int $lessonNumber): string
     {
         return match ($lessonNumber) {
-            1 => 'Vocabulaire et expressions',
-            2 => 'Grammaire en situation',
-            default => 'Prononciation et révision de l\'unité',
+            1 => __('Vocabulaire et expressions'),
+            2 => __('Grammaire en situation'),
+            default => __('Prononciation et révision de l\'unité'),
         };
     }
 }

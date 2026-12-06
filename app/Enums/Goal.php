@@ -22,7 +22,7 @@ enum Goal: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Work => 'Le travail',
             self::Studies => 'Les études',
             self::Travel => 'Les voyages',
@@ -35,7 +35,7 @@ enum Goal: string
             self::Clients => 'Parler avec des clients ou partenaires',
             self::Confidence => 'Avoir confiance et oser parler',
             self::Media => 'Comprendre les films, les séries et les chansons',
-        };
+        });
     }
 
     /**

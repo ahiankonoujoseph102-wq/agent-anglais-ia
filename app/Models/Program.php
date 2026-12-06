@@ -163,6 +163,22 @@ class Program extends Model
     /** « le lundi, mercredi et vendredi », ou « tous les jours » : à placer dans une phrase. */
     public function studyDaysPhrase(): string
     {
+        // Site en anglais ou en allemand : « every day », « on Monday and Friday », « am Montag und Freitag ».
+        if (($locale = app()->getLocale()) === 'en' || $locale === 'de') {
+            $days = array_values(array_unique(array_map('intval', $this->study_days ?? [])));
+
+            if (count($days) >= 7) {
+                return $locale === 'en' ? 'every day' : 'jeden Tag';
+            }
+
+            sort($days);
+            $names = array_map(fn (int $day) => \Carbon\Carbon::create(2024, 1, $day)->locale($locale)->dayName, $days);
+            $last = array_pop($names);
+            $list = $names === [] ? (string) $last : implode(', ', $names).($locale === 'en' ? ' and ' : ' und ').$last;
+
+            return ($locale === 'en' ? 'on ' : 'am ').$list;
+        }
+
         return count(array_unique($this->study_days ?? [])) >= 7 ? 'tous les jours' : 'le '.$this->studyDaysLabel();
     }
 

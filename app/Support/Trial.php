@@ -42,7 +42,7 @@ final class Trial
     /** Durée de validité en toutes lettres (« 48 heures »). */
     public static function validity(): string
     {
-        return self::validHours().' heures';
+        return __(':hours heures', ['hours' => self::validHours()]);
     }
 
     /**

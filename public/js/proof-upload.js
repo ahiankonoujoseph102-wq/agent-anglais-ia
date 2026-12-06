@@ -3,6 +3,7 @@
  * quand l'image est trop lourde (connexion mobile, forfait limité).
  * Les calculs sont testés par tests/js/proof-upload.test.mjs.
  */
+import { t as tr } from './i18n.js';
 import { revealBetween } from './pay-view.js';
 
 // Au-delà, l'image est réduite : le texte d'une capture reste lisible à 2000 pixels.
@@ -88,7 +89,7 @@ if (typeof document !== 'undefined') {
         const file = input.files?.[0];
 
         if (name) {
-            name.textContent = file ? file.name : 'Aucune capture choisie';
+            name.textContent = file ? file.name : tr('Aucune capture choisie');
         }
 
         // Capture choisie : le CSS montre l'aperçu et « Envoyer ma capture » (data-has-file).
@@ -103,7 +104,7 @@ if (typeof document !== 'undefined') {
 
         busy = true;
         submit.disabled = true;
-        say('Préparation de l\'image…');
+        say(tr('Préparation de l\'image…'));
 
         try {
             const ready = await compress(file);
@@ -112,9 +113,9 @@ if (typeof document !== 'undefined') {
                 const transfer = new DataTransfer();
                 transfer.items.add(ready);
                 input.files = transfer.files;
-                say(`Image allégée : ${formatBytes(file.size)} → ${formatBytes(ready.size)}.`);
+                say(tr('Image allégée : :before → :after.', { before: formatBytes(file.size), after: formatBytes(ready.size) }));
             } else {
-                say(`Image prête : ${formatBytes(file.size)}.`);
+                say(tr('Image prête : :size.', { size: formatBytes(file.size) }));
             }
 
             preview.src = URL.createObjectURL(ready);
@@ -142,7 +143,7 @@ if (typeof document !== 'undefined') {
 
         submit.disabled = true;
         submit.dataset.label ??= submit.textContent;
-        submit.textContent = 'Lecture de votre capture…';
+        submit.textContent = tr('Lecture de votre capture…');
     });
 
     // Retour arrière vers la page gardée en mémoire : le bouton redevient utilisable.

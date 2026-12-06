@@ -82,7 +82,7 @@ class LessonController extends Controller
             'title' => 'Ma séance du jour',
             // UNE ligne courte sous « Commencer » ; le détail est replié sous « Avant de commencer ».
             'intro' => DailyTime::remainingSentence($remaining),
-            'introMore' => 'Ce temps du jour est partagé avec « Mes cours ». '.$teacher->name().' vous annoncera la durée au début, puis vous préviendra quand la fin approche.',
+            'introMore' => __('Ce temps du jour est partagé avec « Mes cours ». :teacher vous annoncera la durée au début, puis vous préviendra quand la fin approche.', ['teacher' => $teacher->name()]),
             'remainingSeconds' => $remaining,
             'board' => $board,
             // Abonné payant sans adresse e-mail : champ montré sur l'écran de la séance (le professeur la demande).
