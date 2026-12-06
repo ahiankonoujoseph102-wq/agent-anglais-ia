@@ -38,6 +38,8 @@ final readonly class Unit
         public array $situations,
         // Langue apprise (anglais, allemand, français) : App\Support\Curriculum\Curriculum::languages().
         public string $language = 'en',
+        // Langue des notes (titres, sens du vocabulaire, règles) : celle du fichier, ou celle de la traduction.
+        public string $notes = 'fr',
     ) {}
 
     public function code(): string

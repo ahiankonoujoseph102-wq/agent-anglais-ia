@@ -360,7 +360,7 @@ class LessonBoards
         $unit = $lesson->unit();
         $phrases = [];
         // Notes du programme dans une autre langue que celle de l'élève : aucune traduction montrée.
-        $glossed = Curriculum::NOTES_LANGUAGE[$program->languageCode()] === $program->languagePair()->support;
+        $glossed = $unit->notes === $program->languagePair()->support;
         // Phrases de la langue apprise entre « » : l'anglais (lettres simples), l'allemand et le français (accents).
         $target = $program->languageCode() === Languages::ENGLISH ? '/^[A-Za-z0-9 ,.!?\'’()\/-]+$/' : '/^[\p{L}0-9 ,.!?\'’()\/-]+$/u';
 

@@ -12,6 +12,7 @@ use App\Http\Requests\Program\QuestionnaireRequest;
 use App\Models\User;
 use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\ProgramBuilder;
+use App\Support\Curriculum\UnitTranslations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,6 +38,8 @@ class ProgramController extends Controller
 
         $lessons = $program->programLessons()->get()->each->setRelation('program', $program);
         $current = $lessons->first(fn ($lesson) => $lesson->status === ProgramLessonStatus::Pending);
+        // Notes du programme dans une autre langue que celle du site : traduites après la réponse, une fois.
+        UnitTranslations::queue($program->languageCode(), app()->getLocale(), $program->level);
 
         return view('program.show', [
             'program' => $program,
@@ -58,6 +61,8 @@ class ProgramController extends Controller
     {
         $program = $request->user()->activeProgram ?? abort(404);
         abort_unless($number >= 1 && $number <= Curriculum::UNITS_PER_LEVEL, 404);
+
+        UnitTranslations::queue($program->languageCode(), app()->getLocale(), $program->level);
 
         return view('program.unit', [
             'program' => $program,

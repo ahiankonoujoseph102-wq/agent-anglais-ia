@@ -94,6 +94,8 @@ class ProgramBuilder
         });
 
         $program->content = ['intro' => $this->intro($user, $program)];
+        // Notes du programme dans la langue du site de l'élève (si elle n'est pas celle des notes), après la réponse.
+        UnitTranslations::queue($program->languageCode(), Languages::localeOf($user), $program->level);
         $program->save();
 
         // Tableau de la première leçon, préparé après la réponse (jamais au moment de la connexion à la séance).

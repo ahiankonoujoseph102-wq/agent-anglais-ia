@@ -109,9 +109,29 @@ class Curriculum
     {
         $locale = app()->getLocale();
 
-        return $locale !== self::NOTES_LANGUAGE[$language] && is_file(self::translationPath($language, $locale))
+        return $locale !== self::NOTES_LANGUAGE[$language] && Languages::isLocale($locale)
             ? $locale
             : self::NOTES_LANGUAGE[$language];
+    }
+
+    /**
+     * Les notes d'une unité, telles qu'écrites dans le fichier (UnitTranslations les traduit).
+     *
+     * @return array<string, mixed>
+     */
+    public static function rawUnit(Level $level, int $number, string $language = Languages::ENGLISH): array
+    {
+        return array_values(self::raw($level, self::language($language))['units'])[$number - 1]
+            ?? throw new RuntimeException("Unité {$number} introuvable pour {$level->value}.");
+    }
+
+    /**
+     * Vide les unités gardées en mémoire (après une traduction, dans les tests).
+     */
+    public static function flush(): void
+    {
+        self::$cache = [];
+        UnitTranslations::forget();
     }
 
     public static function translationPath(string $language, string $locale): string
@@ -128,7 +148,7 @@ class Curriculum
     {
         $locale = self::displayLocale($language);
 
-        if ($locale === self::NOTES_LANGUAGE[$language]) {
+        if ($locale === self::NOTES_LANGUAGE[$language] || ! is_file(self::translationPath($language, $locale))) {
             return [];
         }
 
@@ -151,20 +171,26 @@ class Curriculum
         $units = [];
         $translated = self::translation($language)['units'][$level->value] ?? [];
 
+        $locale = self::displayLocale($language);
+
         foreach (array_values(self::raw($level, $language)['units']) as $index => $unit) {
-            $own = $translated[$index + 1] ?? [];
+            // Traduction écrite à la main (resources/curriculum/i18n), sinon celle préparée par UnitTranslations.
+            $own = $translated[$index + 1]
+                ?? ($locale !== self::NOTES_LANGUAGE[$language] ? UnitTranslations::stored($language, $locale, $level, $index + 1) : null)
+                ?? [];
             $units[$index + 1] = new Unit(
                 level: $level,
                 number: $index + 1,
                 title: $own['title'] ?? $unit['title'],
                 objectives: $own['objectives'] ?? $unit['objectives'],
-                vocabulary: $unit['vocabulary'],
-                grammar: $unit['grammar'],
-                functions: $unit['functions'],
-                pronunciation: $unit['pronunciation'],
-                spoken: $unit['spoken'] ?? [],
-                pitfalls: $unit['pitfalls'] ?? [],
+                vocabulary: $own['vocabulary'] ?? $unit['vocabulary'],
+                grammar: $own['grammar'] ?? $unit['grammar'],
+                functions: $own['functions'] ?? $unit['functions'],
+                pronunciation: $own['pronunciation'] ?? $unit['pronunciation'],
+                spoken: $own['spoken'] ?? $unit['spoken'] ?? [],
+                pitfalls: $own['pitfalls'] ?? $unit['pitfalls'] ?? [],
                 language: $language,
+                notes: $own !== [] ? $locale : self::NOTES_LANGUAGE[$language],
                 situations: array_map(
                     fn (array $situation, int $i) => new Situation(
                         $own['situations'][$i]['title'] ?? $situation['title'],

@@ -25,6 +25,7 @@ final class TextRequest
         'diagnostic' => 'Essai du diagnostic',
         'rehearsal' => 'Banc d\'essai du professeur',
         'clarity' => 'Clarté des voix (Essai des voix)',
+        'curriculum' => 'Traduction des unités du programme',
     ];
 
     /**

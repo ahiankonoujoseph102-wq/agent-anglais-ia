@@ -18,7 +18,7 @@
         <h2><x-icon name="book" /> Vocabulaire clé</h2>
         <dl class="summary vocabulary">
             @foreach ($unit->vocabulary as $english => $french)
-                <dt lang="en">{{ $english }}</dt><dd>{{ $french }}</dd>
+                <dt lang="{{ $unit->language }}">{{ $english }}</dt><dd>{{ $french }}</dd>
             @endforeach
         </dl>
     </section>
