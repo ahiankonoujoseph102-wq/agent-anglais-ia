@@ -3,8 +3,10 @@
 // Le site doit tourner (php artisan serve) : la page charge le vrai module des séances (public/js/teacher-3d.js).
 // Usage : node tools/brand/teacher-expressions.mjs [adresse-du-site] [chemin-de-chromium] [--rose]
 // --rose : fabrique aussi le portrait fixe de Teacher Rose (public/images/teacher-rose.webp).
+// --mutovox : SEULEMENT les images de l'édition partenaire MUTOVOX (public/images/mutovox/ : portraits de Teacher Joe
+// et de Teacher Rose, pastille « pensif »), avec les modèles en tenue MUTOVOX et les couleurs du décor.
 import { chromium } from 'playwright-core';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -18,6 +20,29 @@ await page.waitForFunction(() => window.ready === true);
 // Expression du module des séances (EXPRESSIONS de teacher-3d.js) ; nom du fichier ⇒ expression et cadrage
 // (petit rond : visage seul).
 const face = { target: [0, 0.70, 0], half_height: 0.2, half_width: 0.2, eye_height: 0.72 };
+// Portraits fixes : cadrages EXACTS de public/images/teacher-joe.webp (retrouvé par comparaison des images) et de
+// teacher-rose.webp. Les pages recadrent ces portraits sur le visage (CSS) : ne jamais changer ces cadrages.
+const portrait = { target: [0, 0.47, 0], half_height: 0.45, half_width: 0.45, eye_height: 0.68 };
+const rosePortrait = { target: [0, 0.47, 0], half_height: 0.42, half_width: 0.42, eye_height: 0.68 };
+
+if (process.argv.includes('--mutovox')) {
+    const palette = { accent: '#ff6b4a', primary: '#0a4f62', board: '#0d3f4d' };
+    const out = here + '../../public/images/mutovox/';
+    mkdirSync(out, { recursive: true });
+    const jobs = [
+        ['teacher-joe.webp', { names: ['neutral'], size: 560, quality: 0.8, camera: portrait, model: 'mutovox/teacher-joe', smile: 0.3 }],
+        ['teacher-rose.webp', { names: ['neutral'], size: 560, quality: 0.8, camera: rosePortrait, model: 'mutovox/teacher-rose', smile: 0.45 }],
+        ['teacher-joe-pensif.webp', { names: ['thinking'], size: 192, quality: 0.82, camera: face, model: 'mutovox/teacher-joe', smile: 0.3 }],
+    ];
+    for (const [file, options] of jobs) {
+        const images = await page.evaluate((o) => window.renderExpressions(o), { settle: 1.2, palette, ...options });
+        const data = Buffer.from(images[options.names[0]].split(',')[1], 'base64');
+        writeFileSync(out + file, data);
+        console.log('mutovox/' + file, data.length, 'octets');
+    }
+    await browser.close();
+    process.exit(0);
+}
 const files = { pensif: ['thinking', face] };
 
 for (const [file, [name, camera]] of Object.entries(files)) {

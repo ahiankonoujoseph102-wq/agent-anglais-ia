@@ -51,7 +51,7 @@
         </div>
 
         <figure class="hero-media rise" style="--i: 2">
-            <img src="{{ Asset::url('images/teacher-joe.webp') }}" width="560" height="560" alt="{{ $teacher }}, le professeur d'anglais de {{ $platform }}" fetchpriority="high">
+            <img src="{{ Asset::url(config('platform.brand.portrait')) }}" width="560" height="560" alt="{{ $teacher }}, le professeur d'anglais de {{ $platform }}" fetchpriority="high">
             <figcaption class="hero-caption"><strong>{{ $teacher }}</strong> {{ config('platform.brand.tagline') }}</figcaption>
             {{-- Autre professeur proposé : petite pastille dans le coin de l'image, vers la section des professeurs.
                  Aucune hauteur ajoutée : le bouton « Passer mon évaluation gratuite » reste à sa place. --}}
@@ -101,7 +101,7 @@
                 <li><span class="icon-bubble"><x-icon name="alert" /></span> <span>J'ai peur de faire des fautes et qu'on se moque de moi.</span></li>
                 <li><span class="icon-bubble"><x-icon name="user-off" /></span> <span>Je n'ai personne avec qui pratiquer.</span></li>
             </ul>
-            <p class="persuade-answer"><img class="persuade-face" src="{{ Asset::url('images/teacher-joe-pensif.webp') }}" width="56" height="56" alt="{{ $teacher }}, pensif" loading="lazy"><span><strong>Ce n'est pas un manque d'intelligence : c'est un manque de pratique.</strong> {{ $teacher }} est là pour ça.</span></p>
+            <p class="persuade-answer"><img class="persuade-face" src="{{ Asset::url(config('platform.brand.portrait_thinking')) }}" width="56" height="56" alt="{{ $teacher }}, pensif" loading="lazy"><span><strong>Ce n'est pas un manque d'intelligence : c'est un manque de pratique.</strong> {{ $teacher }} est là pour ça.</span></p>
         </section>
 
         <section class="card persuade-card reveal" style="--i: 1" aria-labelledby="deja-essaye">

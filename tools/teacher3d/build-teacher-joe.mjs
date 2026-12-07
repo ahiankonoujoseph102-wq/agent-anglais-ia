@@ -26,7 +26,10 @@ import { fileURLToPath } from 'node:url';
 // TEACHER=rose : Teacher Rose, deuxième professeure (même squelette, mêmes visèmes, autre apparence).
 // Sans variable : Teacher Joe, fichier identique à l'octet près à celui d'avant.
 const ROSE = process.env.TEACHER === 'rose';
-const OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), `../../public/teacher3d/models/${ROSE ? 'teacher-rose' : 'teacher-joe'}.glb`);
+// PALETTE=mutovox : même personnage, tenue aux couleurs de l'édition partenaire MUTOVOX (gilet bleu pétrole,
+// cravate, foulard et boucles d'oreilles corail), dans public/teacher3d/models/mutovox/. Sans variable : Talkami.
+const PALETTE = process.env.PALETTE === 'mutovox' ? 'mutovox' : null;
+const OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), `../../public/teacher3d/models/${PALETTE ? `${PALETTE}/` : ''}${ROSE ? 'teacher-rose' : 'teacher-joe'}.glb`);
 
 /* ---------- Outils mathématiques ---------- */
 
@@ -97,6 +100,16 @@ const C = {
     tie: color('#FF7A1A'),      // orange vif Talkami
     tieDark: color('#D9620F'),
 };
+
+// Tenue MUTOVOX (couleurs des logos de la partenaire : bleu pétrole #0A4F62, corail #FF6B4A).
+if (PALETTE === 'mutovox') {
+    Object.assign(C, {
+        vest: color('#0A4F62'),
+        vestDark: color('#073B49'),
+        tie: color('#FF6B4A'),
+        tieDark: color('#E8502F'),
+    });
+}
 
 // Teacher Rose : personnage original et stylisé (peau brun chaud, tresses fines auburn, foulard orange).
 if (ROSE) {

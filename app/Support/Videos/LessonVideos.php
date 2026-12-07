@@ -313,7 +313,7 @@ class LessonVideos
         $model = $teacher->avatar();
 
         return ['url' => '/'.ltrim((string) ($model['file'] ?? 'teacher3d/models/teacher-joe.glb'), '/')]
-            + array_intersect_key(Avatar::clientConfig($teacher)['model'] ?? [], array_flip(['profile', 'camera', 'desk_height', 'resting_smile', 'voice_hz']));
+            + array_intersect_key(Avatar::clientConfig($teacher)['model'] ?? [], array_flip(['profile', 'camera', 'desk_height', 'resting_smile', 'voice_hz', 'palette']));
     }
 
     /** Chemin de la vidéo sur le disque privé. */

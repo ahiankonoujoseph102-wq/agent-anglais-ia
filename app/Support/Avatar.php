@@ -53,7 +53,7 @@ class Avatar
                 'desk_height' => $model['desk_height'],
                 'resting_smile' => $model['resting_smile'],
                 'voice_hz' => $model['voice_hz'],
-            ],
+            ] + array_filter(['palette' => config('avatar.palette')]),
         ];
     }
 

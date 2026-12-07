@@ -1,7 +1,7 @@
 {{-- Panneau d'aide de la connexion et de l'inscription (grand écran) : Teacher Joe et trois faits vérifiés. --}}
 @php($teacher = config('avatar.model.name'))
 <figure class="aside-teacher">
-    <span class="aside-face"><img src="{{ \App\Support\Asset::url('images/teacher-joe.webp') }}" width="560" height="560" alt="" loading="lazy" decoding="async"></span>
+    <span class="aside-face"><img src="{{ \App\Support\Asset::url(config('platform.brand.portrait')) }}" width="560" height="560" alt="" loading="lazy" decoding="async"></span>
     <figcaption><strong>{{ $teacher }}</strong> {{ __("Votre professeur d'anglais à l'oral") }}</figcaption>
 </figure>
 <ul class="hero-points">

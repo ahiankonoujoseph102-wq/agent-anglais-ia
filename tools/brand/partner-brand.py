@@ -160,9 +160,10 @@ def main():
     # Adaptative : le dessin dans la zone sûre (environ 66 % au centre), fond blanc jusqu'aux bords.
     on_color(symbol, 512, 0.62, WHITE).save(icons / 'icon-maskable-512.png', optimize=True)
 
-    # Image de partage 1200 × 630 : bleu pétrole, logo blanc, slogan, Teacher Joe à droite (dans le carré central).
+    # Image de partage 1200 × 630 : bleu pétrole, logo blanc, slogan, Teacher Joe en tenue MUTOVOX à droite
+    # (public/images/mutovox/teacher-joe.webp : tools/brand/teacher-expressions.mjs --mutovox, à faire avant).
     share = Image.new('RGBA', (1200, 630), PETROL + (255,))
-    teacher = Image.open(ROOT / 'public/images/teacher-joe.webp').convert('RGBA').resize((500, 500), Image.LANCZOS)
+    teacher = Image.open(ROOT / 'public/images/mutovox/teacher-joe.webp').convert('RGBA').resize((500, 500), Image.LANCZOS)
     share.alpha_composite(teacher, (660, 130))
     logo = light.copy()
     logo.thumbnail((560, 190), Image.LANCZOS)

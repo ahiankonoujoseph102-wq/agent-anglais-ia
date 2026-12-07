@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Providers\AppServiceProvider;
+use App\Support\Avatar;
 use App\Support\BrandColors;
 use App\Support\SiteSettings;
+use App\Support\Videos\LessonVideos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -92,6 +94,35 @@ class PartnerEditionTest extends TestCase
             'public/icons/mutovox/favicon.ico', 'public/icons/mutovox/icon-192.png', 'public/icons/mutovox/icon-512.png',
             'public/icons/mutovox/icon-maskable-512.png', 'public/icons/mutovox/apple-touch-icon.png',
             'resources/pdf/mutovox/logo-blanc.png', 'public/images/partage-mutovox.jpg'] as $file) {
+            $this->assertFileExists(base_path($file));
+        }
+    }
+
+    public function test_the_partner_edition_dresses_the_teachers_in_mutovox_colors(): void
+    {
+        // Talkami : modèles, portraits et décor d'origine (aucune palette envoyée au navigateur).
+        $this->assertSame('teacher3d/models/teacher-joe.glb', config('avatar.model.file'));
+        $this->assertArrayNotHasKey('palette', Avatar::clientConfig()['model']);
+        $this->get('/')->assertSee('images/teacher-joe.webp', false)->assertDontSee('images/mutovox/', false);
+
+        $this->partnerEdition();
+
+        $this->assertSame('teacher3d/models/mutovox/teacher-joe.glb', config('avatar.model.file'));
+        $this->assertSame('teacher3d/models/mutovox/teacher-rose.glb', config('avatar.rose.file'));
+        $this->assertSame(['accent' => '#ff6b4a', 'primary' => '#0a4f62', 'board' => '#0d3f4d'], Avatar::clientConfig()['model']['palette']);
+        $this->assertStringContainsString('/teacher3d/models/mutovox/teacher-joe.glb', Avatar::clientConfig()['model']['url']);
+        $this->assertSame('images/mutovox/teacher-rose.webp', config('teachers.list.rose.portrait'));
+        $this->assertSame('images/mutovox/teacher-joe-pensif.webp', config('platform.brand.portrait_thinking'));
+        $this->assertSame('#0a4f62', LessonVideos::avatar()['palette']['primary']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('images/mutovox/teacher-joe.webp', false)
+            ->assertDontSee('images/teacher-joe.webp', false);
+        $this->get('/a-propos')->assertOk()->assertSee('images/mutovox/teacher-joe.webp', false);
+
+        foreach (['public/teacher3d/models/mutovox/teacher-joe.glb', 'public/teacher3d/models/mutovox/teacher-rose.glb',
+            'public/images/mutovox/teacher-joe.webp', 'public/images/mutovox/teacher-rose.webp',
+            'public/images/mutovox/teacher-joe-pensif.webp'] as $file) {
             $this->assertFileExists(base_path($file));
         }
     }

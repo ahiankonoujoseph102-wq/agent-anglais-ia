@@ -46,7 +46,9 @@ Ne collez JAMAIS une clé dans une conversation ni dans le dépôt : uniquement 
   installée), son image de partage et le logo des PDF (`config/platform.php` → `partner.brand`). Ne PAS régler
   `PLATFORM_NAME`. Logos et icônes : ceux fournis par Mme Bossa (bleu pétrole et corail, originaux dans
   `docs/brand/mutovox/`), préparés par `tools/brand/partner-brand.py` (à relancer en local pour les changer). Couleurs
-  du site, des e-mails et des PDF : bleu pétrole et corail, automatiquement (`public/css/mutovox.css`). Accueil et
+  du site, des e-mails et des PDF : bleu pétrole et corail, automatiquement (`public/css/mutovox.css`).
+  Teacher Joe et Teacher Rose portent aussi la tenue MUTOVOX (gilet bleu pétrole, cravate et foulard corail),
+  en séance, sur les portraits du site et dans les vidéos ; rien à régler. Accueil et
   « À propos » : la version de toutes les langues, aussi en français. Teacher Joe et Teacher Rose gardent leur nom.
   Le fichier `public/favicon.ico` reste celui de Talkami (les pages annoncent celui de MUTOVOX) : pour Google, il
   faut quelques jours.

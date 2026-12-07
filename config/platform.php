@@ -40,6 +40,9 @@ return [
         'icons' => 'icons',
         'favicon' => 'favicon.ico',
         'share_image' => 'images/partage-talkami.jpg',
+        // Portraits fixes de Teacher Joe (accueil, « À propos », panneaux d'aide, petit visage) et pastille « pensif ».
+        'portrait' => 'images/teacher-joe.webp',
+        'portrait_thinking' => 'images/teacher-joe-pensif.webp',
         // Feuille de style de la marque, chargée après app.css (édition partenaire : public/css/mutovox.css).
         'stylesheet' => null,
         // Couleurs à remplacer dans les e-mails et les PDF (édition partenaire seulement, App\Support\BrandColors).
@@ -850,6 +853,20 @@ return [
                 '#FFF1E6' => '#FFEAE4', '#51607F' => '#4A5D63', '#5A6B85' => '#4A5D63', '#D6DEEC' => '#D8E3E6',
                 '#1E2A3B' => '#10262D', '#EEF2F9' => '#E6EEF0', '#E3E8F3' => '#E3F0F2', '#C9D4E8' => '#BBD7DD',
                 '#A0AEC4' => '#7A8C91',
+            ],
+        ],
+        // Professeurs 3D en tenue MUTOVOX (gilet bleu pétrole, cravate et foulard corail : PALETTE=mutovox
+        // node tools/teacher3d/build-teacher-joe.mjs), portraits fixes et couleurs du décor de la classe.
+        'avatar' => [
+            'files' => [
+                'model' => 'teacher3d/models/mutovox/teacher-joe.glb',
+                'rose' => 'teacher3d/models/mutovox/teacher-rose.glb',
+            ],
+            'palette' => ['accent' => '#ff6b4a', 'primary' => '#0a4f62', 'board' => '#0d3f4d'],
+            'portraits' => [
+                'joe' => 'images/mutovox/teacher-joe.webp',
+                'rose' => 'images/mutovox/teacher-rose.webp',
+                'pensif' => 'images/mutovox/teacher-joe-pensif.webp',
             ],
         ],
         'bio' => 'Mon parcours est marqué par la détermination, l\'adaptabilité et la volonté constante d\'évoluer. Originaire du Togo, j\'ai poursuivi mon développement académique et professionnel en Allemagne, où j\'ai su relever de nouveaux défis, acquérir des compétences et m\'intégrer dans un environnement multiculturel. Mon expérience reflète mon engagement, ma capacité d\'apprentissage et mon ambition de construire un avenir solide. Je reste motivée par de nouveaux objectifs, le développement de mes compétences et la recherche constante de nouvelles opportunités.',

@@ -92,7 +92,7 @@
 
     <section class="section" aria-labelledby="apropos-teacher">
         <div class="students students-reverse reveal">
-            <figure class="photo-frame"><img src="{{ Asset::url('images/teacher-joe.webp') }}" width="560" height="560" alt="{{ $teacher }}, le professeur d'anglais de {{ $platform }}" loading="lazy" decoding="async"></figure>
+            <figure class="photo-frame"><img src="{{ Asset::url(config('platform.brand.portrait')) }}" width="560" height="560" alt="{{ $teacher }}, le professeur d'anglais de {{ $platform }}" loading="lazy" decoding="async"></figure>
             <div>
                 <span class="eyebrow">Votre professeur</span>
                 <h2 id="apropos-teacher">Comment fonctionne {{ $teacher }}</h2>

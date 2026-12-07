@@ -66,6 +66,10 @@ return [
         'voice_hz' => 210,
     ],
 
+    // Couleurs du décor 3D (livre et pot à crayons du bureau) : null = celles de Talkami (public/js/teacher-3d.js).
+    // L'édition partenaire les remplace (config/platform.php → partner.avatar, AppServiceProvider).
+    'palette' => null,
+
     // Expressions du professeur 3D, déclenchées dans le navigateur d'après ses paroles (public/js/teacher-cues.js).
     'expressions' => [
         'welcome' => 'once, at the very beginning, with your greeting (smile and wave)',

@@ -388,20 +388,22 @@ class Teacher3D {
             }
         }
 
-        // Bureau, livres et pot à crayons.
+        // Bureau, livres et pot à crayons. Couleurs de la marque : celles de Talkami, sauf palette donnée
+        // (config.model.palette : accent, primary et board, couleur du tableau noir ; édition partenaire).
+        const palette = { accent: '#ff7a1a', primary: '#0e2a5c', ...(this.config.model.palette || {}) };
         const top = this.config.model.desk_height ?? 0.175;
         box(1.5, 0.035, 0.62, '#8a5a36', 0, top - 0.018, 0.38);
         box(1.5, 0.4, 0.03, '#76482a', 0, top - 0.22, 0.68);
-        box(0.16, 0.035, 0.22, '#ff7a1a', 0.42, top + 0.018, 0.34);
+        box(0.16, 0.035, 0.22, palette.accent, 0.42, top + 0.018, 0.34);
         box(0.15, 0.03, 0.21, '#2f6f9f', 0.42, top + 0.05, 0.34);
         box(0.14, 0.028, 0.2, '#e3b448', 0.42, top + 0.079, 0.34);
-        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.1, 12), mat('#ff7a1a'));
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.1, 12), mat(palette.accent));
         pot.position.set(-0.45, top + 0.05, 0.3);
         room.add(pot);
 
         // Crayons dans le pot.
         for (let i = 0; i < 4; i++) {
-            const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), mat(['#0e2a5c', '#e3b448', '#3d6bc4', '#f6efe4'][i]));
+            const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), mat([palette.primary, '#e3b448', '#3d6bc4', '#f6efe4'][i]));
             const a = (i / 4) * Math.PI * 2;
             pencil.position.set(-0.45 + Math.cos(a) * 0.018, top + 0.11, 0.3 + Math.sin(a) * 0.018);
             pencil.rotation.set(Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18);
@@ -454,7 +456,7 @@ class Teacher3D {
         canvas.width = Math.max(64, Math.round(width * scale));
         canvas.height = Math.max(64, Math.round(height * scale));
         const g = canvas.getContext('2d');
-        g.fillStyle = '#16305e';
+        g.fillStyle = this.config.model.palette?.board ?? '#16305e';
         g.fillRect(0, 0, canvas.width, canvas.height);
         g.textAlign = 'center';
         g.textBaseline = 'middle';

@@ -42,7 +42,7 @@
             </div>
         </div>
         <figure class="hero-media rise" style="--i: 2">
-            <img src="{{ Asset::url('images/teacher-joe.webp') }}" width="560" height="560" alt="{{ $teacher }}" fetchpriority="high">
+            <img src="{{ Asset::url(config('platform.brand.portrait')) }}" width="560" height="560" alt="{{ $teacher }}" fetchpriority="high">
         </figure>
     </section>
 

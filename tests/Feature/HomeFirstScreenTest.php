@@ -47,7 +47,8 @@ class HomeFirstScreenTest extends TestCase
         // Bandeau en haut, sans nouvelle image : la même image, recadrée.
         $this->assertStringContainsString('.hero-media { order: -1;', $phone);
         $this->assertStringContainsString('object-fit: cover;', $phone);
-        $this->assertSame(1, substr_count(file_get_contents(resource_path('views/home.blade.php')), 'images/teacher-joe.webp'));
+        $this->assertSame(1, substr_count(file_get_contents(resource_path('views/home.blade.php')), "Asset::url(config('platform.brand.portrait'))"));
+        $this->assertSame('images/teacher-joe.webp', config('platform.brand.portrait'));
         // Aucune animation de plus sur téléphone.
         $this->assertStringNotContainsString('animation', $phone);
     }

@@ -6,5 +6,5 @@
 @props(['size' => 96])
 
 <span {{ $attributes->merge(['class' => 'hero-teacher-face teacher-face']) }} style="--face: {{ (int) $size }}px">
-    <img src="{{ \App\Support\Asset::url('images/teacher-joe.webp') }}" width="{{ (int) $size }}" height="{{ (int) $size }}" alt="" onerror="this.parentNode.remove()">
+    <img src="{{ \App\Support\Asset::url(config('platform.brand.portrait')) }}" width="{{ (int) $size }}" height="{{ (int) $size }}" alt="" onerror="this.parentNode.remove()">
 </span>

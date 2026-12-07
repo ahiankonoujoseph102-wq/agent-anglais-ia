@@ -50,6 +50,27 @@ class AppServiceProvider extends ServiceProvider
                 ]);
             }
 
+            // Professeurs en tenue MUTOVOX : modèles 3D, couleurs du décor, portraits fixes.
+            $avatar = (array) config('platform.partner.avatar');
+            foreach ((array) ($avatar['files'] ?? []) as $key => $file) {
+                if (is_file(public_path($file))) {
+                    config(["avatar.{$key}.file" => $file]);
+                }
+            }
+            if (filled($avatar['palette'] ?? null)) {
+                config(['avatar.palette' => $avatar['palette']]);
+            }
+            $portraits = array_filter((array) ($avatar['portraits'] ?? []), fn ($file) => is_file(public_path($file)));
+            foreach (['joe', 'rose'] as $key) {
+                if (isset($portraits[$key]) && config("teachers.list.{$key}")) {
+                    config(["teachers.list.{$key}.portrait" => $portraits[$key]]);
+                }
+            }
+            config(array_filter([
+                'platform.brand.portrait' => $portraits['joe'] ?? null,
+                'platform.brand.portrait_thinking' => $portraits['pensif'] ?? null,
+            ]));
+
             // La partenaire est présentée partout comme fondatrice et conceptrice (décision du fondateur de Talkami,
             // décembre 2026) : « À propos », accueil, Contact, données structurées, réponse du professeur à
             // « Qui t'a créé ? », signature du pied de page. Aucune mention de Talkami ni de son fondateur.
