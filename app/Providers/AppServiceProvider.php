@@ -45,12 +45,30 @@ class AppServiceProvider extends ServiceProvider
             $brand = (array) config('platform.partner.brand');
             if (filled($brand['name'] ?? null)) {
                 config([
-                    // Le fondateur reste celui de Talkami, jamais de la partenaire (App\Support\Founder::platform()).
-                    'platform.founder.platform' => config('platform.founder.platform') ?: config('platform.name'),
                     'platform.name' => $brand['name'],
                     'platform.brand' => array_replace_recursive((array) config('platform.brand'), Arr::except($brand, ['name'])),
                 ]);
             }
+
+            // La partenaire est présentée partout comme fondatrice et conceptrice (décision du fondateur de Talkami,
+            // décembre 2026) : « À propos », accueil, Contact, données structurées, réponse du professeur à
+            // « Qui t'a créé ? », signature du pied de page. Aucune mention de Talkami ni de son fondateur.
+            $partner = (array) config('platform.partner');
+            config([
+                'platform.founder' => [
+                    'name' => $partner['name'] ?? null,
+                    'platform' => null,
+                    'role' => $partner['founder_role'] ?? 'Fondatrice',
+                    'headline' => $partner['headline'] ?? null,
+                    'city' => null,
+                    'country' => $partner['country'] ?? null,
+                    'country_code' => $partner['country_code'] ?? null,
+                    'bio' => $partner['bio'] ?? null,
+                    'photo' => $partner['photo'] ?? null,
+                    'story' => [],
+                ],
+                'platform.brand.developer' => $partner['name'] ?? null,
+            ]);
 
             // Adresses du fondateur gardées par défaut dans la configuration : jamais pour une édition partenaire
             // (lien de récupération de l'administratrice, vidéos) ; une variable d'environnement choisie reste.

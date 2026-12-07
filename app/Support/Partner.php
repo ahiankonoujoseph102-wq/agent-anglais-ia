@@ -4,7 +4,7 @@ namespace App\Support;
 
 /**
  * Partenaire d'une édition partenaire (config/platform.php → partner, PLATFORM_EDITION=partner) : présentée sur
- * l'accueil, « À propos », Contact et le Club des abonnés. Le fondateur (App\Support\Founder) ne change pas.
+ * l'accueil, « À propos », Contact et le Club des abonnés ; elle remplace aussi le fondateur (AppServiceProvider).
  */
 class Partner
 {
@@ -31,7 +31,7 @@ class Partner
 
     public static function headline(): string
     {
-        return __((string) config('platform.partner.headline'), ['platform' => config('platform.name'), 'origin' => Founder::platform()]);
+        return __((string) config('platform.partner.headline'), ['platform' => config('platform.name')]);
     }
 
     public static function bio(): ?string

@@ -48,8 +48,9 @@ Ne collez JAMAIS une clé dans une conversation ni dans le dépôt : uniquement 
   « À propos » : la version de toutes les langues, aussi en français. Teacher Joe et Teacher Rose gardent leur nom.
   Le fichier `public/favicon.ico` reste celui de Talkami (les pages annoncent celui de MUTOVOX) : pour Google, il
   faut quelques jours.
-- **Sa carte** (photo, présentation qu'elle a écrite, « fondatrice de MUTOVOX, en partenariat avec Talkami ») : accueil, « À propos », Contact (« Ablavi vous répond »),
-  mot du Club des abonnés. Joseph Ahiankonou reste présenté comme fondateur de Talkami et concepteur de Teacher Joe, jamais de MUTOVOX.
+- **Sa carte** (photo, présentation qu'elle a écrite, « fondatrice de MUTOVOX, entre le Togo et l'Allemagne ») : accueil, « À propos », Contact (« Ablavi vous répond »),
+  mot du Club des abonnés. Elle est aussi présentée partout comme fondatrice et conceptrice de Teacher Joe (« À propos »,
+  pied de page, données structurées, réponse du professeur) : aucune mention de Talkami ni de Joseph Ahiankonou.
 - **Paiement** : mêmes formules, mêmes prix et mêmes numéros Mobile Money que Talkami. Les prix sont en francs
   CFA ; sur le site en anglais ou en allemand, l'équivalent en euros est écrit à côté (taux fixe 655,957).
   Hors des quatre pays de paiement (Togo, Burkina Faso, Bénin, Côte d'Ivoire), l'élève écrit sur WhatsApp et

@@ -9,8 +9,7 @@ namespace App\Support;
 class Founder
 {
     /**
-     * Plateforme qu'il a fondée : Talkami, même dans une édition partenaire au nom de la partenaire
-     * (founder.platform) ; sans réglage, le nom du site.
+     * Plateforme fondée (founder.platform) ; sans réglage, le nom du site.
      */
     public static function platform(): string
     {
@@ -63,6 +62,6 @@ class Founder
 
     public static function photoAlt(): string
     {
-        return config('platform.founder.name').', fondateur de '.self::platform();
+        return config('platform.founder.name').', '.mb_strtolower((string) (config('platform.founder.role') ?: 'Fondateur')).' de '.self::platform();
     }
 }

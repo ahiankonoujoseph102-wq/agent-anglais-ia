@@ -811,7 +811,11 @@ return [
         'first_name' => 'Ablavi',
         // Accordé : « fondatrice » ; affiché « Bossa Ablavi Alipossi, fondatrice de MUTOVOX ».
         'role' => 'fondatrice',
-        'headline' => 'fondatrice de :platform, en partenariat avec :origin, entre le Togo et l\'Allemagne',
+        'founder_role' => 'Fondatrice',
+        // Présentée seule partout (aucune mention de Talkami, décision du fondateur de Talkami, décembre 2026).
+        'headline' => 'fondatrice de :platform, entre le Togo et l\'Allemagne',
+        'country' => 'Togo',
+        'country_code' => 'TG',
         /*
         | Marque de l'édition partenaire, choisie par la partenaire (décembre 2026) : MUTO = le courage (de l'allemand
         | « Mut »), VOX = la voix (latin). Remplace le nom, le slogan, les logos et les icônes de Talkami (AppServiceProvider).
@@ -850,8 +854,8 @@ return [
 
     'founder' => [
         'name' => 'Joseph Ahiankonou',
-        // Plateforme qu'il a fondée : vide = le nom du site ; une édition partenaire au nom de la partenaire y garde
-        // Talkami (AppServiceProvider, avant de changer le nom).
+        // Plateforme qu'il a fondée : vide = le nom du site. Édition partenaire : tout ce bloc est remplacé par la
+        // partenaire (AppServiceProvider).
         'platform' => null,
         'role' => 'Fondateur',
         'headline' => 'coach et formateur à Lomé',

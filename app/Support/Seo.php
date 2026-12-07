@@ -144,9 +144,7 @@ final class Seo
             'description' => config('platform.brand.tagline'),
             'email' => $contact['email'] ?: null,
             'address' => $contact['address'] ?: null,
-            'founder' => Partner::active()
-                ? ['@type' => 'Person', 'name' => Partner::name()]
-                : array_filter(['@type' => 'Person', '@id' => self::url('a-propos').'#fondateur', 'name' => config('platform.founder.name')]),
+            'founder' => array_filter(['@type' => 'Person', '@id' => self::url('a-propos').'#fondateur', 'name' => config('platform.founder.name')]),
             // Comptes publics (TikTok, chaîne WhatsApp) : seulement sur les pages qui les affichent (« À propos »),
             // jamais sur l'accueil, qui ne les montre pas (contact.social_routes).
             'sameAs' => $withProfiles ? (self::profiles() ?: null) : null,
@@ -209,10 +207,7 @@ final class Seo
             'name' => $founder['name'] ?? null,
             'jobTitle' => isset($founder['role']) ? $founder['role'].' de '.Founder::platform() : null,
             'url' => self::url('a-propos'),
-            // Édition partenaire : il a fondé Talkami, pas ce site (fondé par la partenaire).
-            'worksFor' => Partner::active()
-                ? ['@type' => 'Organization', 'name' => Founder::platform()]
-                : ['@type' => 'Organization', '@id' => self::url().'#organisation', 'name' => config('platform.name'), 'url' => self::url()],
+            'worksFor' => ['@type' => 'Organization', '@id' => self::url().'#organisation', 'name' => config('platform.name'), 'url' => self::url()],
             'address' => ['@type' => 'PostalAddress', 'addressLocality' => $founder['city'] ?? null, 'addressCountry' => $founder['country_code'] ?? null],
             'description' => Founder::bio(),
             'image' => ! empty($founder['photo']) && is_file(public_path($founder['photo'])) ? self::url($founder['photo']) : null,

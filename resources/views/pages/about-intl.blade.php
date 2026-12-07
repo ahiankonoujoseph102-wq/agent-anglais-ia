@@ -31,6 +31,7 @@
 
     <x-partner-card :heading="__('Votre interlocutrice pour :platform', ['platform' => $platform])" />
 
+    @unless (\App\Support\Partner::active())
     <section class="section" aria-labelledby="apropos-fondateur" id="fondateur">
         <div class="card about-card reveal">
             @if (Founder::photoUrl())
@@ -38,14 +39,11 @@
             @endif
             <div>
                 <h2 id="apropos-fondateur">{{ $founder['name'] }}, {{ __(':role de :platform', ['role' => __(mb_strtolower((string) $founder['role'])), 'platform' => Founder::platform()]) }}</h2>
-                @if (\App\Support\Partner::active())
-                    <p>{{ __(':origin a été fondé par :name, à Lomé, au Togo. Il a conçu et programmé :teacher et le site ; :platform est une édition partenaire de :origin.', ['origin' => Founder::platform(), 'platform' => $platform, 'name' => $founder['name'], 'teacher' => $teacher]) }}</p>
-                @else
-                    <p>{{ __(':platform a été fondé par :name, à Lomé, au Togo. Il a aussi conçu et développé le site et :teacher.', ['platform' => $platform, 'name' => $founder['name'], 'teacher' => $teacher]) }}</p>
-                @endif
+                <p>{{ __(':platform a été fondé par :name, à Lomé, au Togo. Il a aussi conçu et développé le site et :teacher.', ['platform' => $platform, 'name' => $founder['name'], 'teacher' => $teacher]) }}</p>
             </div>
         </div>
     </section>
+    @endunless
 
     <section class="section" aria-labelledby="apropos-teacher">
         <div class="students students-reverse reveal">

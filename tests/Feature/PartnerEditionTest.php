@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * Édition partenaire (PLATFORM_EDITION=partner) : coordonnées et responsable des données de la partenaire, sa carte
- * sur l'accueil, « À propos » et Contact ; mêmes numéros de paiement ; fondateur et Teacher Joe inchangés.
+ * sur l'accueil, « À propos » et Contact ; mêmes numéros de paiement ; elle remplace le fondateur partout.
  */
 class PartnerEditionTest extends TestCase
 {
@@ -43,9 +43,7 @@ class PartnerEditionTest extends TestCase
             ->assertDontSee('Adidogomé');
 
         $this->get('/')->assertOk()->assertSee('Votre interlocutrice')->assertSee('images/partenaire-bossa-ablavi-alipossi.webp', false);
-        $this->get('/a-propos')->assertOk()->assertSee('Votre interlocutrice pour MUTOVOX')
-            // Le fondateur, qui a conçu Teacher Joe, reste nommé.
-            ->assertSee('Joseph Ahiankonou');
+        $this->get('/a-propos')->assertOk()->assertSee('Votre interlocutrice pour MUTOVOX');
         $this->get('/confidentialite')->assertOk()->assertSee('Bossa Ablavi Alipossi')->assertSee('mailto:tinebossa@gmail.com', false);
 
         // Lien de récupération de l'administratrice et vidéos : jamais l'adresse privée du fondateur.
@@ -76,12 +74,17 @@ class PartnerEditionTest extends TestCase
         $this->assertSame('MUTOVOX', $manifest['name']);
         $this->assertStringContainsString('/icons/mutovox/icon-512.png', $manifest['icons'][1]['src']);
 
-        // Joseph Ahiankonou reste le fondateur de Talkami et le concepteur de Teacher Joe, jamais de MUTOVOX.
+        // La partenaire est présentée partout comme fondatrice et conceptrice ; ni Talkami ni son fondateur.
         $this->get('/a-propos')->assertOk()
-            ->assertSee('Joseph Ahiankonou, fondateur de Talkami')
-            ->assertSee('MUTOVOX est une édition partenaire de Talkami')
+            ->assertSee('Teacher Joe a été conçu et programmé par Bossa Ablavi Alipossi, selon la méthode pédagogique de MUTOVOX.')
             ->assertSee('le courage')
-            ->assertDontSee('fondateur de MUTOVOX');
+            ->assertSee('Développé par')
+            ->assertSee('"jobTitle":"Fondatrice de MUTOVOX"', false);
+        foreach (['/', '/a-propos', '/contact', '/formules', '/a-propos?lang=en', '/?lang=de'] as $page) {
+            $content = $this->get($page)->assertOk()->assertSee('Bossa Ablavi Alipossi')->getContent();
+            $this->assertDoesNotMatchRegularExpression('/Talkami|Joseph|Ahiankonou/i', strip_tags($content), $page);
+        }
+        $this->assertSame('Bossa Ablavi Alipossi', config('platform.founder.name'));
         $this->get('/a-propos?lang=en')->assertOk()->assertSee('Find your voice. Speak the world.');
 
         foreach (['public/brand/mutovox/logo-horizontal-320.webp', 'public/brand/mutovox/logo-blanc-320.webp', 'public/brand/mutovox/logo-vertical.png',
