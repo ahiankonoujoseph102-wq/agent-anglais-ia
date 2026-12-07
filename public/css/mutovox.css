@@ -1,0 +1,68 @@
+/*
+ * Identité visuelle MUTOVOX (édition partenaire, PLATFORM_EDITION=partner) : chargée APRÈS tokens.css et app.css
+ * par le gabarit (config('platform.brand.stylesheet')), jamais pour Talkami.
+ * Couleurs tirées des logos fournis par la partenaire (docs/brand/mutovox/) : bleu pétrole #0A4F62, corail #FF6B4A.
+ * Contrastes vérifiés au niveau AA :
+ *   blanc sur bleu pétrole 9,1:1 · bleu pétrole sur fond clair 8,4:1
+ *   texte des boutons corail #04262F sur corail 5,6:1 (JAMAIS de blanc : 2,8:1)
+ *   corail texte #B8432A sur fond clair 4,9:1 (sur blanc 5,1:1)
+ *   texte #10262D sur fond clair 14,9:1 · texte secondaire #4A5D63 sur fond clair 6,2:1
+ */
+:root {
+    --c-primary: #0A4F62;
+    --c-primary-strong: #073B49;
+    --c-primary-deep: #0A4F62;
+    --c-primary-soft: #E3F0F2;
+    --c-primary-line: #BBD7DD;
+    --c-primary-bright: #2C8A9E;
+    --c-heading: #0A4F62;
+    --c-primary-raised: #167089;
+
+    --c-accent: #FF6B4A;
+    --c-accent-hover: #FF8466;
+    --c-on-accent: #04262F;
+    --c-accent-strong: #B8432A;
+    --c-accent-ink: #8C2E19;
+    --c-accent-soft: #FFEAE4;
+    --c-accent-line: #FFCDBF;
+    --c-accent-warm: #E8502F;
+    --c-accent-duo: #FFC2B2;
+
+    --c-bg: #F3F7F8;
+    --c-bg-warm: #E6EEF0;
+    --c-text: #10262D;
+    --c-muted: #4A5D63;
+    --c-on-dark-muted: #CDE3E8;
+    --c-border: #D8E3E6;
+    --c-field: #7A8C91;
+
+    --c-success: #0A4F62;
+    --c-success-soft: #E3F0F2;
+    --c-info: #155A6E;
+    --c-info-soft: #E6F2F5;
+    --c-info-line: #C4DDE4;
+    --c-focus: #B8432A;
+    --c-header: rgba(243, 247, 248, .94);
+    --c-ring: rgba(10, 79, 98, .18);
+
+    --shadow-sm: 0 1px 2px rgba(10, 79, 98, .08);
+    --shadow: 0 2px 4px rgba(10, 79, 98, .06), 0 6px 18px rgba(10, 79, 98, .08);
+    --shadow-lg: 0 10px 30px rgba(10, 79, 98, .18);
+    --shadow-accent: 0 6px 18px rgba(255, 107, 74, .35);
+    --shadow-accent-press: 0 2px 6px rgba(255, 107, 74, .35);
+    --shadow-up: 0 -4px 16px rgba(10, 79, 98, .06);
+}
+
+[data-icon-style="night"] {
+    --ib-ring: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 18px -8px rgba(10, 79, 98, .55);
+    --ib-strong-ring: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 18px -8px rgba(232, 80, 47, .6);
+}
+
+/* Logo MUTOVOX plus large que celui de Talkami (320 × 56) : même encombrement dans l'en-tête. */
+.logo img { height: 28px; }
+@media (max-width: 559px) { .site-header .logo img { height: 22px; } }
+.site-footer .logo img { height: 34px; }
+
+/* Les deux seules couleurs écrites en dur dans app.css (page de bienvenue). */
+.welcome-page::before { background: radial-gradient(circle, rgba(255, 107, 74, .22), transparent 70%); }
+.welcome-subtitles .sentence.is-now { background: rgba(255, 107, 74, .28); }

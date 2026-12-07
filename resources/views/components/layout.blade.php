@@ -67,6 +67,9 @@
     <link rel="preload" href="{{ asset('fonts/sora-2.000-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ Asset::url('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ Asset::url('css/app.css') }}">
+    @if (config('platform.brand.stylesheet'))
+        <link rel="stylesheet" href="{{ Asset::url(config('platform.brand.stylesheet')) }}">
+    @endif
     {{-- Dès le <head> : classe « js », application ouverte depuis l'écran d'accueil, et invitation d'installation de
          Chrome gardée AVANT le chargement de app.js (sinon elle peut être perdue, et « Installer » ne ferait plus que
          des explications : voir public/js/app.js). --}}

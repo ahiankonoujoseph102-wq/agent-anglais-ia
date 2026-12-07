@@ -15,6 +15,9 @@
     <x-site-icons />
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/app.css') }}">
+    @if (config('platform.brand.stylesheet'))
+        <link rel="stylesheet" href="{{ \App\Support\Asset::url(config('platform.brand.stylesheet')) }}">
+    @endif
 </head>
 <body data-icon-style="{{ \App\Support\IconStyle::current() }}">
     <header class="site-header">

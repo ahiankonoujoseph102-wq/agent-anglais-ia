@@ -2224,3 +2224,12 @@ body.page-public main::after { width: min(240px, 66vw); height: 300px; top: 260p
 .lang-switch-compact a { padding: 0 6px; color: var(--c-primary); }
 .footer-lang { margin: var(--space-4) 0 0; color: #fff; }
 .footer-lang a { color: #fff; }
+
+/* Téléphone : l'en-tête ne garde que le logo, « Connexion » et « Inscription » ; les langues restent dans le pied de page. */
+@media (max-width: 559px) {
+    .nav .lang-switch-compact { display: none; }
+}
+@media (max-width: 399px) {
+    .site-header .container { gap: var(--space-2); }
+    .nav a { padding-inline: 8px; }
+}

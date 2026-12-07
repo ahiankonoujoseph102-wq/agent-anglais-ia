@@ -44,7 +44,9 @@ Ne collez JAMAIS une clé dans une conversation ni dans le dépôt : uniquement 
   slogan « Trouve ta voix, et parle au monde » (« Find your voice. Speak the world. »). Avec
   `PLATFORM_EDITION=partner`, le site prend tout seul ce nom, ce slogan, ses logos, ses icônes (onglet, application
   installée), son image de partage et le logo des PDF (`config/platform.php` → `partner.brand`). Ne PAS régler
-  `PLATFORM_NAME`. Logos et icônes : `tools/brand/partner-brand.py` (à relancer en local pour les changer). Accueil et
+  `PLATFORM_NAME`. Logos et icônes : ceux fournis par Mme Bossa (bleu pétrole et corail, originaux dans
+  `docs/brand/mutovox/`), préparés par `tools/brand/partner-brand.py` (à relancer en local pour les changer). Couleurs
+  du site, des e-mails et des PDF : bleu pétrole et corail, automatiquement (`public/css/mutovox.css`). Accueil et
   « À propos » : la version de toutes les langues, aussi en français. Teacher Joe et Teacher Rose gardent leur nom.
   Le fichier `public/favicon.ico` reste celui de Talkami (les pages annoncent celui de MUTOVOX) : pour Google, il
   faut quelques jours.

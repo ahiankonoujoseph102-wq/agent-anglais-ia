@@ -31,7 +31,7 @@ class AttestationPdf
         $options->setDefaultPaperSize('a4');
 
         $pdf = new Dompdf($options);
-        $pdf->loadHtml(self::html($attestation), 'UTF-8');
+        $pdf->loadHtml(BrandColors::apply(self::html($attestation)), 'UTF-8');
         $pdf->render();
         $pdf->addInfo('Title', 'Attestation de niveau '.$attestation->level->value.' · '.config('platform.name'));
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Providers\AppServiceProvider;
+use App\Support\BrandColors;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -99,6 +100,25 @@ class PartnerEditionTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('brand/logo-horizontal-320.webp', false)->assertDontSee('MUTOVOX');
         $this->assertSame('Talkami', config('platform.name'));
+        $this->get('/')->assertDontSee('mutovox.css', false);
+        $this->assertSame('<p style="background:#FF7A1A;color:#0E2A5C;">x</p>', BrandColors::apply('<p style="background:#FF7A1A;color:#0E2A5C;">x</p>'));
+    }
+
+    public function test_the_partner_edition_loads_the_mutovox_colors(): void
+    {
+        $this->partnerEdition();
+
+        $this->assertFileExists(public_path('css/mutovox.css'));
+        foreach (['logo-horizontal.png', 'logo-vertical.png', 'logo-blanc.png', 'symbole.png'] as $file) {
+            $this->assertFileExists(base_path('docs/brand/mutovox/'.$file));
+        }
+        $this->get('/')->assertOk()->assertSee('css/mutovox.css', false)->assertSee('<meta name="theme-color" content="#0A4F62">', false);
+        $this->get('/hors-connexion')->assertOk()->assertSee('css/mutovox.css', false);
+        $this->assertSame('#0A4F62', $this->get('/manifest.webmanifest')->json('theme_color'));
+
+        // E-mails et PDF : bleu pétrole et corail, texte du bouton corail lisible.
+        $html = BrandColors::apply('<a style="background:#FF7A1A;color:#0E2A5C;">Go</a><h1 style="color:#0e2a5c">T</h1>');
+        $this->assertSame('<a style="background:#FF6B4A;color:#04262F;">Go</a><h1 style="color:#0A4F62">T</h1>', $html);
     }
 
     public function test_the_partner_card_is_translated(): void

@@ -34,7 +34,7 @@ class CourseReviewPdf
         $options->setDefaultPaperSize('a4');
 
         $pdf = new Dompdf($options);
-        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->loadHtml(BrandColors::apply($html), 'UTF-8');
         $pdf->render();
 
         return (string) $pdf->output();
