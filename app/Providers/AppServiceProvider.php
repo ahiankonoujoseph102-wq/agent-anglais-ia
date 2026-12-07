@@ -10,6 +10,7 @@ use App\Support\Alerts\WebPushTransport;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -39,6 +40,17 @@ class AppServiceProvider extends ServiceProvider
                 'platform.contact' => array_replace((array) config('platform.contact'), (array) config('platform.partner.contact')),
                 'platform.privacy' => array_replace((array) config('platform.privacy'), (array) config('platform.partner.privacy')),
             ]);
+
+            // Marque de la partenaire (MUTOVOX) : nom, slogan, logos, icônes, image de partage.
+            $brand = (array) config('platform.partner.brand');
+            if (filled($brand['name'] ?? null)) {
+                config([
+                    // Le fondateur reste celui de Talkami, jamais de la partenaire (App\Support\Founder::platform()).
+                    'platform.founder.platform' => config('platform.founder.platform') ?: config('platform.name'),
+                    'platform.name' => $brand['name'],
+                    'platform.brand' => array_replace_recursive((array) config('platform.brand'), Arr::except($brand, ['name'])),
+                ]);
+            }
 
             // Adresses du fondateur gardées par défaut dans la configuration : jamais pour une édition partenaire
             // (lien de récupération de l'administratrice, vidéos) ; une variable d'environnement choisie reste.

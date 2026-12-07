@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Level;
 use App\Support\AttestationPdf;
+use App\Support\Languages\Languages;
 use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,21 @@ class Attestation extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Langue du niveau validé : celle du programme du bilan (anglais pour les attestations d'avant les autres langues).
+     */
+    public function languageCode(): string
+    {
+        return LevelTest::query()->with('program')->find($this->level_test_id)?->program?->languageCode()
+            ?? Languages::ENGLISH;
+    }
+
+    /** Nom de cette langue en français, pour l'attestation et sa vérification (« anglais », « allemand »…). */
+    public function languageName(): string
+    {
+        return Languages::name($this->languageCode(), 'fr');
     }
 
     /**

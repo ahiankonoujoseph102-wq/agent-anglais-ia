@@ -9,13 +9,22 @@ namespace App\Support;
 class Founder
 {
     /**
+     * Plateforme qu'il a fondée : Talkami, même dans une édition partenaire au nom de la partenaire
+     * (founder.platform) ; sans réglage, le nom du site.
+     */
+    public static function platform(): string
+    {
+        return (string) (config('platform.founder.platform') ?: config('platform.name'));
+    }
+
+    /**
      * Sa phrase de présentation (marqueur :platform remplacé), ou null tant qu'elle n'est pas écrite.
      */
     public static function bio(): ?string
     {
         $bio = trim((string) config('platform.founder.bio'));
 
-        return $bio === '' ? null : str_replace(':platform', (string) config('platform.name'), $bio);
+        return $bio === '' ? null : str_replace(':platform', self::platform(), $bio);
     }
 
     /**
@@ -28,7 +37,7 @@ class Founder
     {
         $cheapest = collect(Plan::all())->sortBy('price')->first();
         $markers = [
-            ':platform' => (string) config('platform.name'),
+            ':platform' => self::platform(),
             ':founder' => (string) config('platform.founder.name'),
             ':price_from' => $cheapest ? $cheapest->formattedPrice().' '.$cheapest->periodLabel() : '',
         ];
@@ -54,6 +63,6 @@ class Founder
 
     public static function photoAlt(): string
     {
-        return config('platform.founder.name').', fondateur de '.config('platform.name');
+        return config('platform.founder.name').', fondateur de '.self::platform();
     }
 }

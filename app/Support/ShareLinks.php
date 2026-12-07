@@ -37,10 +37,11 @@ final class ShareLinks
     public static function attestationMessage(Attestation $attestation): string
     {
         return strtr(
-            'J\'ai validé le niveau :level (:label) en anglais avec :platform. Mon attestation de niveau se vérifie ici : :url',
+            'J\'ai validé le niveau :level (:label) en :language avec :platform. Mon attestation de niveau se vérifie ici : :url',
             [
                 ':level' => $attestation->level->value,
                 ':label' => mb_strtolower($attestation->level->label()),
+                ':language' => $attestation->languageName(),
                 ':platform' => (string) config('platform.name'),
                 ':url' => self::withSource(self::verifyUrl($attestation), 'attestation'),
             ],
@@ -61,6 +62,11 @@ final class ShareLinks
     /** Image d'aperçu de la page de vérification (public/images/partage/attestation-{niveau}.jpg), sinon null. */
     public static function attestationImage(Level $level): ?string
     {
+        // Édition partenaire : ces images portent le logo de Talkami (l'image par défaut de la partenaire à la place).
+        if (Partner::active()) {
+            return null;
+        }
+
         $path = 'images/partage/attestation-'.strtolower($level->value).'.jpg';
 
         return is_file(public_path($path)) ? $path : null;

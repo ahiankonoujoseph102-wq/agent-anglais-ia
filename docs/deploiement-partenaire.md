@@ -1,4 +1,4 @@
-# Mettre en ligne l'édition de Mme Bossa Ablavi Alipossi (Laravel Cloud)
+# Mettre en ligne MUTOVOX, l'édition de Mme Bossa Ablavi Alipossi (Laravel Cloud)
 
 Ce guide complète `docs/deploiement-laravel-cloud.md` (le guide complet, pas à pas, pour téléphone). Il ne dit que
 ce qui CHANGE pour l'édition partenaire : anglais, allemand et français, site en trois langues, coordonnées de
@@ -40,8 +40,16 @@ Ne collez JAMAIS une clé dans une conversation ni dans le dépôt : uniquement 
 - **Coordonnées affichées** (avec `PLATFORM_EDITION=partner`) : e-mail tinebossa@gmail.com, téléphone et WhatsApp
   +228 90 69 57 34, sans adresse de bureau ; responsable des données : Bossa Ablavi Alipossi (page
   « Confidentialité »). Tout se change sans redéployer dans « Réglages » de l'administration.
-- **Sa carte** (photo, présentation qu'elle a écrite) : accueil, « À propos », Contact (« Ablavi vous répond »),
-  mot du Club des abonnés. Le fondateur de Talkami et concepteur de Teacher Joe reste Joseph Ahiankonou.
+- **Nom : MUTOVOX** (choisi par Mme Bossa : MUTO = le courage, de l'allemand « Mut » ; VOX = la voix, en latin),
+  slogan « Trouve ta voix, et parle au monde » (« Find your voice. Speak the world. »). Avec
+  `PLATFORM_EDITION=partner`, le site prend tout seul ce nom, ce slogan, ses logos, ses icônes (onglet, application
+  installée), son image de partage et le logo des PDF (`config/platform.php` → `partner.brand`). Ne PAS régler
+  `PLATFORM_NAME`. Logos et icônes : `tools/brand/partner-brand.py` (à relancer en local pour les changer). Accueil et
+  « À propos » : la version de toutes les langues, aussi en français. Teacher Joe et Teacher Rose gardent leur nom.
+  Le fichier `public/favicon.ico` reste celui de Talkami (les pages annoncent celui de MUTOVOX) : pour Google, il
+  faut quelques jours.
+- **Sa carte** (photo, présentation qu'elle a écrite, « fondatrice de MUTOVOX, en partenariat avec Talkami ») : accueil, « À propos », Contact (« Ablavi vous répond »),
+  mot du Club des abonnés. Joseph Ahiankonou reste présenté comme fondateur de Talkami et concepteur de Teacher Joe, jamais de MUTOVOX.
 - **Paiement** : mêmes formules, mêmes prix et mêmes numéros Mobile Money que Talkami. Les prix sont en francs
   CFA ; sur le site en anglais ou en allemand, l'équivalent en euros est écrit à côté (taux fixe 655,957).
   Hors des quatre pays de paiement (Togo, Burkina Faso, Bénin, Côte d'Ivoire), l'élève écrit sur WhatsApp et

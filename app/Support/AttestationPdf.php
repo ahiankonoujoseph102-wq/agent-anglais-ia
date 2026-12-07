@@ -51,15 +51,16 @@ class AttestationPdf
 
         $html = view('pdf.attestation', [
             'title' => 'Attestation de niveau · '.$platform,
+            'language' => $attestation->languageName(),
             'platform' => $platform,
             'tagline' => (string) config('platform.brand.tagline'),
             'learner' => (string) $attestation->user?->name,
             'level' => $level->value,
             'levelLabel' => $level->label(),
             'text' => sprintf(
-                'du Cadre européen commun de référence pour les langues (CECRL), en anglais, après avoir suivi les 12 unités '
+                'du Cadre européen commun de référence pour les langues (CECRL), en %s, après avoir suivi les 12 unités '
                 .'du programme %s de %s et réussi le bilan oral de fin de niveau le %s.',
-                $level->value, $platform, $date,
+                $attestation->languageName(), $level->value, $platform, $date,
             ),
             'date' => $date,
             'code' => $attestation->code,
@@ -68,7 +69,7 @@ class AttestationPdf
             'email' => $contact['email'],
             'fonts' => ['regular' => resource_path('pdf/sora-regular.ttf'), 'bold' => resource_path('pdf/sora-bold.ttf')],
             // Sans l'extension GD, dompdf ne sait pas lire le PNG : l'attestation sort alors avec le nom en texte.
-            'logo' => extension_loaded('gd') ? resource_path('pdf/logo-blanc.png') : '',
+            'logo' => extension_loaded('gd') ? resource_path('pdf/'.config('platform.brand.logo.pdf', 'logo-blanc.png')) : '',
         ])->render();
 
         return Typography::html($html);

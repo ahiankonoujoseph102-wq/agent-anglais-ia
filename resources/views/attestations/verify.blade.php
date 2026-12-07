@@ -5,14 +5,14 @@
 @php
     use App\Support\ShareLinks;
 
-    $shareTitle = $attestation ? 'Attestation de niveau '.$attestation->level->value.' en anglais' : 'Vérifier une attestation';
+    $shareTitle = $attestation ? 'Attestation de niveau '.$attestation->level->value.' en '.$attestation->languageName() : 'Vérifier une attestation';
     $shareDescription = $attestation
         ? 'Niveau '.$attestation->level->value.' ('.mb_strtolower($attestation->level->label()).') validé avec '.config('platform.name').' le '.$attestation->issued_at->translatedFormat('j F Y').'. Attestation authentique, vérifiée par son code.'
         : null;
 @endphp
 
 <x-layout :title="$shareTitle" :description="$shareDescription" narrow :share="(bool) $attestation"
-          :share-image="$attestation ? ShareLinks::attestationImage($attestation->level) : null"
+          :share-image="$attestation && $attestation->languageCode() === 'en' ? ShareLinks::attestationImage($attestation->level) : null"
           :share-alt="$attestation ? 'Niveau '.$attestation->level->value.' validé avec '.config('platform.name') : null">
     @if ($attestation)
         <section class="empty-state rise">
@@ -21,7 +21,7 @@
             <div class="card card-soft">
                 <p>
                     {{ $attestation->user->name }} a validé le niveau <strong>{{ $attestation->level->value }} ({{ $attestation->level->label() }})</strong>
-                    en anglais avec {{ config('platform.name') }} le {{ $attestation->issued_at->translatedFormat('j F Y') }}.
+                    en {{ $attestation->languageName() }} avec {{ config('platform.name') }} le {{ $attestation->issued_at->translatedFormat('j F Y') }}.
                 </p>
                 <p class="muted small">Code de vérification : <span class="attestation-code">{{ $attestation->code }}</span></p>
             </div>

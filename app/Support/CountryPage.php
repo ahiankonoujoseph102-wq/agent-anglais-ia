@@ -101,6 +101,11 @@ final readonly class CountryPage
      */
     public function shareImage(): ?string
     {
+        // Édition partenaire : ces images portent le logo de Talkami ; l'image de la partenaire à la place.
+        if (Partner::active()) {
+            return null;
+        }
+
         $duo = 'images/partage/pays-'.$this->slug.'-duo.jpg';
 
         // Avec les deux professeurs quand le choix est proposé (retour à Teacher Joe seul : l'image d'avant).

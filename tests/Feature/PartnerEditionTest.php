@@ -38,12 +38,12 @@ class PartnerEditionTest extends TestCase
             ->assertSee('mailto:tinebossa@gmail.com', false)
             ->assertSee('+228 90 69 57 34')
             ->assertSee('Ablavi vous répond')
-            ->assertSee('Bossa Ablavi Alipossi, partenaire de Talkami')
+            ->assertSee('Bossa Ablavi Alipossi, fondatrice de MUTOVOX')
             ->assertDontSee('contact@talkami.net')
             ->assertDontSee('Adidogomé');
 
         $this->get('/')->assertOk()->assertSee('Votre interlocutrice')->assertSee('images/partenaire-bossa-ablavi-alipossi.webp', false);
-        $this->get('/a-propos')->assertOk()->assertSee('Votre interlocutrice pour Talkami')
+        $this->get('/a-propos')->assertOk()->assertSee('Votre interlocutrice pour MUTOVOX')
             // Le fondateur, qui a conçu Teacher Joe, reste nommé.
             ->assertSee('Joseph Ahiankonou');
         $this->get('/confidentialite')->assertOk()->assertSee('Bossa Ablavi Alipossi')->assertSee('mailto:tinebossa@gmail.com', false);
@@ -56,11 +56,53 @@ class PartnerEditionTest extends TestCase
         $this->assertSame($payment, config('payment.countries.TG.operators'));
     }
 
+    public function test_the_partner_edition_is_branded_mutovox(): void
+    {
+        $this->partnerEdition();
+
+        // Nom, slogan, logos, icônes et image de partage de la partenaire ; jamais ceux de Talkami.
+        $home = $this->get('/')->assertOk()
+            ->assertSee('<title>Parlez anglais ou allemand avec Teacher Joe, chaque jour · MUTOVOX</title>', false)
+            ->assertSee('Trouve ta voix, et parle au monde')
+            ->assertSee('Parlez anglais ou allemand avec')
+            ->assertSee('brand/mutovox/logo-horizontal-320.webp', false)
+            ->assertSee('icons/mutovox/favicon-192.png', false)
+            ->assertSee('images/partage-mutovox.jpg', false)
+            ->assertDontSee('brand/logo-horizontal-320.webp', false)
+            ->assertDontSee('partage-talkami', false);
+        $this->assertStringNotContainsString('Talkami ·', $home->getContent());
+
+        $manifest = $this->get('/manifest.webmanifest')->assertOk()->json();
+        $this->assertSame('MUTOVOX', $manifest['name']);
+        $this->assertStringContainsString('/icons/mutovox/icon-512.png', $manifest['icons'][1]['src']);
+
+        // Joseph Ahiankonou reste le fondateur de Talkami et le concepteur de Teacher Joe, jamais de MUTOVOX.
+        $this->get('/a-propos')->assertOk()
+            ->assertSee('Joseph Ahiankonou, fondateur de Talkami')
+            ->assertSee('MUTOVOX est une édition partenaire de Talkami')
+            ->assertSee('le courage')
+            ->assertDontSee('fondateur de MUTOVOX');
+        $this->get('/a-propos?lang=en')->assertOk()->assertSee('Find your voice. Speak the world.');
+
+        foreach (['public/brand/mutovox/logo-horizontal-320.webp', 'public/brand/mutovox/logo-blanc-320.webp', 'public/brand/mutovox/logo-vertical.png',
+            'public/icons/mutovox/favicon.ico', 'public/icons/mutovox/icon-192.png', 'public/icons/mutovox/icon-512.png',
+            'public/icons/mutovox/icon-maskable-512.png', 'public/icons/mutovox/apple-touch-icon.png',
+            'resources/pdf/mutovox/logo-blanc.png', 'public/images/partage-mutovox.jpg'] as $file) {
+            $this->assertFileExists(base_path($file));
+        }
+    }
+
+    public function test_talkami_keeps_its_brand_without_the_switch(): void
+    {
+        $this->get('/')->assertOk()->assertSee('brand/logo-horizontal-320.webp', false)->assertDontSee('MUTOVOX');
+        $this->assertSame('Talkami', config('platform.name'));
+    }
+
     public function test_the_partner_card_is_translated(): void
     {
         $this->partnerEdition();
 
-        $this->get('/contact?lang=de')->assertOk()->assertSee('Ablavi antwortet Ihnen')->assertSee('Partnerin von Talkami');
+        $this->get('/contact?lang=de')->assertOk()->assertSee('Ablavi antwortet Ihnen')->assertSee('Gründerin von MUTOVOX');
     }
 
     public function test_the_founder_club_group_is_not_seeded_in_a_partner_edition(): void

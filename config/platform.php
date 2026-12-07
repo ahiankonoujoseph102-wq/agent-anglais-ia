@@ -33,7 +33,13 @@ return [
         'logo' => [
             'header' => 'brand/logo-horizontal-320.webp',  // fond clair (320 pixels : affiché à environ 130 pixels)
             'footer' => 'brand/logo-blanc-320.webp',       // fond bleu nuit
+            'schema' => 'brand/logo-vertical.png',         // données structurées (Organization)
+            'pdf' => 'logo-blanc.png',                     // attestation et documents de révision (dans resources/pdf)
         ],
+        // Dossier des icônes du site et de l'application (dans public/), favicon et image de partage par défaut.
+        'icons' => 'icons',
+        'favicon' => 'favicon.ico',
+        'share_image' => 'images/partage-talkami.jpg',
         // Couleurs de l'application installée (barre d'état, écran de démarrage).
         // Les garder identiques à --c-primary et --c-bg de public/css/tokens.css.
         'theme_color' => '#0E2A5C',
@@ -803,9 +809,30 @@ return [
     'partner' => [
         'name' => 'Bossa Ablavi Alipossi',
         'first_name' => 'Ablavi',
-        // Accordé : « partenaire » ; affiché « Bossa Ablavi Alipossi, partenaire de Talkami ».
-        'role' => 'partenaire',
-        'headline' => 'partenaire de :platform, entre le Togo et l\'Allemagne',
+        // Accordé : « fondatrice » ; affiché « Bossa Ablavi Alipossi, fondatrice de MUTOVOX ».
+        'role' => 'fondatrice',
+        'headline' => 'fondatrice de :platform, en partenariat avec :origin, entre le Togo et l\'Allemagne',
+        /*
+        | Marque de l'édition partenaire, choisie par la partenaire (décembre 2026) : MUTO = le courage (de l'allemand
+        | « Mut »), VOX = la voix (latin). Remplace le nom, le slogan, les logos et les icônes de Talkami (AppServiceProvider).
+        | Logos et icônes dessinés par tools/brand/partner-brand.py (EN LOCAL). Teacher Joe et Teacher Rose gardent leur nom.
+        */
+        'brand' => [
+            'name' => 'MUTOVOX',
+            'short_name' => 'MUTOVOX',
+            'tagline' => 'Trouve ta voix, et parle au monde',
+            'meaning' => 'MUTO : le courage (de l\'allemand « Mut »). VOX : la voix (latin).',
+            'home_title' => 'Anglais, allemand et français avec :teacher',
+            'logo' => [
+                'header' => 'brand/mutovox/logo-horizontal-320.webp',
+                'footer' => 'brand/mutovox/logo-blanc-320.webp',
+                'schema' => 'brand/mutovox/logo-vertical.png',
+                'pdf' => 'mutovox/logo-blanc.png',
+            ],
+            'icons' => 'icons/mutovox',
+            'favicon' => 'icons/mutovox/favicon.ico',
+            'share_image' => 'images/partage-mutovox.jpg',
+        ],
         'bio' => 'Mon parcours est marqué par la détermination, l\'adaptabilité et la volonté constante d\'évoluer. Originaire du Togo, j\'ai poursuivi mon développement académique et professionnel en Allemagne, où j\'ai su relever de nouveaux défis, acquérir des compétences et m\'intégrer dans un environnement multiculturel. Mon expérience reflète mon engagement, ma capacité d\'apprentissage et mon ambition de construire un avenir solide. Je reste motivée par de nouveaux objectifs, le développement de mes compétences et la recherche constante de nouvelles opportunités.',
         'photo' => 'images/partenaire-bossa-ablavi-alipossi.webp',
         'contact' => [
@@ -823,6 +850,9 @@ return [
 
     'founder' => [
         'name' => 'Joseph Ahiankonou',
+        // Plateforme qu'il a fondée : vide = le nom du site ; une édition partenaire au nom de la partenaire y garde
+        // Talkami (AppServiceProvider, avant de changer le nom).
+        'platform' => null,
         'role' => 'Fondateur',
         'headline' => 'coach et formateur à Lomé',
         'city' => 'Lomé',

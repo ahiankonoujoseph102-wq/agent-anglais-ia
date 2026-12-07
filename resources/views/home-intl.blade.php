@@ -26,7 +26,7 @@
     <section class="hero" aria-labelledby="promesse">
         <span class="hero-blob" aria-hidden="true"></span>
         <div class="hero-text rise">
-            <span class="eyebrow hero-eyebrow"><x-icon name="mic" /> {{ __('Osez parler, à votre rythme') }}</span>
+            <span class="eyebrow hero-eyebrow"><x-icon name="mic" /> {{ \App\Support\Partner::active() ? __((string) config('platform.brand.tagline')) : __('Osez parler, à votre rythme') }}</span>
             <h1 id="promesse">{!! __('Parlez :languages avec :teacher, chaque jour', ['languages' => e($languages), 'teacher' => '<span class="accent">'.e($teacher).'</span>']) !!}</h1>
             <p class="lead">{{ __(':teacher vous fait parler sans gêne ni jugement, depuis votre téléphone.', ['teacher' => $teacher]) }}</p>
             <a class="btn btn-accent btn-lg btn-block hero-cta" href="{{ $start }}"><x-icon name="mic" /> {{ $startLabel }}</a>

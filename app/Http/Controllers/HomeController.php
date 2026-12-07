@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Review;
 use App\Support\CountryPage;
+use App\Support\Partner;
 use App\Support\PaymentCountry;
 use App\Support\Plan;
 use App\Support\Reviews\Reviews;
@@ -22,7 +23,8 @@ class HomeController extends Controller
         $whatsapp = SiteSettings::whatsapp();
 
         // Site en anglais ou en allemand : un accueil propre aux langues apprises depuis cette langue (home-intl).
-        return view(app()->getLocale() === 'fr' ? 'home' : 'home-intl', [
+        // Édition partenaire : l'accueil de toutes les langues (anglais, allemand, français), aussi en français.
+        return view(app()->getLocale() === 'fr' && ! Partner::active() ? 'home' : 'home-intl', [
             'plans' => Plan::all(),
             // Pays de paiement (un lien vers la page de chaque pays) et moyens de paiement réellement proposés
             // (numéro par défaut ou saisi dans les Réglages), affichés une seule fois, sous les formules.

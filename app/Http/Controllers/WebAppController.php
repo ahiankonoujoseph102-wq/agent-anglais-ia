@@ -25,7 +25,7 @@ class WebAppController extends Controller
     {
         $name = config('platform.name');
         $icons = fn (string $file, int $size, string $purpose) => [
-            'src' => asset("icons/{$file}"),
+            'src' => asset(config('platform.brand.icons', 'icons')."/{$file}"),
             'sizes' => "{$size}x{$size}",
             'type' => 'image/png',
             'purpose' => $purpose,

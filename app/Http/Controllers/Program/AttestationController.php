@@ -18,7 +18,7 @@ class AttestationController extends Controller
     {
         abort_unless($attestation->user_id === $request->user()->id || $request->user()->isAdmin(), 404);
 
-        $filename = 'attestation-anglais-'.$attestation->level->value.'-'.Str::slug($attestation->user->name).'.pdf';
+        $filename = 'attestation-'.Str::slug($attestation->languageName()).'-'.$attestation->level->value.'-'.Str::slug($attestation->user->name).'.pdf';
 
         return response($attestation->pdf(), 200, [
             'Content-Type' => 'application/pdf',

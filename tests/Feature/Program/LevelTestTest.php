@@ -172,6 +172,27 @@ class LevelTestTest extends TestCase
             ->assertSee('Unité 2');
     }
 
+    public function test_an_attestation_names_the_language_actually_learned(): void
+    {
+        $user = $this->learnerReadyForTest(Level::B1);
+        $user->programs()->update(['language' => 'de']);
+        $this->actingAs($user)->postJson('/bilan-niveau/connexion')->assertOk();
+        $this->travel(5)->minutes();
+        $this->actingAs($user)->postJson('/bilan-niveau/resultat', ['passed' => true, 'feedback' => 'Sehr gut.'])->assertOk();
+
+        $attestation = Attestation::query()->sole();
+        $this->assertSame('allemand', $attestation->languageName());
+
+        $html = html_entity_decode(AttestationPdf::html($attestation), ENT_QUOTES);
+        $this->assertStringContainsString('ATTESTATION DE NIVEAU EN ALLEMAND', $html);
+        $this->assertStringContainsString('(CECRL), en allemand,', $html);
+        $this->assertDoesNotMatchRegularExpression('/\ben anglais\b|EN ANGLAIS/u', $html);
+
+        $this->actingAs($user->fresh())->get(route('attestation.download', $attestation))
+            ->assertHeader('Content-Disposition', 'attachment; filename="attestation-allemand-B1-edem-kossi.pdf"');
+        $this->get(route('attestation.verify', $attestation->code))->assertOk()->assertSee('en allemand avec')->assertDontSee('en anglais');
+    }
+
     public function test_attestation_pdf_is_downloadable_by_its_owner_only_and_verifiable(): void
     {
         $user = $this->learnerReadyForTest(Level::B2);

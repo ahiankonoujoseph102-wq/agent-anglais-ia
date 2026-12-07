@@ -23,7 +23,7 @@ class Partner
         return (string) (config('platform.partner.first_name') ?: Greeting::firstName(self::name()));
     }
 
-    /** « partenaire de Talkami » dans la langue du site. */
+    /** « fondatrice de MUTOVOX » dans la langue du site. */
     public static function role(): string
     {
         return __(':role de :platform', ['role' => __((string) config('platform.partner.role')), 'platform' => config('platform.name')]);
@@ -31,7 +31,7 @@ class Partner
 
     public static function headline(): string
     {
-        return __((string) config('platform.partner.headline'), ['platform' => config('platform.name')]);
+        return __((string) config('platform.partner.headline'), ['platform' => config('platform.name'), 'origin' => Founder::platform()]);
     }
 
     public static function bio(): ?string

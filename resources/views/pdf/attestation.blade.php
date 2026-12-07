@@ -45,7 +45,7 @@
 
 <div class="frame">
     <div class="eyebrow">{{ $platform }}</div>
-    <h1>ATTESTATION DE NIVEAU EN ANGLAIS</h1>
+    <h1>ATTESTATION DE NIVEAU EN {{ mb_strtoupper($language ?? 'anglais') }}</h1>
     <p class="small">Nous attestons que</p>
     <div class="name">{{ $learner }}</div>
     <p class="small">a validé le niveau</p>

@@ -62,7 +62,7 @@ class CourseReviewPdf
             'whatsapp' => filled($whatsapp) ? PhoneNumber::display(PhoneNumber::normalize($whatsapp) ?? $whatsapp) : null,
             'fonts' => ['regular' => self::file('sora-regular.ttf'), 'bold' => self::file('sora-bold.ttf')],
             // Sans l'extension GD, dompdf ne sait pas lire le PNG : le document sort alors sans logo plutôt que d'échouer.
-            'logo' => extension_loaded('gd') ? self::file('logo-blanc.png') : '',
+            'logo' => extension_loaded('gd') ? self::file((string) config('platform.brand.logo.pdf', 'logo-blanc.png')) : '',
         ])->render();
 
         // Typographie française du site (espaces insécables devant « ? ! ; : » et dans les guillemets), comme les pages.

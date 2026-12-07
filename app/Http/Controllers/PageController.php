@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\CountryPage;
 use App\Support\LightImage;
+use App\Support\Partner;
 use App\Support\PaymentCountry;
 use App\Support\Plan;
 use App\Support\PrivateStorage;
@@ -30,7 +31,9 @@ class PageController extends Controller
 
     public function about(): View
     {
-        return view(app()->getLocale() === 'fr' ? 'pages.about' : 'pages.about-intl', ['countryPages' => CountryPage::all()]);
+        // Édition partenaire : la page de toutes les langues (plusieurs langues apprises, la partenaire et le fondateur de
+        // Talkami chacun à sa place), aussi en français.
+        return view(app()->getLocale() === 'fr' && ! Partner::active() ? 'pages.about' : 'pages.about-intl', ['countryPages' => CountryPage::all()]);
     }
 
     /** Page d'arrivée « Aide aux cours d'anglais » : élèves, étudiants, parents (« Mes cours »). */

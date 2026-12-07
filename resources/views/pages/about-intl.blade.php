@@ -22,6 +22,10 @@
         <span class="icon-bubble icon-bubble-primary"><x-icon name="info" /></span>
         <h1>{{ __('À propos de :platform', ['platform' => $platform]) }}</h1>
         <p>{{ __('Apprendre à parler une langue depuis son téléphone, avec un professeur disponible chaque jour.') }}</p>
+        @if (\App\Support\Partner::active() && filled(config('platform.brand.meaning')))
+            {{-- Sens du nom choisi par la partenaire (config/platform.php → partner.brand). --}}
+            <p class="muted">{{ __((string) config('platform.brand.meaning')) }} <strong>{{ __((string) config('platform.brand.tagline')) }}</strong></p>
+        @endif
     </div>
     <x-top-cta />
 
@@ -33,8 +37,12 @@
                 <img class="founder-photo" src="{{ Founder::photoUrl() }}" width="320" height="320" alt="{{ $founder['name'] }}" loading="lazy" decoding="async">
             @endif
             <div>
-                <h2 id="apropos-fondateur">{{ $founder['name'] }}, {{ __(':role de :platform', ['role' => __(mb_strtolower((string) $founder['role'])), 'platform' => $platform]) }}</h2>
-                <p>{{ __(':platform a été fondé par :name, à Lomé, au Togo. Il a aussi conçu et développé le site et :teacher.', ['platform' => $platform, 'name' => $founder['name'], 'teacher' => $teacher]) }}</p>
+                <h2 id="apropos-fondateur">{{ $founder['name'] }}, {{ __(':role de :platform', ['role' => __(mb_strtolower((string) $founder['role'])), 'platform' => Founder::platform()]) }}</h2>
+                @if (\App\Support\Partner::active())
+                    <p>{{ __(':origin a été fondé par :name, à Lomé, au Togo. Il a conçu et programmé :teacher et le site ; :platform est une édition partenaire de :origin.', ['origin' => Founder::platform(), 'platform' => $platform, 'name' => $founder['name'], 'teacher' => $teacher]) }}</p>
+                @else
+                    <p>{{ __(':platform a été fondé par :name, à Lomé, au Togo. Il a aussi conçu et développé le site et :teacher.', ['platform' => $platform, 'name' => $founder['name'], 'teacher' => $teacher]) }}</p>
+                @endif
             </div>
         </div>
     </section>
@@ -47,7 +55,7 @@
                 <h2 id="apropos-teacher">{{ __('Comment fonctionne :teacher', ['teacher' => $teacher]) }}</h2>
                 <ul class="check-list">
                     <li><x-icon name="sparkle" /> {{ __(':teacher est un personnage animé en 3D dans votre navigateur ; sa bouche suit sa voix.', ['teacher' => $teacher]) }}</li>
-                    <li><x-icon name="bubble" /> {{ __(':teacher a été conçu et programmé par :name, selon la méthode pédagogique de :platform.', ['teacher' => $teacher, 'name' => $founder['name'], 'platform' => $platform]) }}</li>
+                    <li><x-icon name="bubble" /> {{ __(':teacher a été conçu et programmé par :name, selon la méthode pédagogique de :platform.', ['teacher' => $teacher, 'name' => $founder['name'], 'platform' => Founder::platform()]) }}</li>
                     <li><x-icon name="globe" /> {{ __("Il enseigne l'anglais, l'allemand et le français ; toutes les explications sont dans votre langue.") }}</li>
                     <li><x-icon name="level" /> {{ __("L'évaluation orale gratuite donne votre niveau, de A1 à C2, en :minutes minutes, puis :teacher vous montre comment se passe une leçon et répond à vos questions.", ['minutes' => $minutes, 'teacher' => $teacher]) }}</li>
                     <li><x-icon name="check-circle" /> <span>{{ __('Chaque séance se passe en quatre temps : la leçon au tableau, la pratique guidée, une conversation dans une situation de votre vie, puis le bilan ; vos erreurs sont gardées pour les revoir.') }}</span></li>

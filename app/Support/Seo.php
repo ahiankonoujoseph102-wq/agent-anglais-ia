@@ -61,6 +61,11 @@ final class Seo
      */
     public static function shareImage(): string
     {
+        // Édition partenaire : son image (MUTOVOX), jamais celles de Talkami.
+        if (Partner::active()) {
+            return (string) config('platform.brand.share_image');
+        }
+
         return Teachers::hasChoice() && is_file(public_path(self::SHARE_IMAGE_DUO)) ? self::SHARE_IMAGE_DUO : self::SHARE_IMAGE;
     }
 
@@ -135,11 +140,13 @@ final class Seo
             '@id' => self::url().'#organisation',
             'name' => config('platform.name'),
             'url' => self::url(),
-            'logo' => self::url('brand/logo-vertical.png'),
+            'logo' => self::url((string) config('platform.brand.logo.schema', 'brand/logo-vertical.png')),
             'description' => config('platform.brand.tagline'),
             'email' => $contact['email'] ?: null,
             'address' => $contact['address'] ?: null,
-            'founder' => array_filter(['@type' => 'Person', '@id' => self::url('a-propos').'#fondateur', 'name' => config('platform.founder.name')]),
+            'founder' => Partner::active()
+                ? ['@type' => 'Person', 'name' => Partner::name()]
+                : array_filter(['@type' => 'Person', '@id' => self::url('a-propos').'#fondateur', 'name' => config('platform.founder.name')]),
             // Comptes publics (TikTok, chaîne WhatsApp) : seulement sur les pages qui les affichent (« À propos »),
             // jamais sur l'accueil, qui ne les montre pas (contact.social_routes).
             'sameAs' => $withProfiles ? (self::profiles() ?: null) : null,
@@ -200,9 +207,12 @@ final class Seo
             '@type' => 'Person',
             '@id' => self::url('a-propos').'#fondateur',
             'name' => $founder['name'] ?? null,
-            'jobTitle' => isset($founder['role']) ? $founder['role'].' de '.config('platform.name') : null,
+            'jobTitle' => isset($founder['role']) ? $founder['role'].' de '.Founder::platform() : null,
             'url' => self::url('a-propos'),
-            'worksFor' => ['@type' => 'Organization', '@id' => self::url().'#organisation', 'name' => config('platform.name'), 'url' => self::url()],
+            // Édition partenaire : il a fondé Talkami, pas ce site (fondé par la partenaire).
+            'worksFor' => Partner::active()
+                ? ['@type' => 'Organization', 'name' => Founder::platform()]
+                : ['@type' => 'Organization', '@id' => self::url().'#organisation', 'name' => config('platform.name'), 'url' => self::url()],
             'address' => ['@type' => 'PostalAddress', 'addressLocality' => $founder['city'] ?? null, 'addressCountry' => $founder['country_code'] ?? null],
             'description' => Founder::bio(),
             'image' => ! empty($founder['photo']) && is_file(public_path($founder['photo'])) ? self::url($founder['photo']) : null,
