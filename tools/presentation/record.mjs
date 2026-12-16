@@ -21,7 +21,7 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, Math.max(0, ms)));
 
 /** Navigateur prêt : un onglet de téléphone, les effets, les cookies de chaque compte de démonstration. */
 export async function openDemo(browser, { site, fakePort, viewport, scale, effects, proofImage, coursePhoto = null, accounts = {}, teacher = null }) {
-    const options = { viewport, deviceScaleFactor: scale, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Africa/Lome', permissions: ['microphone'], reducedMotion: 'no-preference' };
+    const options = { viewport, deviceScaleFactor: scale, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Africa/Lome', permissions: ['microphone', 'notifications'], reducedMotion: 'no-preference' };
     const cookies = { visitor: [] };
 
     for (const [key, phone] of Object.entries({ ...ACCOUNTS, ...accounts })) {
