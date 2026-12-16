@@ -171,6 +171,8 @@ class PresentationScripts
             ':units' => $number(count(Curriculum::units(Level::A1))),
             ':address' => (string) (SiteSettings::contact()['address'] ?? ''),
             ':pay_countries' => self::countries(),
+            ':trial_minutes' => $number((int) config('platform.trial.minutes')),
+            ':trial_hours' => $number((int) config('platform.trial.valid_hours')),
             ':group_link' => (string) (config('platform.contact.whatsapp_group') ?: '[collez ici le lien du groupe]'),
         ];
 

@@ -442,7 +442,8 @@ export const SCENES = {
 
     // Après le paiement (compte « welcome » : bienvenue, questionnaire)
     'welcome.page': {
-        account: 'welcome', path: '/bienvenue',
+        // « reecouter » : la page s'ouvre même si la connexion du compte de démonstration l'a déjà montrée.
+        account: 'welcome', path: '/bienvenue?reecouter=1',
         async act(s) {
             await s.wait(500);
             await s.circleAny(['[data-welcome-play]', '#welcome-play', '.welcome .btn-accent']);
@@ -606,11 +607,12 @@ export const SCENES = {
     'history.show': {
         account: 'active', path: '/mes-seances',
         async act(s, ms) {
+            // Les erreurs à revoir et les documents de révision (la séance filmée juste avant n'a pas encore de résumé).
             await s.wait(400);
             await s.circleAny(['main .card']);
-            await s.wait(Math.min(2000, ms * 0.4));
+            await s.wait(Math.min(2500, ms * 0.45));
             await s.clear();
-            await s.page.evaluate(() => window.__fx.scrollBy(500, 1500));
+            await s.scrollText(['Mes cours : documents de révision'], 1200);
         },
     },
     'attestation.show': {
@@ -722,11 +724,9 @@ export const SCENES = {
     'partner.switch': {
         account: 'visitor', path: '/',
         async act(s, ms) {
-            await top(s);
-            await s.wait(400);
-            await s.circleAny(['header .lang-switch', '.lang-switch']);
-            await s.wait(Math.min(1500, ms * 0.4));
-            await s.arrow('header .lang-switch');
+            // Sur téléphone, le choix de la langue est en bas de chaque page (pied de page).
+            await s.scroll('.footer-lang', Math.min(2200, ms * 0.35), 300);
+            await s.circleAny(['.footer-lang']);
         },
     },
     'partner.teachers': {

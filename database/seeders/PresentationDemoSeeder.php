@@ -137,6 +137,8 @@ class PresentationDemoSeeder extends Seeder
         $user = User::factory()->create([
             'name' => 'Élève',
             'phone' => self::ACCOUNTS[$key],
+            // Adresse fictive (exemple.com) : aucun encadré « Votre adresse e-mail » sur les écrans filmés.
+            'email' => "eleve-{$key}@exemple.com",
             'country' => $country,
             'password' => Hash::make(self::PASSWORD),
             'welcomed_at' => $welcomed ? now() : null,
