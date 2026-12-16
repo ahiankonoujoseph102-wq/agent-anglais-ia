@@ -32,7 +32,7 @@ return [
             ['shot' => 'screen', 'scene' => 'partner.levels', 'text' => 'Six niveaux, de *A1 à C2*, chacun avec un programme de *:units unités*.'],
             ['shot' => 'screen', 'scene' => 'partner.register', 'chapter' => 'Créer un compte', 'text' => 'Pour commencer, créez votre compte : choisissez la *langue que vous voulez apprendre*.'],
             ['shot' => 'screen', 'scene' => 'partner.register.fill', 'text' => 'Puis votre *nom*, votre *pays*, votre *numéro de téléphone*, votre *e-mail* et un *mot de passe*.'],
-            ['shot' => 'screen', 'scene' => 'partner.register.submit', 'text' => 'Touchez « *Créer mon compte* ».'],
+            ['shot' => 'screen', 'scene' => 'partner.register.submit', 'text' => 'Touchez « *Créer mon compte* » : votre compte est prêt, et vous arrivez dans « *Mon espace* ».'],
             ['shot' => 'screen', 'scene' => 'dashboard.assessment', 'chapter' => 'Évaluation gratuite', 'text' => 'Ensuite, l\'*évaluation orale gratuite* : *:assessment_minutes minutes* avec moi, une seule fois par compte.'],
             ['shot' => 'screen', 'scene' => 'assessment.intro', 'text' => 'Touchez « *Commencer* », puis « *Autoriser* » quand le téléphone demande le micro.'],
             ['shot' => 'screen', 'scene' => 'assessment.talk', 'medallion' => false, 'text' => 'Je vous pose des questions, à votre niveau. Si vous ne comprenez pas, dites-le-moi, *même en français*.'],

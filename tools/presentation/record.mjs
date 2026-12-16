@@ -335,7 +335,10 @@ export async function recordTake(demo, scenes, dir) {
         const s = helper(demo, deadline);
 
         if (index > 0) {
-            await s.clear();
+            // Une page encore en train de changer (toucher qui mène ailleurs à la fin de la phrase précédente) :
+            // on attend qu'elle soit chargée, jamais d'échec de la prise pour autant.
+            await page.waitForLoadState('load').catch(() => {});
+            await s.clear().catch(() => {});
             // Un zoom laissé par la scène précédente est retiré (sans attendre la fin de l'animation).
             await page.evaluate(() => window.__fx?.unzoom()).catch(() => {});
             await arrive(demo, sceneDef);

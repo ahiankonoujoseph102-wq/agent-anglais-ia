@@ -766,14 +766,14 @@ export const SCENES = {
     'partner.register.fill': {
         account: 'visitor', path: '/inscription',
         async act(s, ms) {
-            await s.scroll('input[name="name"]', 600, 160);
-            await s.type('input[name="name"]', 'Élève', 70);
-            await s.type('input[name="phone"]', s.newPhone(), 60);
-            await s.scroll('input[name="email"]', 500, 200);
-            await s.type('input[name="email"]', `eleve${Date.now() % 100000}@exemple.com`, 35);
-            await s.scroll('input[name="password"]', 500, 200);
-            await s.type('input[name="password"]', 'demo-presentation', 40);
-            await s.wait(Math.max(0, ms - 12000));
+            await s.scroll('input[name="name"]', 500, 160);
+            await s.type('input[name="name"]', 'Élève', 45);
+            await s.type('input[name="phone"]', s.newPhone(), 35);
+            await s.scroll('input[name="email"]', 400, 200);
+            await s.type('input[name="email"]', `eleve${Date.now() % 100000}@exemple.com`, 18);
+            await s.scroll('input[name="password"]', 400, 200);
+            await s.type('input[name="password"]', 'demo-presentation', 20);
+            await s.wait(Math.max(0, ms - 8000));
         },
     },
     'partner.register.submit': {
@@ -786,10 +786,10 @@ export const SCENES = {
                 await s.page.fill('input[name="password"]', 'demo-presentation');
             }
         },
-        async act(s) {
+        async act(s, ms) {
             await s.scroll('main form button[type="submit"]', 700, 380);
             await s.arrow('main form button[type="submit"]');
-            await s.wait(900);
+            await s.wait(Math.min(1500, ms * 0.4));
             await s.clear();
             await s.tap('main form button[type="submit"]', { navigate: true });
             await s.registered();
