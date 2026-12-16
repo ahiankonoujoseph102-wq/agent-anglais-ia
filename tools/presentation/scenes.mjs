@@ -824,11 +824,11 @@ export const SCENES = {
     'admin.payments': {
         account: 'admin', path: '/admin/paiements',
         async act(s, ms) {
-            await s.wait(500);
-            await s.circleAny(['article.payment', 'main .card']);
+            await s.scroll('article.payment', 900, 90);
+            await s.circleAny(['article.payment .payment-amount', 'article.payment h2', 'article.payment']);
             await s.wait(Math.min(2500, ms * 0.4));
             await s.clear();
-            await s.scrollText(['Règles', 'règles', 'Vérifications'], 1300);
+            await s.scrollText(['Montant suffisant', 'Bon destinataire'], 1300);
         },
     },
     'admin.payment.decide': {
@@ -844,6 +844,7 @@ export const SCENES = {
     'admin.alerts': {
         account: 'admin', path: '/admin/alertes',
         async act(s) {
+            await s.scroll('main h1', 700, 90);
             await s.wait(500);
             if (!(await s.circleAny(['[data-alerts-enable]:not([hidden])']))) {
                 await s.scrollText(['Recevoir les alertes sur ce téléphone'], 1000);
@@ -868,9 +869,7 @@ export const SCENES = {
             await s.tap('fieldset.settings-country input', { click: false });
             await s.circle('fieldset.settings-country input');
             await s.wait(Math.min(2500, ms * 0.45));
-            await s.clear();
-            await s.scroll('main form button[type="submit"]', 1200, 400);
-            await s.arrow('main form button[type="submit"]');
+            await s.arrow('fieldset.settings-country input');
         },
     },
     'admin.settings.contact': {
@@ -882,7 +881,8 @@ export const SCENES = {
     'admin.users': {
         account: 'admin', path: '/admin/inscrits',
         async act(s) {
-            await s.wait(500);
+            await s.scroll('main h1', 700, 90);
+            await s.wait(300);
             await s.circleAny(['main table', 'main .card']);
         },
     },
@@ -906,7 +906,8 @@ export const SCENES = {
     'admin.subscribers': {
         account: 'admin', path: '/admin/abonnes',
         async act(s, ms) {
-            await s.wait(500);
+            await s.scroll('main h1', 700, 90);
+            await s.wait(300);
             await s.circleAny(['main .stats', 'main .card']);
             await s.wait(Math.min(2000, ms * 0.4));
             await s.clear();
@@ -916,21 +917,24 @@ export const SCENES = {
     'admin.follow': {
         account: 'admin', path: '/admin/suivi',
         async act(s) {
-            await s.wait(500);
+            await s.scroll('main h1', 700, 90);
+            await s.wait(300);
             await s.circleAny(['main .stats', 'main .card']);
         },
     },
     'admin.reviews': {
         account: 'admin', path: '/admin/avis',
         async act(s) {
-            await s.wait(500);
+            await s.scroll('main h1', 700, 90);
+            await s.wait(300);
             await s.circleAny(['main h1']);
         },
     },
     'admin.usage': {
         account: 'admin', path: '/admin/consommation',
         async act(s, ms) {
-            await s.wait(500);
+            await s.scroll('main h1', 700, 90);
+            await s.wait(300);
             await s.circleAny(['main .stats', 'main .card']);
             await s.wait(Math.min(1500, ms * 0.4));
             await s.clear();

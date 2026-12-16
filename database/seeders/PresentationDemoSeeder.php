@@ -19,6 +19,8 @@ use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\LessonBoards;
 use App\Support\Curriculum\ProgramBuilder;
 use App\Support\Partner;
+use App\Support\PaymentChecks;
+use App\Support\PaymentCountry;
 use App\Support\Plan;
 use App\Support\PrivateStorage;
 use App\Support\Teachers\Teachers;
@@ -80,6 +82,15 @@ class PresentationDemoSeeder extends Seeder
             'country' => 'TG', 'operator' => 'flooz', 'operator_name' => 'Flooz',
             'recipient_number' => (string) config('payment.countries.TG.operators.flooz.number'), 'proof_path' => $proof,
         ]);
+        // Lecture de démonstration (aucun fournisseur appelé) : la carte de l'administration montre les six règles.
+        $analysis = [
+            'readable' => true, 'operator' => 'Flooz', 'amount' => $plan->price, 'currency' => 'XOF',
+            'date_time' => now()->subMinutes(12)->format('Y-m-d\\TH:i'), 'transaction_id' => 'DEMO'.$pending->id.'0001',
+            'recipient_number' => $payment->recipient_number, 'recipient_name' => (string) config('payment.countries.TG.operators.flooz.holder'),
+            'sender_number' => null, 'provider' => 'gemini',
+        ];
+        $checks = PaymentChecks::evaluate($analysis, PaymentCountry::find('TG')->operator('flooz'), $plan->price, hash('sha256', $proof));
+        $payment->update(['analysis' => $analysis, 'checks' => $checks->checks]);
         $payment->grantProvisional();
 
         $welcome = $this->learner('welcome', 'TG', Level::A2, welcomed: false);
