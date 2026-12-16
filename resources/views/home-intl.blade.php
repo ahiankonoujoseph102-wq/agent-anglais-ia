@@ -37,12 +37,21 @@
             <div class="hero-more">
                 <p>{{ __('Vous choisissez la langue que vous apprenez en créant votre compte. Toutes les explications sont dans votre langue.') }}</p>
                 @if (Teachers::hasChoice())
-                    <p class="hero-also">{{ __('Choisissez votre professeur : :teachers.', ['teachers' => Teachers::names()]) }}</p>
+                    <p class="hero-also">{{ __('Choisissez votre professeur :', []) }} <a href="#professeurs">{{ Teachers::names() }}</a>.</p>
                 @endif
             </div>
         </div>
         <figure class="hero-media rise" style="--i: 2">
             <img src="{{ Asset::url(config('platform.brand.portrait')) }}" width="560" height="560" alt="{{ $teacher }}" fetchpriority="high">
+            {{-- Autre professeur proposé : pastille dans le coin de l'image, vers la section des professeurs (comme l'accueil français). --}}
+            @foreach (array_filter(Teachers::choosable(), fn ($other) => ! $other->isDefault()) as $other)
+                @if ($loop->first)
+                    <a class="hero-alt" href="#professeurs">
+                        <span class="hero-alt-face"><img src="{{ Asset::url($other->portrait()) }}" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
+                        <span class="hero-alt-text">{!! __('ou :name,<br>au choix', ['name' => e($other->name())]) !!}</span>
+                    </a>
+                @endif
+            @endforeach
         </figure>
     </section>
 
@@ -57,6 +66,9 @@
             @endforeach
         </ul>
     </section>
+
+    {{-- Les deux professeurs (rien avec un seul professeur proposé). --}}
+    <x-teacher-lineup />
 
     <section class="section band" aria-labelledby="etapes">
         <div class="section-head reveal">

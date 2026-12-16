@@ -66,6 +66,12 @@
         || ($mode === 'lesson' && ! auth()->user()?->lessons()->where('used_seconds', '>=', (int) config('teacher.working_together.held_seconds', 120))->exists());
 @endphp
 <x-layout :title="$title" focus>
+    @push('head')
+        {{-- Connexion vers le professeur préparée pendant que la page se charge (nom de domaine et chiffrement) :
+             la séance démarre plus vite au toucher de « Commencer ». --}}
+        <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
+        <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com">
+    @endpush
     <div id="live" class="live"
          data-mode="{{ $mode }}"
          data-stop-confirm='@json(\App\Support\Confirmation::for('conversation.stop'))'

@@ -79,6 +79,13 @@
         <script type="application/json" id="i18n-strings">{!! file_get_contents($jsStrings) !!}</script>
     @endif
     @stack('head')
+    {{-- Pages suivantes chargées d'avance (Chrome 121 et plus) : dès que le doigt touche un lien (ou au survol sur
+         ordinateur), la page commence à se charger : la navigation paraît immédiate. Seulement des pages publiques SANS
+         effet de bord (jamais « Mon espace », la bienvenue, une séance, un paiement, WhatsApp, l'administration), et
+         jamais le choix de la langue (il changerait la langue sans toucher). --}}
+    @unless ($focus || $isAdminPage)
+        <script type="speculationrules">{"prefetch":[{"source":"document","eagerness":"moderate","where":{"and":[{"or":[{"href_matches":"/"},{"href_matches":"/formules"},{"href_matches":"/a-propos"},{"href_matches":"/comment-ca-marche"},{"href_matches":"/guides"},{"href_matches":"/guides/*"},{"href_matches":"/inscription"},{"href_matches":"/connexion"},{"href_matches":"/contact"},{"href_matches":"/confidentialite"},{"href_matches":"/avis"},{"href_matches":"/apprendre-anglais/*"},{"href_matches":"/installer-l-application"},{"href_matches":"/devenir-ambassadeur"},{"href_matches":"/aide-aux-cours-d-anglais"},{"href_matches":"/preparer-un-entretien-en-anglais"},{"href_matches":"/mot-de-passe-oublie"}]},{"not":{"selector_matches":".lang-switch a, [data-no-prefetch]"}}]}}]}</script>
+    @endunless
     {{-- Données structurées de la page, après celles propres à la page (WebPage, ContactPage, AboutPage) et fil d'Ariane, sur les pages indexées. --}}
     @if ($indexable)
         {!! Seo::jsonLd(Seo::webPage($pageTitle, $pageDescription)) !!}

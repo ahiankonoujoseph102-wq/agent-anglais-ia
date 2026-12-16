@@ -14,8 +14,8 @@
     // Faits vérifiés dans le code : choix dans « Mon espace » (TeacherChoiceController), changement possible chaque jour
     // (jamais pendant une séance), même programme ; évaluation gratuite : le professeur par défaut est proposé d'avance,
     // l'autre se choisit avant « Commencer » (AssessmentController::chosenTeacher).
-    $choice = 'Vous choisissez votre professeur dans « Mon espace », et vous pouvez en changer chaque jour.';
-    $assessment = 'Pour l\'évaluation gratuite, vous choisissez aussi avant de commencer.';
+    $choice = __('Vous choisissez votre professeur dans « Mon espace », et vous pouvez en changer chaque jour.');
+    $assessment = __('Pour l\'évaluation gratuite, vous choisissez aussi avant de commencer.');
 @endphp
 
 @if (Teachers::hasChoice())
@@ -27,17 +27,17 @@
     @else
         <section {{ $attributes->merge(['class' => 'section band teacher-lineup']) }} aria-labelledby="professeurs">
             <div class="section-head reveal">
-                <span class="eyebrow">Vos professeurs</span>
-                <h2 id="professeurs">{{ Teachers::names() }} : à vous de choisir</h2>
-                <p class="muted">Même méthode, même programme, mêmes formules : seuls la voix et le visage changent.</p>
+                <span class="eyebrow">{{ __('Vos professeurs') }}</span>
+                <h2 id="professeurs">{{ __(':teachers : à vous de choisir', ['teachers' => Teachers::names()]) }}</h2>
+                <p class="muted">{{ __('Même méthode, même programme, mêmes formules : seuls la voix et le visage changent.') }}</p>
             </div>
             <ul class="lineup">
                 @foreach ($teachers as $teacher)
                     <li class="card lineup-card reveal reveal-side" style="--i: {{ $loop->index }}">
-                        <span class="lineup-face"><img src="{{ Asset::url($teacher->portrait()) }}" width="96" height="96" loading="lazy" alt="{{ $teacher->name() }}, {{ $teacher->theTeacher() }} d'anglais de {{ config('platform.name') }}"></span>
+                        <span class="lineup-face"><img src="{{ Asset::url($teacher->portrait()) }}" width="96" height="96" loading="lazy" alt="{{ \App\Support\Partner::active() ? $teacher->name() : $teacher->name().', '.$teacher->theTeacher().' d\'anglais de '.config('platform.name') }}"></span>
                         <div>
                             <h3>{{ $teacher->name() }}</h3>
-                            <p>{{ $teacher->publicLine() }}</p>
+                            <p>{{ __($teacher->publicLine()) }}</p>
                         </div>
                     </li>
                 @endforeach
