@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\LessonBoards;
 use App\Support\Curriculum\ProgramBuilder;
+use App\Support\Partner;
 use App\Support\Plan;
 use App\Support\PrivateStorage;
 use App\Support\Teachers\Teachers;
@@ -48,6 +49,9 @@ class PresentationDemoSeeder extends Seeder
         'abroad' => '+33600000006',    // pays sans paiement en ligne (WhatsApp)
         'market' => '+22899000007',    // débutant, leçon du jour « Au Grand Marché de Lomé » (publicité)
     ];
+
+    /** Administratrice fictive de l'édition partenaire (vidéo de livraison seulement). */
+    public const PARTNER_ADMIN = '+22899000008';
 
     public function run(): void
     {
@@ -92,6 +96,13 @@ class PresentationDemoSeeder extends Seeder
         $market = $this->learner('market', 'TG', Level::A1);
         $this->assessment($market, Level::A1);
         $this->marketLearner($market);
+
+        // Édition partenaire : une administratrice fictive pour la vidéo de livraison (pages de l'administration).
+        if (Partner::active()) {
+            $admin = User::factory()->create(['name' => 'Administratrice', 'phone' => self::PARTNER_ADMIN, 'password' => Hash::make(self::PASSWORD), 'welcomed_at' => now()]);
+            $admin->role = Role::Admin;
+            $admin->save();
+        }
 
         $this->command?->info('Comptes de démonstration créés (mot de passe : '.self::PASSWORD.').');
         unset($fresh);

@@ -89,6 +89,17 @@ class AppServiceProvider extends ServiceProvider
                     'story' => [],
                 ],
                 'platform.brand.developer' => $partner['name'] ?? null,
+                // Vidéos de présentation de l'édition (resources/videos/presentations-partner.php) : seule « mutovox »
+                // va sur « Comment ça marche » ; la vidéo de livraison de la propriétaire n'y est jamais.
+                'videos.presentations.site.keys' => ['mutovox'],
+                'videos.presentations.site.intros.mutovox' => 'Tout :platform en quelques minutes : les langues, les professeurs, l\'évaluation gratuite, les formules, le paiement et une séance.',
+                'videos.presentations.site.plans_link' => null,
+                'videos.presentations.teacher_versions' => [],
+                // Couleurs et logo des vidéos (fond bleu pétrole, accent corail, logo blanc MUTOVOX).
+                'videos.render.background' => '#0A4F62',
+                'videos.render.accent' => '#FF6B4A',
+                'videos.render.bezel' => '#04262F',
+                'videos.render.logo_white' => '../resources/pdf/mutovox/logo-blanc.png',
             ]);
 
             // Adresses du fondateur gardées par défaut dans la configuration : jamais pour une édition partenaire

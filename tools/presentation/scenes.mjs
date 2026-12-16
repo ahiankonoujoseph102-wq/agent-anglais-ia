@@ -699,6 +699,244 @@ export const SCENES = {
             await s.circleAny(['main h1']);
         },
     },
+    // ÉDITION PARTENAIRE (MUTOVOX, PRESENTATION_EDITION=partner) : accueil des langues, inscription avec la langue
+    // apprise, « À propos », pages publiques, puis l'administration (vidéo de livraison à la propriétaire).
+    'partner.home': {
+        account: 'visitor', path: '/',
+        async act(s, ms) {
+            await top(s);
+            await s.wait(500);
+            await s.circle('.hero-cta');
+            await s.wait(Math.min(1800, ms * 0.4));
+            await s.arrow('.hero-cta');
+        },
+    },
+    'partner.languages': {
+        account: 'visitor', path: '/',
+        async act(s, ms) {
+            await s.scroll('#langues', Math.min(1600, ms * 0.3), 80);
+            await s.wait(400);
+            await s.circleAny(['.course-plus-light', '#langues']);
+        },
+    },
+    'partner.switch': {
+        account: 'visitor', path: '/',
+        async act(s, ms) {
+            await top(s);
+            await s.wait(400);
+            await s.circleAny(['header .lang-switch', '.lang-switch']);
+            await s.wait(Math.min(1500, ms * 0.4));
+            await s.arrow('header .lang-switch');
+        },
+    },
+    'partner.teachers': {
+        account: 'visitor', path: '/',
+        async act(s, ms) {
+            await s.scroll('.teacher-lineup', Math.min(1800, ms * 0.3), 70);
+            await s.wait(400);
+            await s.circleAny(['.teacher-lineup .lineup, .teacher-lineup ul', '.teacher-lineup']);
+        },
+    },
+    'partner.course': {
+        account: 'visitor', path: '/',
+        async act(s, ms) {
+            await s.scroll('#cours', Math.min(1800, ms * 0.3), 90);
+            await s.circle('.course-steps');
+        },
+    },
+    'partner.levels': {
+        account: 'visitor', path: '/',
+        async act(s) {
+            await s.scroll('.levels', 1200, 200);
+            await s.circle('.levels');
+        },
+    },
+    'partner.register': {
+        account: 'visitor', path: '/inscription',
+        async act(s, ms) {
+            await s.wait(400);
+            await s.circle('.target-language');
+            await s.wait(Math.min(1800, ms * 0.4));
+            await s.clear();
+            await s.tap('.target-language .choice-pill:nth-of-type(2)');
+            await s.wait(600);
+            await s.tap('.target-language .choice-pill:nth-of-type(1)');
+        },
+    },
+    'partner.register.fill': {
+        account: 'visitor', path: '/inscription',
+        async act(s, ms) {
+            await s.scroll('input[name="name"]', 600, 160);
+            await s.type('input[name="name"]', 'Élève', 70);
+            await s.type('input[name="phone"]', s.newPhone(), 60);
+            await s.scroll('input[name="email"]', 500, 200);
+            await s.type('input[name="email"]', `eleve${Date.now() % 100000}@exemple.com`, 35);
+            await s.scroll('input[name="password"]', 500, 200);
+            await s.type('input[name="password"]', 'demo-presentation', 40);
+            await s.wait(Math.max(0, ms - 12000));
+        },
+    },
+    'partner.register.submit': {
+        account: 'visitor', path: '/inscription',
+        async before(s) {
+            if (!(await s.page.inputValue('input[name="name"]'))) {
+                await s.page.fill('input[name="name"]', 'Élève');
+                await s.page.fill('input[name="phone"]', s.newPhone());
+                await s.page.fill('input[name="email"]', `eleve${Date.now() % 100000}@exemple.com`);
+                await s.page.fill('input[name="password"]', 'demo-presentation');
+            }
+        },
+        async act(s) {
+            await s.scroll('main form button[type="submit"]', 700, 380);
+            await s.arrow('main form button[type="submit"]');
+            await s.wait(900);
+            await s.clear();
+            await s.tap('main form button[type="submit"]', { navigate: true });
+            await s.registered();
+        },
+    },
+    'partner.about': {
+        account: 'visitor', path: '/a-propos',
+        async act(s, ms) {
+            await s.scroll('#partenaire', Math.min(1800, ms * 0.3), 80);
+            await s.circleAny(['#partenaire .founder-card', '#partenaire']);
+        },
+    },
+    'partner.ambassadors': {
+        account: 'visitor', path: '/devenir-ambassadeur',
+        async act(s, ms) {
+            await s.wait(400);
+            await s.circleAny(['main h1']);
+            await s.wait(Math.min(2000, ms * 0.35));
+            await s.clear();
+            await s.scrollText(['%', 'commission'], 1400);
+        },
+    },
+    'partner.how': {
+        account: 'visitor', path: '/comment-ca-marche',
+        async act(s) {
+            await s.wait(400);
+            await s.circleAny(['main h1']);
+        },
+    },
+
+    // Administration (administratrice fictive, édition partenaire)
+    'admin.payments': {
+        account: 'admin', path: '/admin/paiements',
+        async act(s, ms) {
+            await s.wait(500);
+            await s.circleAny(['article.payment', 'main .card']);
+            await s.wait(Math.min(2500, ms * 0.4));
+            await s.clear();
+            await s.scrollText(['Règles', 'règles', 'Vérifications'], 1300);
+        },
+    },
+    'admin.payment.decide': {
+        account: 'admin', path: '/admin/paiements',
+        async act(s, ms) {
+            await s.scrollText(['Accès provisoire', 'accès provisoire'], 1000);
+            await s.wait(Math.min(2000, ms * 0.35));
+            await s.clear();
+            await s.scroll('article.payment button.btn-block', 1000, 260);
+            await s.arrow('article.payment button.btn-block');
+        },
+    },
+    'admin.alerts': {
+        account: 'admin', path: '/admin/alertes',
+        async act(s) {
+            await s.wait(500);
+            if (!(await s.circleAny(['[data-alerts-enable]:not([hidden])']))) {
+                await s.scrollText(['Recevoir les alertes sur ce téléphone'], 1000);
+            }
+        },
+    },
+    'admin.settings.pay': {
+        account: 'admin', path: '/admin/reglages',
+        async act(s, ms) {
+            await s.wait(400);
+            await s.scrollText(['Numéros de paiement Mobile Money'], 900);
+            await s.wait(Math.min(1500, ms * 0.3));
+            await s.clear();
+            await s.scroll('fieldset.settings-country', 900, 110);
+            await s.circle('fieldset.settings-country');
+        },
+    },
+    'admin.settings.fields': {
+        account: 'admin', path: '/admin/reglages',
+        async act(s, ms) {
+            await s.scroll('fieldset.settings-country input', 700, 220);
+            await s.tap('fieldset.settings-country input', { click: false });
+            await s.circle('fieldset.settings-country input');
+            await s.wait(Math.min(2500, ms * 0.45));
+            await s.clear();
+            await s.scroll('main form button[type="submit"]', 1200, 400);
+            await s.arrow('main form button[type="submit"]');
+        },
+    },
+    'admin.settings.contact': {
+        account: 'admin', path: '/admin/reglages',
+        async act(s) {
+            await s.scrollText(['Coordonnées du centre'], 1400);
+        },
+    },
+    'admin.users': {
+        account: 'admin', path: '/admin/inscrits',
+        async act(s) {
+            await s.wait(500);
+            await s.circleAny(['main table', 'main .card']);
+        },
+    },
+    'admin.user.tools': {
+        account: 'admin', path: '/admin/inscrits/5',
+        async act(s, ms) {
+            await s.scrollText(['Générer un mot de passe provisoire'], 1100);
+            await s.wait(Math.min(2200, ms * 0.4));
+            await s.clear();
+            await s.scroll('#acces-offert', 1200, 90);
+            await s.circle('#acces-offert');
+        },
+    },
+    'admin.user.assistant': {
+        account: 'admin', path: '/admin/inscrits/5',
+        async act(s) {
+            await s.scroll('#role', 1100, 90);
+            await s.circleAny(['#role']);
+        },
+    },
+    'admin.subscribers': {
+        account: 'admin', path: '/admin/abonnes',
+        async act(s, ms) {
+            await s.wait(500);
+            await s.circleAny(['main .stats', 'main .card']);
+            await s.wait(Math.min(2000, ms * 0.4));
+            await s.clear();
+            await s.page.evaluate(() => window.__fx.scrollBy(420, 1200));
+        },
+    },
+    'admin.follow': {
+        account: 'admin', path: '/admin/suivi',
+        async act(s) {
+            await s.wait(500);
+            await s.circleAny(['main .stats', 'main .card']);
+        },
+    },
+    'admin.reviews': {
+        account: 'admin', path: '/admin/avis',
+        async act(s) {
+            await s.wait(500);
+            await s.circleAny(['main h1']);
+        },
+    },
+    'admin.usage': {
+        account: 'admin', path: '/admin/consommation',
+        async act(s, ms) {
+            await s.wait(500);
+            await s.circleAny(['main .stats', 'main .card']);
+            await s.wait(Math.min(1500, ms * 0.4));
+            await s.clear();
+            await s.page.evaluate(() => window.__fx.scrollBy(400, 1200));
+        },
+    },
 };
 
 /** Scène connue ? (un script qui en nomme une inconnue est refusé avant de filmer) */

@@ -5,6 +5,7 @@ namespace App\Support\Videos;
 use App\Models\LessonVideo;
 use App\Models\PresentationVideo;
 use App\Support\Avatar;
+use App\Support\Partner;
 use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -210,7 +211,8 @@ class PresentationVideos
             'render' => self::render($segments, $video->script['layout'] ?? null),
             // Professeur qui dit la vidéo : comptes de démonstration avec lui (PRESENTATION_TEACHER), son modèle 3D.
             'teacher' => $video->teacher()->key,
-            'avatar' => $video->teacher()->isDefault()
+            // Édition partenaire : modèle 3D et décor en tenue de la marque (LessonVideos::avatar donne le fichier).
+            'avatar' => $video->teacher()->isDefault() && ! Partner::active()
                 ? array_intersect_key(Avatar::clientConfig()['model'] ?? [], array_flip(['profile', 'camera', 'desk_height', 'resting_smile', 'voice_hz']))
                 : LessonVideos::avatar($video->teacher()),
         ];

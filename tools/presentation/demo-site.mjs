@@ -42,6 +42,8 @@ export function demoEnv(database) {
         ADMIN_ALERT_EMAIL: '',
         VAPID_PUBLIC_KEY: '',
         VAPID_PRIVATE_KEY: '',
+        // Édition du site filmé (« partner » : MUTOVOX) ; vide : Talkami.
+        PLATFORM_EDITION: process.env.PRESENTATION_EDITION || 'talkami',
     };
 }
 

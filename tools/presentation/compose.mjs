@@ -73,8 +73,9 @@ export function buildAss(job, total) {
     const r = job.render;
     const sub = r.subtitles;
     const ch = r.chapter;
-    const card = { top: 250, size: 92, second: 60, box: '&H285C2A0E&', ...(r.card ?? {}) };
-    const accent = assColor('#FF7A1A');
+    // Couleurs de la marque (videos.render : Talkami, ou l'édition partenaire) ; bandeau : le fond, un peu transparent.
+    const card = { top: 250, size: 92, second: 60, box: assColor(r.background ?? '#0E2A5C').replace('&H00', '&H28'), ...(r.card ?? {}) };
+    const accent = assColor(r.accent ?? '#FF7A1A');
     const box = '&H70000000&';
     const lines = [
         '[Script Info]', 'ScriptType: v4.00+', `PlayResX: ${r.width}`, `PlayResY: ${r.height}`, 'WrapStyle: 0', 'ScaledBorderAndShadow: yes', '',
@@ -209,17 +210,20 @@ export async function renderLayers(browser, job, dir) {
     const ch = r.chapter;
     const page = await browser.newPage({ viewport: { width: r.width, height: r.height } });
     const font = `url(data:font/woff2;base64,${(await import('node:fs')).readFileSync(join(PUBLIC, 'fonts/sora-2.000-latin.woff2')).toString('base64')})`;
-    const logo = `data:image/png;base64,${(await import('node:fs')).readFileSync(join(PUBLIC, 'brand/logo-blanc.png')).toString('base64')}`;
+    const logo = `data:image/png;base64,${(await import('node:fs')).readFileSync(join(PUBLIC, r.logo_white ?? 'brand/logo-blanc.png')).toString('base64')}`;
+    const background = r.background ?? '#0E2A5C';
+    const accent = r.accent ?? '#FF7A1A';
+    const glow = `rgba(${[1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(',')},.22)`;
     const base = `<style>@font-face{font-family:Sora;src:${font};font-weight:100 900}html,body{margin:0;width:${r.width}px;height:${r.height}px;font-family:Sora;overflow:hidden}*{box-sizing:border-box}</style>`;
 
     const shots = {
         // Fond : bleu nuit, une lueur orange, logo et étiquette dans la colonne de droite (hors zone de TikTok).
-        background: `${base}<body style="background:radial-gradient(circle at 85% 30%,rgba(255,122,26,.22),transparent 45%),radial-gradient(circle at 10% 90%,rgba(80,130,220,.25),transparent 50%),#0E2A5C">
+        background: `${base}<body style="background:radial-gradient(circle at 85% 30%,${glow},transparent 45%),radial-gradient(circle at 10% 90%,rgba(80,130,220,.25),transparent 50%),${background}">
             <img src="${logo}" style="position:absolute;left:${ch.x}px;top:${ch.y - 75}px;width:${ch.width - 60}px">
             <div style="position:absolute;left:${ch.x}px;top:${m.y - 64}px;width:${ch.width}px;color:#fff;opacity:.85;font-size:24px;font-weight:600;line-height:1.3">Écran de démonstration</div>`,
         // Cadre du téléphone : transparent sur l'écran (coins arrondis), bord sombre autour.
-        bezel: `${base}<body style="background:transparent"><div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${p.width}px;height:${screenHeight}px;border-radius:38px;box-shadow:0 0 0 16px #071633,0 0 0 18px rgba(255,255,255,.18),0 30px 60px 10px rgba(0,0,0,.45)"></div>`,
-        ring: `${base}<body style="background:transparent"><div style="position:absolute;left:0;top:0;width:${m.size}px;height:${m.size}px;border-radius:50%;border:8px solid #FF7A1A;box-shadow:0 10px 30px rgba(0,0,0,.45)"></div>`,
+        bezel: `${base}<body style="background:transparent"><div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${p.width}px;height:${screenHeight}px;border-radius:38px;box-shadow:0 0 0 16px ${r.bezel ?? '#071633'},0 0 0 18px rgba(255,255,255,.18),0 30px 60px 10px rgba(0,0,0,.45)"></div>`,
+        ring: `${base}<body style="background:transparent"><div style="position:absolute;left:0;top:0;width:${m.size}px;height:${m.size}px;border-radius:50%;border:8px solid ${accent};box-shadow:0 10px 30px rgba(0,0,0,.45)"></div>`,
         mask: `${base}<body style="background:#000"><div style="position:absolute;left:0;top:0;width:${m.size - 16}px;height:${m.size - 16}px;border-radius:50%;background:#fff"></div>`,
     };
 

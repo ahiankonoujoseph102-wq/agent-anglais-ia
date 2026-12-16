@@ -5,6 +5,7 @@ namespace App\Support\Videos;
 use App\Enums\Level;
 use App\Models\Assessment;
 use App\Support\Curriculum\Curriculum;
+use App\Support\Partner;
 use App\Support\PaymentCountry;
 use App\Support\Plan;
 use App\Support\SiteSettings;
@@ -26,7 +27,8 @@ class PresentationScripts
      */
     public static function definitions(): array
     {
-        $definitions = require resource_path('videos/presentations.php');
+        // Édition partenaire : ses propres vidéos (site complet, livraison à la propriétaire), jamais celles de Talkami.
+        $definitions = require resource_path(Partner::active() ? 'videos/presentations-partner.php' : 'videos/presentations.php');
 
         foreach ((array) config('videos.presentations.teacher_versions', []) as $teacherKey => $keys) {
             $teacher = Teachers::choosable()[$teacherKey] ?? null;
