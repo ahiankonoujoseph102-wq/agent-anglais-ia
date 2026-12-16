@@ -3,7 +3,7 @@
 // Jamais le site en ligne, aucune clé, aucun e-mail, aucun paiement envoyé.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { ROOT } from '../video/common.mjs';
 
@@ -40,10 +40,24 @@ export function demoEnv(database) {
         TTS_PROVIDERS: 'gemini',
         VIDEO_UPLOAD_TOKEN: '',
         ADMIN_ALERT_EMAIL: '',
-        VAPID_PUBLIC_KEY: '',
-        VAPID_PRIVATE_KEY: '',
+        // Clés de notification de DÉMONSTRATION (neuves à chaque lancement, jamais celles d'un site) : la page
+        // « Alertes » de l'administration s'affiche comme sur un site réglé. Aucun téléphone abonné : rien n'est envoyé.
+        ...demoVapid(),
         // Édition du site filmé (« partner » : MUTOVOX) ; vide : Talkami.
         PLATFORM_EDITION: process.env.PRESENTATION_EDITION || 'talkami',
+    };
+}
+
+/** Paire de clés VAPID (courbe P-256, base64url) : publique non compressée, privée de 32 octets. */
+function demoVapid() {
+    const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+    const jwk = privateKey.export({ format: 'jwk' });
+    const bytes = (value) => Buffer.from(value, 'base64url');
+
+    return {
+        VAPID_PUBLIC_KEY: Buffer.concat([Buffer.from([4]), bytes(jwk.x), bytes(jwk.y)]).toString('base64url'),
+        VAPID_PRIVATE_KEY: jwk.d,
+        VAPID_SUBJECT: 'mailto:demonstration@exemple.com',
     };
 }
 
