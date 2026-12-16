@@ -25,6 +25,8 @@
         'instant_seconds' => (float) config('platform.live.instant_seconds'),
         'no_answer_seconds' => (float) config('platform.live.no_answer_seconds'),
         'stuck_seconds' => (float) config('platform.live.stuck_seconds'),
+        // L'élève parle par-dessus le professeur : il s'arrête et l'écoute (public/js/barge-in.js). Null : coupé.
+        'barge_in' => config('platform.live.barge_in.enabled') ? \Illuminate\Support\Arr::except((array) config('platform.live.barge_in'), ['enabled']) : null,
         'stuck_reconnect_seconds' => (float) config('platform.live.stuck_reconnect_seconds'),
         'voice_stuck_seconds' => (float) config('platform.live.voice_stuck_seconds'),
         'voice_gap_hold_seconds' => (float) config('platform.live.voice_gap_hold_seconds'),
@@ -88,6 +90,7 @@
          data-live-openai="{{ \App\Support\Asset::url('js/live-openai.js') }}"
          data-transcript="{{ \App\Support\Asset::url('js/transcript.js') }}"
          data-turn-watch="{{ \App\Support\Asset::url('js/turn-watch.js') }}"
+         data-barge-in="{{ \App\Support\Asset::url('js/barge-in.js') }}"
          data-answer-hint="{{ \App\Support\Asset::url('js/answer-hint.js') }}"
          data-lesson-board="{{ \App\Support\Asset::url('js/lesson-board.js') }}"
          data-audio='@json($audio)'

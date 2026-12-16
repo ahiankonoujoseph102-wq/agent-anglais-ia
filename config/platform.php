@@ -577,6 +577,17 @@ return [
         'no_answer_seconds' => 8,
         // Toujours rien : le site relance Teacher Joe tout seul (message près du professeur, sans bouton à chercher).
         'stuck_seconds' => 20,
+        // L'élève parle par-dessus le professeur : le professeur s'arrête et l'écoute, comme avec « Interrompre le
+        // professeur » (public/js/barge-in.js). LIVE_BARGE_IN : true ou false ; absente, activé dans l'édition
+        // partenaire seulement (AppServiceProvider). Niveaux efficaces du micro, après l'annulation d'écho.
+        'barge_in' => [
+            'enabled' => env('LIVE_BARGE_IN') === null ? null : filter_var(env('LIVE_BARGE_IN'), FILTER_VALIDATE_BOOLEAN),
+            'min_level' => 0.05,
+            'echo_ratio' => 4,
+            'sustain_ms' => 450,
+            'grace_ms' => 700,
+            'max_false' => 2,
+        ],
         // Après la relance automatique, toujours aucune réponse pendant ce temps : la connexion est rouverte.
         'stuck_reconnect_seconds' => 15,
         // Textes de l'attente et des coupures (marqueur :teacher). Jamais « réfléchit », « chargement » ni

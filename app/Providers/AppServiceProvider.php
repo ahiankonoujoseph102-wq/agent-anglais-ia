@@ -96,6 +96,8 @@ class AppServiceProvider extends ServiceProvider
                 'videos.presentations.site.plans_link' => null,
                 'videos.presentations.teacher_versions' => [],
                 // Couleurs et logo des vidéos (fond bleu pétrole, accent corail, logo blanc MUTOVOX).
+                // L'élève parle par-dessus le professeur : il s'arrête et l'écoute (LIVE_BARGE_IN=false le coupe).
+                'platform.live.barge_in.enabled' => config('platform.live.barge_in.enabled') ?? true,
                 'videos.render.background' => '#0A4F62',
                 'videos.render.accent' => '#FF6B4A',
                 'videos.render.bezel' => '#04262F',

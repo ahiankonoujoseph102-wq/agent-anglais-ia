@@ -28,6 +28,8 @@ class ConversationEvent extends Model
         'no_answer' => 'Aucune réponse du professeur',
         'nudge' => 'Professeur relancé par l\'apprenant',
         'interrupt' => 'Professeur interrompu',
+        'barge_in' => 'Professeur interrompu par la voix de l\'apprenant (automatique)',
+        'barge_in_off' => 'Interruption automatique coupée pour la séance (écho pris pour une voix)',
         'pause' => 'Pause',
         'resume' => 'Reprise après la pause',
         'session_end' => 'Fin de séance (indication du site)',

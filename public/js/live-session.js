@@ -49,6 +49,7 @@ const { OpenAiTransport } = await import(root.dataset.liveOpenai);
 const { TranscriptRecorder, cleanSpeech } = await import(root.dataset.transcript);
 // Mesure des tours de parole (délai de réponse), fin de tour de secours, attente d'une réponse.
 const { VoiceActivity, TurnWatch, learnerMetrics, teacherMetrics } = await import(root.dataset.turnWatch);
+const { BargeIn } = await import(root.dataset.bargeIn);
 // Tableau de la séance du jour : élément expliqué et étape en cours, d'après la voix du professeur.
 const { BoardTracker, BoardView, phaseNote } = root.dataset.lessonBoard ? await import(root.dataset.lessonBoard) : {};
 // Bandeau « À vous de parler » : l'exemple suit la dernière question réellement posée par le professeur.
@@ -580,6 +581,14 @@ const state = {
     sendingTranscript: false,
     // Tours de parole : voix de l'apprenant mesurée par le niveau du micro (aucun audio gardé), délai de réponse.
     vad: new VoiceActivity(),
+    // L'élève parle par-dessus le professeur : il s'arrête et l'écoute (réglage platform.live.barge_in).
+    bargeIn: audioConfig.barge_in ? new BargeIn({
+        minLevel: audioConfig.barge_in.min_level,
+        echoRatio: audioConfig.barge_in.echo_ratio,
+        sustainMs: audioConfig.barge_in.sustain_ms,
+        graceMs: audioConfig.barge_in.grace_ms,
+        maxFalse: audioConfig.barge_in.max_false,
+    }) : null,
     turns: new TurnWatch({
         endOfTurnMs: (audioConfig.end_of_turn_seconds ?? 3) * 1000,
         noAnswerMs: (audioConfig.no_answer_seconds ?? 8) * 1000,
@@ -1644,7 +1653,41 @@ function updateMicMeter() {
         }
     }
 
+    watchBargeIn(level);
     trackLearnerVoice(level);
+}
+
+/**
+ * L'élève se met à parler pendant que le professeur parle : comme « Interrompre le professeur », sans le bouton.
+ * Jamais en pause, micro coupé, pendant la fin de la conversation, ni avec un micro qui ne fait que renvoyer l'écho.
+ */
+function watchBargeIn(level) {
+    const barge = state.bargeIn;
+
+    if (!barge) {
+        return;
+    }
+
+    const active = state.connected && !state.ending && !state.paused && !state.muted && !state.discardTurn && teacherSpeaking();
+
+    if (!active) {
+        barge.idle();
+
+        return;
+    }
+
+    const { voiceAnalyser, voiceSamples, micBoost } = state.audio;
+    voiceAnalyser.getFloatTimeDomainData(voiceSamples);
+    const wasDisabled = barge.disabled;
+
+    if (barge.update(Date.now(), level / Math.max(micBoost?.gain.value ?? 1, 1), rms(voiceSamples))) {
+        logEvent('barge_in');
+        interruptTeacher();
+    }
+
+    if (!wasDisabled && barge.disabled) {
+        logEvent('barge_in_off');
+    }
 }
 
 /**
@@ -1663,6 +1706,7 @@ function trackLearnerVoice(level) {
     }
 
     if (change.type === 'start') {
+        state.bargeIn?.learnerSpoke(now);
         state.turns.micVoice(true, change.at);
         // L'apprenant parle : la réponse précédente du professeur est finie.
         teacherResponseOver();
