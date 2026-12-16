@@ -876,6 +876,9 @@ return [
             'phones' => ['+228 90 69 57 34'],
             'email' => 'tinebossa@gmail.com',
             'whatsapp' => '+228 90 69 57 34',
+            // Réseaux de Talkami : jamais sur le site de la partenaire (à remplir quand elle aura les siens).
+            'tiktok' => null,
+            'whatsapp_channel' => null,
         ],
         'privacy' => [
             'controller' => 'Bossa Ablavi Alipossi',

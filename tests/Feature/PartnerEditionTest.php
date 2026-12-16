@@ -46,7 +46,9 @@ class PartnerEditionTest extends TestCase
             ->assertDontSee('Adidogomé');
 
         $this->get('/')->assertOk()->assertSee('Votre interlocutrice')->assertSee('images/partenaire-bossa-ablavi-alipossi.webp', false);
-        $this->get('/a-propos')->assertOk()->assertSee('Votre interlocutrice pour MUTOVOX');
+        $this->get('/a-propos')->assertOk()->assertSee('Votre interlocutrice pour MUTOVOX')
+            ->assertDontSee('tiktok.com', false)->assertDontSee('whatsapp.com/channel', false);
+        $this->get('/')->assertSee('course-plus-light', false);
         $this->get('/confidentialite')->assertOk()->assertSee('Bossa Ablavi Alipossi')->assertSee('mailto:tinebossa@gmail.com', false);
 
         // Lien de récupération de l'administratrice et vidéos : jamais l'adresse privée du fondateur.

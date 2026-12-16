@@ -1541,6 +1541,11 @@ main [id], main h1, main h2 { scroll-margin-top: 84px; }
 .course-plus li { display: flex; gap: var(--space-2); align-items: flex-start; }
 .course-plus .icon { flex: none; margin-top: 3px; color: var(--c-accent); }
 .course-plus strong { color: var(--c-on-dark); }
+/* Sur fond clair (langues proposées, accueil des autres langues) : texte foncé, une carte par langue. */
+.course-plus-light { color: var(--c-muted); }
+.course-plus-light strong { color: var(--c-primary); }
+.course-plus-light li { background: var(--c-surface); border-radius: var(--radius); padding: var(--space-4); box-shadow: var(--shadow-sm); }
+.course-plus-light .icon { color: var(--c-accent-strong); }
 @media (min-width: 720px) {
     .course-plus { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
 }

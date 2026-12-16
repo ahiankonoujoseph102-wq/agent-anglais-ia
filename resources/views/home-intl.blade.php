@@ -51,7 +51,7 @@
             <span class="eyebrow">{{ __('Langues') }}</span>
             <h2 id="langues">{{ __('Ce que vous pouvez apprendre') }}</h2>
         </div>
-        <ul class="course-plus reveal">
+        <ul class="course-plus course-plus-light reveal">
             @foreach ((array) config("languages.pairs.{$locale}", []) as $code)
                 <li><x-icon name="globe" /> <span><strong>{{ ucfirst(Languages::name($code)) }}</strong> · {{ __(':levels : un programme de 12 unités par niveau, des premiers mots aux discussions avancées.', ['levels' => $levels[0]->value.'–'.$levels[count($levels) - 1]->value]) }}</span></li>
             @endforeach
