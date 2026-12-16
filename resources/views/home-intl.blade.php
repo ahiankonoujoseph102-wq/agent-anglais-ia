@@ -34,6 +34,7 @@
             @guest
                 <a class="btn btn-outline btn-block hero-login" href="{{ route('login') }}">{{ __("J'ai déjà un compte") }}</a>
             @endguest
+            <x-how-video :video="$howVideo ?? null" />
             <div class="hero-more">
                 <p>{{ __('Vous choisissez la langue que vous apprenez en créant votre compte. Toutes les explications sont dans votre langue.') }}</p>
                 @if (Teachers::hasChoice())
@@ -43,6 +44,13 @@
         </div>
         <figure class="hero-media rise" style="--i: 2">
             <img src="{{ Asset::url(config('platform.brand.portrait')) }}" width="560" height="560" alt="{{ $teacher }}" fetchpriority="high">
+            {{-- Vidéo de présentation prête : bouton de lecture sur l'image (visible dès le premier écran du téléphone). --}}
+            @if ($howVideo ?? null)
+                <a class="hero-play" href="{{ route('how') }}#{{ $howVideo->key }}" data-how-play data-src="{{ route('how.video', $howVideo->key) }}" data-poster="{{ route('how.poster', $howVideo->key) }}" aria-haspopup="dialog">
+                    <span class="how-play-icon" aria-hidden="true"><x-icon name="play" /></span>
+                    <span>{{ __('Voir comment ça marche') }}</span>
+                </a>
+            @endif
             {{-- Autre professeur proposé : pastille dans le coin de l'image, vers la section des professeurs (comme l'accueil français). --}}
             @foreach (array_filter(Teachers::choosable(), fn ($other) => ! $other->isDefault()) as $other)
                 @if ($loop->first)

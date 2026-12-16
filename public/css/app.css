@@ -2238,3 +2238,26 @@ body.page-public main::after { width: min(240px, 66vw); height: 300px; top: 260p
     .site-header .container { gap: var(--space-2); }
     .nav a { padding-inline: 8px; }
 }
+
+/* « Voir comment ça marche » de l'accueil : lien avec un bouton de lecture, vidéo dans une fenêtre (how-dialog.js). */
+.hero-how-play a { gap: var(--space-2); }
+.how-play-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow-sm); }
+.how-play-icon svg { width: 16px; height: 16px; }
+.how-play-time { font-weight: var(--fw-normal); color: var(--c-muted); }
+.video-dialog { width: min(480px, calc(100% - 2 * var(--space-3))); max-width: none; max-height: calc(100dvh - 2 * var(--space-3)); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--c-primary-deep); color: var(--c-surface); box-shadow: var(--shadow-lg); overflow: auto; }
+.video-dialog::backdrop { background: color-mix(in srgb, var(--c-primary-deep) 80%, transparent); }
+.video-dialog-box { display: grid; gap: var(--space-2); padding: var(--space-3); }
+.video-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.video-dialog-head h2 { margin: 0; font-size: var(--fs-lg, 1.125rem); color: var(--c-surface); }
+.video-dialog-close { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--c-surface) 15%, transparent); color: var(--c-surface); cursor: pointer; }
+.video-dialog-close svg { width: 22px; height: 22px; }
+.video-dialog-player { display: block; width: auto; max-width: 100%; height: min(calc(100dvh - 170px), 760px); aspect-ratio: 480 / 854; margin: 0 auto; border-radius: var(--radius-sm); background: var(--c-primary-deep); }
+.video-dialog-next .btn { min-height: 52px; }
+.video-dialog.is-ended .video-dialog-next .btn { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.hero-play { position: absolute; left: 8px; bottom: 6%; z-index: 1; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 4px 14px 4px 6px; border-radius: var(--radius-pill); background: var(--c-surface); box-shadow: var(--shadow); color: var(--c-primary); font-size: var(--fs-sm); font-weight: var(--fw-heavy); text-decoration: none; }
+.hero-play:hover, .hero-play:focus-visible { text-decoration: underline; }
+@media (max-width: 899px) {
+    .hero-play { left: 8px; bottom: 8px; min-height: 40px; font-size: var(--fs-xs); }
+    .hero-media:has(.hero-play) .hero-bubble.left { display: none; }
+}
+@media (min-width: 900px) { .hero-how-play { text-align: left; } }

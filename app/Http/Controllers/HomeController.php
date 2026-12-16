@@ -9,6 +9,7 @@ use App\Support\PaymentCountry;
 use App\Support\Plan;
 use App\Support\Reviews\Reviews;
 use App\Support\SiteSettings;
+use App\Support\Videos\SiteVideos;
 use App\Support\WhatsApp;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
@@ -24,7 +25,12 @@ class HomeController extends Controller
 
         // Site en anglais ou en allemand : un accueil propre aux langues apprises depuis cette langue (home-intl).
         // Édition partenaire : l'accueil de toutes les langues (anglais, allemand, français), aussi en français.
-        return view(app()->getLocale() === 'fr' && ! Partner::active() ? 'home' : 'home-intl', [
+        $view = app()->getLocale() === 'fr' && ! Partner::active() ? 'home' : 'home-intl';
+
+        return view($view, [
+            // Accueil des autres langues (et de l'édition partenaire) : « Voir comment ça marche » ouvre la vidéo de
+            // présentation sur la page même (vidéo en français : seulement sur le site en français).
+            'howVideo' => $view === 'home-intl' && app()->getLocale() === 'fr' ? app(SiteVideos::class)->ready()->first() : null,
             'plans' => Plan::all(),
             // Pays de paiement (un lien vers la page de chaque pays) et moyens de paiement réellement proposés
             // (numéro par défaut ou saisi dans les Réglages), affichés une seule fois, sous les formules.
