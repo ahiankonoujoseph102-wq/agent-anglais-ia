@@ -244,6 +244,28 @@ export const SCENES = {
             await s.circle('#turn');
         },
     },
+    // Publicité : une faute courante corrigée en direct (« I have twenty-five years » → « I'm twenty-five »).
+    'ad.correct': {
+        account: 'fresh', path: '/evaluation', live: 'assessment',
+        async before(s) {
+            await s.teacherReady();
+            await s.tap('#start', { click: true });
+            await s.page.waitForFunction(() => document.querySelector('.live[data-phase]')?.dataset.phase === 'live', null, { timeout: 15000 }).catch(() => {});
+            await sleepFor(1500);
+            await s.page.evaluate(() => window.__fx.hideFinger());
+        },
+        plan: [
+            { at: 200, teacher: 'How old are you?', seconds: 1.6 },
+            { at: 2000, learner: 'I have twenty-five years.' },
+            { at: 3200, teacher: "Almost! In English, we say: I'm twenty-five. Your turn!", seconds: 3.2 },
+            { at: 6800, learner: "I'm twenty-five." },
+            { at: 7600, teacher: 'Perfect! Well done!', seconds: 1.8 },
+        ],
+        async act(s, ms) {
+            await s.wait(Math.min(3600, ms * 0.35));
+            await s.circleAny(['#subtitles', '#turn']);
+        },
+    },
     'assessment.turns': {
         live: 'assessment',
         plan: [{ at: 300, teacher: 'Hello! Welcome. What is your name?', seconds: 3.2 }],

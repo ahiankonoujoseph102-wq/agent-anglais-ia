@@ -78,7 +78,7 @@ class PresentationVideoTest extends TestCase
 
     public function test_there_is_one_long_video_and_six_short_ones_with_every_marker_filled(): void
     {
-        $this->assertSame(['talkami', 'compte', 'evaluation', 'formules', 'paiement', 'seance', 'mes-cours', 'ce-soir', 'questions', 'pub-marche', 'pub-marche-court'], PresentationScripts::keys());
+        $this->assertSame(['talkami', 'compte', 'evaluation', 'formules', 'paiement', 'seance', 'mes-cours', 'ce-soir', 'questions', 'pub-marche', 'pub-marche-court', 'pub-talkami'], PresentationScripts::keys());
 
         foreach (self::allTexts() as $text) {
             $this->assertDoesNotMatchRegularExpression('/:[a-z_]{3,}/', $text, $text);
@@ -261,7 +261,7 @@ class PresentationVideoTest extends TestCase
     public function test_the_voice_is_prepared_then_github_takes_the_job_and_uploads_both_versions(): void
     {
         $videos = app(PresentationVideos::class);
-        $this->assertCount(11, $videos->all());
+        $this->assertCount(12, $videos->all());
         $this->assertSame('Pas encore préparée', PresentationVideo::query()->where('key', 'paiement')->first()->statusLabel());
 
         $this->assertSame(1, $videos->request('paiement'));
@@ -377,7 +377,7 @@ class PresentationVideoTest extends TestCase
 
         $this->post(route('admin.videos.presentations.request'))->assertRedirect(route('admin.videos.index').'#presentations');
         // Toutes sauf « formules », déjà prête : le bouton commun ne refait jamais une vidéo prête.
-        $this->assertSame(10, PresentationVideo::query()->whereIn('status', [LessonVideo::SCRIPTED, LessonVideo::VOICED])->count());
+        $this->assertSame(11, PresentationVideo::query()->whereIn('status', [LessonVideo::SCRIPTED, LessonVideo::VOICED])->count());
         $this->assertSame(LessonVideo::READY, $video->fresh()->status);
         $this->post(route('admin.videos.presentations.request'), ['key' => 'inconnue'])->assertNotFound();
     }

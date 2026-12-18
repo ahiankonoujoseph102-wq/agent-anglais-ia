@@ -268,4 +268,22 @@ return [
         ],
     ],
 
+    'pub-talkami' => [
+        'title' => 'Publicité : vous bloquez pour parler anglais ? (45 secondes)',
+        'caption' => 'Vous comprenez l\'anglais, mais vous bloquez pour parler ? Avec :teacher, vous parlez à voix haute et vous êtes corrigé tout de suite. Évaluation orale gratuite de :assessment_minutes minutes sur :site',
+        'hashtags' => ['#anglais', '#apprendrelanglais', '#parleranglais', '#togo', '#lome', '#afrique'],
+        'layout' => 'ad',
+        'segments' => [
+            ['shot' => 'full', 'scene' => 'wait', 'card' => ['Vous comprenez l\'anglais…', '*mais vous bloquez pour parler ?*'], 'sfx' => 'pop', 'text' => 'Vous comprenez l\'anglais… mais dès qu\'il faut *parler*, vous bloquez ?'],
+            ['shot' => 'full', 'scene' => 'wait', 'card' => ['« *How old are you?* »'], 'sfx' => 'pop', 'text' => 'Je vous demande : « *How old are you?* » Et vous répondez…'],
+            ['shot' => 'full', 'scene' => 'wait', 'card' => ['« I have twenty-five years »', '*FAUX !*'], 'sfx' => 'pop', 'text' => '« I have twenty-five years ». Faux ! C\'est une faute très courante chez les francophones.'],
+            ['shot' => 'full', 'scene' => 'wait', 'card' => ['« *I\'m twenty-five* »', 'JUSTE !'], 'sfx' => 'ding', 'text' => 'Je vous corrige tout de suite : « *I\'m twenty-five* ». Vous le redites, et c\'est gagné !'],
+            ['shot' => 'screen', 'scene' => 'ad.correct', 'medallion' => false, 'text' => 'Tout ça à *voix haute*, avec moi, depuis votre téléphone.'],
+            ['shot' => 'screen', 'scene' => 'lesson.market', 'medallion' => false, 'text' => 'Chaque jour, une leçon au *tableau*, avec les phrases de la vraie vie : au marché, au travail, en voyage.'],
+            ['shot' => 'screen', 'scene' => 'result.level', 'medallion' => false, 'sfx' => 'ding', 'text' => 'Et en cinq minutes, vous connaissez votre *niveau*, de A1 à C2.'],
+            ['shot' => 'full', 'scene' => 'wait', 'card' => ['Dès *:price_semaine*', 'la semaine, par Mobile Money'], 'sfx' => 'pop', 'text' => 'Les formules commencent à :price_semaine la semaine, et vous payez par *Mobile Money*.'],
+            ['shot' => 'full', 'scene' => 'wait', 'card' => ['ÉVALUATION GRATUITE', ':assessment_minutes minutes', '*:site*'], 'sfx' => 'pop', 'closing' => true, 'text' => 'Commencez maintenant : votre *évaluation orale gratuite* de :assessment_minutes minutes vous attend sur :site !'],
+        ],
+    ],
+
 ];
