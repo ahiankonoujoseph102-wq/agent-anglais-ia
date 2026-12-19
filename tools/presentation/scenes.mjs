@@ -115,10 +115,12 @@ export const SCENES = {
     'register.fill': {
         account: 'visitor', path: '/inscription',
         async act(s, ms) {
-            await s.select('#country', 'TG');
+            // Pays : le Togo est déjà choisi (champ replié depuis le 30 octobre 2026).
             await s.type('input[name="name"]', 'Élève', 70);
             await s.type('input[name="phone"]', s.newPhone(), 70);
-            await s.scroll('input[name="password"]', 700, 160);
+            await s.scroll('input[name="email"]', 600, 200);
+            await s.type('input[name="email"]', `eleve${Date.now() % 100000}@exemple.com`, 35);
+            await s.scroll('input[name="password"]', 600, 160);
             await s.type('input[name="password"]', 'demo-presentation', 45);
             await s.wait(Math.max(0, ms - 9000));
         },
@@ -126,6 +128,8 @@ export const SCENES = {
     'register.country': {
         account: 'visitor', path: '/inscription',
         async act(s) {
+            await s.tap('.country-field summary');
+            await s.wait(500);
             await s.circle('#country');
             await s.wait(700);
             await s.tap('#country', { click: false });
@@ -161,9 +165,9 @@ export const SCENES = {
         async before(s) {
             // Formulaire déjà rempli (scènes précédentes, ou ici si la vidéo commence là).
             if (!(await s.page.inputValue('input[name="name"]'))) {
-                await s.page.selectOption('#country', 'TG');
                 await s.page.fill('input[name="name"]', 'Élève');
                 await s.page.fill('input[name="phone"]', s.newPhone());
+                await s.page.fill('input[name="email"]', `eleve${Date.now() % 100000}@exemple.com`);
                 await s.page.fill('input[name="password"]', 'demo-presentation');
             }
         },
