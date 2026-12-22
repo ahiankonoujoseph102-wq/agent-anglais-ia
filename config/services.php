@@ -218,6 +218,15 @@ return [
             'unknown' => (int) env('LIVE_ASSESSMENT_SILENCE_MS', 1400),
             'default' => (int) env('LIVE_SILENCE_MS', 800),
         ],
+        // « Séance plus rapide » (Réglages, App\Support\Live\FastReplies, 22 décembre 2026) : silences plus courts,
+        // dans la fourchette conseillée par Google (500 à 800), un peu plus pour les débutants qui cherchent leurs mots.
+        'fast_silence_ms' => [
+            'A1' => (int) env('LIVE_FAST_A1_SILENCE_MS', 1000),
+            'A2' => (int) env('LIVE_FAST_A2_SILENCE_MS', 900),
+            'B1' => (int) env('LIVE_FAST_B1_SILENCE_MS', 700),
+            'unknown' => (int) env('LIVE_FAST_ASSESSMENT_SILENCE_MS', 800),
+            'default' => (int) env('LIVE_FAST_SILENCE_MS', 600),
+        ],
     ],
 
     // OpenAI : secours de la synthèse vocale (API Audio, « speech »), du modèle texte (API Responses) et des

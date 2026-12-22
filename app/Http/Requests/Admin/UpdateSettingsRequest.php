@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Support\Live\AssessmentVersion;
+use App\Support\Live\FastReplies;
 use App\Support\Live\VoiceClarity;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -30,6 +31,7 @@ class UpdateSettingsRequest extends FormRequest
             'ambassadors.places' => ['nullable', 'integer', 'min:0', 'max:500'],
             'assessment.new_version' => ['nullable', 'in:'.implode(',', array_keys(AssessmentVersion::MODES))],
             'voice.clarity' => ['nullable', 'in:'.implode(',', array_keys(VoiceClarity::MODES))],
+            'live.fast_replies' => ['nullable', 'in:'.implode(',', array_keys(FastReplies::MODES))],
         ];
 
         foreach (config('payment.countries') as $code => $country) {

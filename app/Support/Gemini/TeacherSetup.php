@@ -10,6 +10,7 @@ use App\Support\Curriculum\Curriculum;
 use App\Support\Curriculum\Unit;
 use App\Support\LearnerName;
 use App\Support\Live\AssessmentVersion;
+use App\Support\Live\FastReplies;
 use App\Support\Live\WorkingTogether;
 use App\Support\Teachers\Teacher;
 use App\Support\Teachers\Teachers;
@@ -80,6 +81,7 @@ class TeacherSetup
             ]],
             $resumeHandle,
             $teacher,
+            user: $user,
         );
     }
 
@@ -160,6 +162,7 @@ class TeacherSetup
             $teacher,
             self::paceLevel('lesson', $user),
             'lesson',
+            $user,
         );
     }
 
@@ -185,6 +188,7 @@ class TeacherSetup
             $teacher,
             self::paceLevel('course', $user),
             'course',
+            $user,
         );
     }
 
@@ -197,7 +201,7 @@ class TeacherSetup
     {
         $teacher ??= Teachers::forUser($user);
 
-        return self::setup(self::instructions('trial', $user, 1, [], $teacher), [], null, $teacher);
+        return self::setup(self::instructions('trial', $user, 1, [], $teacher), [], null, $teacher, user: $user);
     }
 
     /**
@@ -235,6 +239,7 @@ class TeacherSetup
             $resumeHandle,
             $teacher,
             self::paceLevel('level_test', $user),
+            user: $user,
         );
     }
 
@@ -334,6 +339,8 @@ class TeacherSetup
             trim((string) config('teacher.site_help')),
             // Conseiller honnête : prix réels, objections, WhatsApp seulement pour un vrai problème (pas l'essai du diagnostic).
             $kind === 'trial' ? '' : trim((string) config('teacher.advisor')),
+            // « Séance plus rapide » (Réglages) : répliques courtes, un petit mot de réaction d'abord.
+            FastReplies::isOnFor($user) ? trim((string) config('teacher.fast_replies')) : '',
         ]));
 
         $text = self::fill($text, $extra + [
@@ -378,7 +385,7 @@ class TeacherSetup
      * @param  array<int, array<string, mixed>>  $functions
      * @return array<string, mixed>
      */
-    private static function setup(string $instructions, array $functions, ?string $resumeHandle, Teacher $teacher, string $paceLevel = 'unknown', ?string $kind = null): array
+    private static function setup(string $instructions, array $functions, ?string $resumeHandle, Teacher $teacher, string $paceLevel = 'unknown', ?string $kind = null, ?User $user = null): array
     {
         // Pas de fonction d'expression (set_expression) : les appels de fonction de l'API Live sont
         // synchrones, le modèle s'arrête puis reprend la parole et répète sa dernière phrase. Les
@@ -399,7 +406,7 @@ class TeacherSetup
             'systemInstruction' => ['parts' => [['text' => $instructions]]],
             // Séance sans bilan (« Mes cours ») : aucune fonction déclarée.
             'tools' => $functions === [] ? null : [['functionDeclarations' => $functions]],
-            'realtimeInputConfig' => self::realtimeInputConfig($paceLevel),
+            'realtimeInputConfig' => self::realtimeInputConfig($paceLevel, $user),
             // Sous-titres : transcription de ce que dit l'apprenant et le professeur.
             // Reconnaissance limitée aux langues de l'élève (anglais, français) : sans cela, des phrases d'élèves
             // étaient reconnues en espagnol, en portugais, en hindi ou en coréen, et le professeur y répondait.
@@ -453,9 +460,10 @@ class TeacherSetup
     /**
      * Silence attendu avant de considérer que l'élève a fini de parler (services.live.silence_ms), selon le niveau.
      */
-    public static function silenceMs(string $paceLevel): int
+    public static function silenceMs(string $paceLevel, ?User $user = null): int
     {
-        $silence = (array) config('services.live.silence_ms');
+        // « Séance plus rapide » (Réglages) : silences plus courts pour les apprenants concernés.
+        $silence = (array) config(FastReplies::isOnFor($user) ? 'services.live.fast_silence_ms' : 'services.live.silence_ms');
 
         return max(300, (int) ($silence[$paceLevel] ?? $silence['default'] ?? 800));
     }
@@ -467,7 +475,7 @@ class TeacherSetup
      *
      * @return array<string, mixed>
      */
-    private static function realtimeInputConfig(string $paceLevel): array
+    private static function realtimeInputConfig(string $paceLevel, ?User $user = null): array
     {
         $detection = config('services.gemini.activity_detection');
 
@@ -477,7 +485,7 @@ class TeacherSetup
                 'startOfSpeechSensitivity' => $detection['start_sensitivity'],
                 'endOfSpeechSensitivity' => $detection['end_sensitivity'],
                 'prefixPaddingMs' => (int) $detection['prefix_padding_ms'],
-                'silenceDurationMs' => self::silenceMs($paceLevel),
+                'silenceDurationMs' => self::silenceMs($paceLevel, $user),
             ],
             'activityHandling' => 'START_OF_ACTIVITY_INTERRUPTS',
         ];

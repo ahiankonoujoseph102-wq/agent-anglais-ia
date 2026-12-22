@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\UpdateSettingsRequest;
 use App\Support\Ambassadors\AmbassadorProgram;
 use App\Support\Live\AssessmentVersion;
 use App\Support\Live\CostWatch;
+use App\Support\Live\FastReplies;
 use App\Support\Live\VoiceClarity;
 use App\Support\PaymentCountry;
 use App\Support\SiteSettings;
@@ -70,6 +71,11 @@ class SettingsController extends Controller
         // « Voix plus nette » : gardé seulement s'il est envoyé (ancien formulaire : inchangé).
         if ($request->filled('voice.clarity')) {
             $values[VoiceClarity::SETTING] = $request->input('voice.clarity');
+        }
+
+        // « Séance plus rapide » : gardé seulement s'il est envoyé (ancien formulaire : inchangé).
+        if ($request->filled('live.fast_replies')) {
+            $values[FastReplies::SETTING] = $request->input('live.fast_replies');
         }
 
         foreach (PaymentCountry::all() as $country) {

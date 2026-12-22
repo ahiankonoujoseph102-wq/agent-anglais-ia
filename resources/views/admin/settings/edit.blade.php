@@ -133,6 +133,25 @@
             @enderror
         </section>
 
+        <section class="card" id="seance-plus-rapide">
+            <h2>Séance plus rapide</h2>
+            <p class="muted small">
+                Le professeur répond plus vite : il attend moins longtemps après la dernière parole de l'élève, commence par
+                un petit mot de réaction (« OK! », « Very good! ») et fait des répliques plus courtes. Même voix, même débit
+                clair, rien ne coûte en plus. Risque : couper un peu plus souvent un élève qui cherche ses mots. Essayez-le
+                d'abord avec « Administrateur et comptes de test seulement ».
+            </p>
+            <fieldset>
+                <legend>Qui a la séance plus rapide ?</legend>
+                @foreach (\App\Support\Live\FastReplies::MODES as $value => $label)
+                    <label><input type="radio" name="live[fast_replies]" value="{{ $value }}" @checked(old('live.fast_replies', \App\Support\Live\FastReplies::mode()) === $value)> {{ $label }}</label>
+                @endforeach
+            </fieldset>
+            @error('live.fast_replies')
+                <div class="error field">{{ $message }}</div>
+            @enderror
+        </section>
+
         <section class="card" id="alerte-cout">
             <h2>Alerte de coût par abonné</h2>
             <p class="muted small">

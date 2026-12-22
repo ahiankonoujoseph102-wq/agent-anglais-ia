@@ -556,6 +556,8 @@ return [
         // audioStreamEnd, micro fermé : sa détection n'entendait plus rien et la réponse tardait (17,9 secondes) ou
         // ne venait pas avant que l'élève reparle.
         'end_of_turn_seconds' => 2,
+        // « Séance plus rapide » (Réglages) : fin de tour du navigateur = silence attendu + cette marge (sinon + 1 seconde).
+        'fast_end_of_turn_margin' => 0.5,
         'end_of_turn_silence_seconds' => 3,
         // Attente de la réponse : ce temps après la fin de la parole, « Un instant… » et un léger geste de Teacher Joe
         // (hochement, sourire).
