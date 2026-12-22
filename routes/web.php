@@ -305,6 +305,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/reglages', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/reglages', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('/voix', [VoiceController::class, 'index'])->name('voices.index');
+    Route::view('/voix-gratuites', 'admin.voices.free')->name('voices.free');
     Route::get('/voix/{voice}/extrait', [VoiceController::class, 'sample'])->where('voice', '[A-Za-z]+')->middleware('throttle:30,1')->name('voices.sample');
     Route::post('/voix', [VoiceController::class, 'choose'])->name('voices.choose');
     Route::get('/voix/test-francais/{provider}/{voice}/extrait', [VoiceSpeechTrialController::class, 'sample'])->whereIn('provider', ['gemini', 'openai'])->where('voice', '[A-Za-z]+')->middleware('throttle:30,1')->name('voices.speech.sample');

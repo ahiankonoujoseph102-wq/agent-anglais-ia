@@ -11,6 +11,8 @@
         </nav>
     @endif
 
+    <p><a href="{{ route('admin.voices.free') }}">Essai des voix gratuites (voix du téléphone, Kokoro)</a></p>
+
     <p>
         Écoutez chaque voix dire la même phrase, puis choisissez celle de {{ $teacher->name() }}.
         Elle sera utilisée pour toutes les conversations suivantes.
