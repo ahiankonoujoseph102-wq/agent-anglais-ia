@@ -514,17 +514,23 @@ return [
         // dans Chromium (voix de synthèse anglaise et française) : aucun échantillon saturé quel que soit le niveau
         // reçu (le son actuel en avait jusqu'à 61 quand la voix arrive forte), consonnes plus présentes de 1,5 à
         // 2 décibels, volume moyen comparable (1,5 décibel plus bas pour une voix forte, 1 plus haut pour une faible).
+        // 22 décembre 2026 (fondateur : voix « pas claire, du bruit, trop grave ») : vraie voix de séance enregistrée et
+        // mesurée. La voix envoyée par Google est propre (fond à −65 dB) mais très grave (71 % de l'énergie sous 500
+        // hertz) ; l'ancien réglage la poussait de +5 dB dans un compresseur fort (bruit et « pompage »). Désormais :
+        // moins de grave, consonnes et aigus relevés, presque pas de gain, compression légère.
         'voice_clarity' => [
-            'gain' => 1.8,
-            'highpass_hz' => 120,
-            'mud_hz' => 320,
-            'mud_db' => -2,
-            'presence_hz' => 3000,
-            'presence_db' => 3,
-            'presence_q' => 0.9,
-            'compressor_threshold' => -20,
-            'compressor_knee' => 12,
-            'compressor_ratio' => 3,
+            'gain' => 1.15,
+            'highpass_hz' => 160,
+            'mud_hz' => 300,
+            'mud_db' => -4,
+            'presence_hz' => 2800,
+            'presence_db' => 4,
+            'presence_q' => 0.8,
+            'air_hz' => 5000,
+            'air_db' => 3,
+            'compressor_threshold' => -16,
+            'compressor_knee' => 10,
+            'compressor_ratio' => 2,
         ],
         // Annulation d'écho du navigateur, PARTOUT par défaut, Android compris (comme un appel ou Google Meet :
         // la voix sort au volume normal du téléphone, réglé par ses boutons, et le micro entend l'apprenant).

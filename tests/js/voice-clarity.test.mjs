@@ -45,13 +45,14 @@ test('un mode inconnu garde le son actuel', () => {
 test('la voix plus nette : coupe-bas, creux, présence, volume, compression douce, limiteur, garde-fou', () => {
     const { input, output } = buildVoiceChain(fakeContext(), { mode: 'clear', gain: 2.5, clear: {} });
     const chain = walk(input);
-    assert.deepEqual(chain.map((n) => n.kind), ['gain', 'filter', 'filter', 'filter', 'gain', 'compressor', 'compressor', 'shaper']);
+    assert.deepEqual(chain.map((n) => n.kind), ['gain', 'filter', 'filter', 'filter', 'filter', 'gain', 'compressor', 'compressor', 'shaper']);
     assert.equal(chain[1].type, 'highpass');
     assert.equal(chain[2].gain.value, CLEAR_DEFAULTS.mud_db);
     assert.equal(chain[3].frequency.value, CLEAR_DEFAULTS.presence_hz);
     // Le volume de la voix plus nette vient de ses propres réglages, jamais de LIVE_VOICE_GAIN.
-    assert.equal(chain[4].gain.value, CLEAR_DEFAULTS.gain);
-    assert.equal(chain[5].ratio.value, CLEAR_DEFAULTS.compressor_ratio);
+    assert.equal(chain[4].type, 'highshelf');
+    assert.equal(chain[5].gain.value, CLEAR_DEFAULTS.gain);
+    assert.equal(chain[6].ratio.value, CLEAR_DEFAULTS.compressor_ratio);
     assert.equal(output.kind, 'shaper');
     assert.ok(output.curve instanceof Float32Array);
 });

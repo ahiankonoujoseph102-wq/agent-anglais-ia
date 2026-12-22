@@ -6,6 +6,7 @@
  *   - coupe-bas (le grave sourd qu'un haut-parleur de téléphone rend en « boue ») ;
  *   - léger creux dans le bas-médium (voix moins « nasale » et moins étouffée) ;
  *   - légère présence vers 3 000 hertz (consonnes « s », « t », « k » : les mots se détachent) ;
+ *   - léger relevé des aigus (5 000 hertz) ;
  *   - compression douce puis limiteur rapide et garde-fou : la voix reste forte, jamais écrasée ni saturée.
  * Réglages : config/platform.php → live.voice_clarity (App\Support\Live\VoiceClarity).
  */
@@ -15,16 +16,18 @@ export const CLEAR = 'clear';
 
 /** Réglages de la chaîne « clear » quand le serveur n'en donne pas. */
 export const CLEAR_DEFAULTS = Object.freeze({
-    gain: 1.8,
-    highpass_hz: 120,
-    mud_hz: 320,
-    mud_db: -2,
-    presence_hz: 3000,
-    presence_db: 3,
-    presence_q: 0.9,
-    compressor_threshold: -20,
-    compressor_knee: 12,
-    compressor_ratio: 3,
+    gain: 1.15,
+    highpass_hz: 160,
+    mud_hz: 300,
+    mud_db: -4,
+    presence_hz: 2800,
+    presence_db: 4,
+    presence_q: 0.8,
+    air_hz: 5000,
+    air_db: 3,
+    compressor_threshold: -16,
+    compressor_knee: 10,
+    compressor_ratio: 2,
 });
 
 /**
@@ -59,6 +62,8 @@ export function clearSettings(given = {}) {
         presence_hz: pick('presence_hz', 1500, 6000),
         presence_db: pick('presence_db', 0, 6),
         presence_q: pick('presence_q', 0.3, 3),
+        air_hz: pick('air_hz', 3000, 10000),
+        air_db: pick('air_db', 0, 6),
         compressor_threshold: pick('compressor_threshold', -40, 0),
         compressor_knee: pick('compressor_knee', 0, 30),
         compressor_ratio: pick('compressor_ratio', 1, 8),
@@ -105,6 +110,12 @@ export function buildVoiceChain(context, { mode = CLASSIC, gain = 2.5, clear = {
     presence.Q.value = s.presence_q;
     presence.gain.value = s.presence_db;
 
+    // Clarté des syllabes (« s », « f », « t ») : léger relevé des aigus, la voix de Google étant très grave.
+    const air = context.createBiquadFilter();
+    air.type = 'highshelf';
+    air.frequency.value = s.air_hz;
+    air.gain.value = s.air_db;
+
     const boost = context.createGain();
     boost.gain.value = s.gain;
 
@@ -126,7 +137,7 @@ export function buildVoiceChain(context, { mode = CLASSIC, gain = 2.5, clear = {
     guard.curve = softClipCurve();
     guard.oversample = '2x';
 
-    input.connect(highpass).connect(mud).connect(presence).connect(boost).connect(compressor).connect(limiter).connect(guard);
+    input.connect(highpass).connect(mud).connect(presence).connect(air).connect(boost).connect(compressor).connect(limiter).connect(guard);
 
     return { input, output: guard };
 }
